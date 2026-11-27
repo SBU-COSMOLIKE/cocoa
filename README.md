@@ -430,6 +430,30 @@ likelihoods, and the theory code, all following Cobaya Conventions.
           --root ./projects/example/ --outroot "EXAMPLE_EMUL_NAUTILUS1"  \
           --nlive 2048 --neff 15000 --flive 0.01 --nnetworks 5
 
+> [!Warning]
+> **Nautilus proposal generation can dominate the runtime.** A proposal is
+> a candidate parameter point. Nautilus can reject many candidates before
+> evaluating the likelihood, especially when sampling many parameters.
+> These rejections do not increase the likelihood-evaluation count.
+>
+> For roughly 50 or more sampled parameters, the
+> [original Nautilus paper (§5.3)](https://arxiv.org/html/2306.16923v1#S5.SS3)
+> cautions: “we do not expect the current version of nautilus to work well”.
+> The paper tested version 0.7; tuning these options does not guarantee
+> efficient sampling at high dimension.
+>
+> - `--split-threshold 20`: try more subdivisions of the sampling region
+>   than the default `100`. This can reduce wasted draws, but no value is
+>   best for every model. Check convergence and agreement of the inferred
+>   parameter distributions when tuning it.
+> - `--parallel-sampler`: let the MPI workers also generate proposals and
+>   train the proposal networks. Likelihood evaluations use the same workers.
+>
+> A resumed run inherits these settings unless explicitly overridden.
+> Saved regions are restored unchanged; a new split threshold applies when
+> Nautilus next builds a region. Proposal buffering can delay progress
+> updates even while the workers are computing.
+
 > [!NOTE]
 > Nautilus targets 15,000 effective posterior samples by default. A few
 > heavily weighted draws can give a small effective sample size even when
