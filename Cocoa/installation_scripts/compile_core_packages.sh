@@ -931,6 +931,11 @@ if [ -z "${IGNORE_CPP_CARMA_INSTALLATION}" ]; then
 
   cpfolder "${PACKDIR:?}/carma_bits" "${ROOTDIR:?}/.local/include/" || return 1
 
+  # Give dtype and list conversions owned native storage.
+  patch -u -f "${ROOTDIR:?}/.local/include/carma_bits/converters.h" \
+    -i "${CCIL:?}/carma_changes/converters.patch" \
+    >>"${OUT1:?}" 2>>"${OUT2:?}" || { error "PATCH CARMA CONVERTERS"; return 1; }
+
   unset -v PACKDIR FOLDER
   
   cdfolder "${ROOTDIR}" || return 1;

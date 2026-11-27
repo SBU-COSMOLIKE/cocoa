@@ -1,0 +1,15 @@
+--- carma_bits/converters.h
++++ carma_bits/converters.h
+@@ -748,6 +748,12 @@
+         if (!buffer) {
+             throw carma::ConversionError("CARMA: Input cannot be interpreted as array.");
+         }
++        // A dtype or list conversion can produce a temporary NumPy array.
++        // Own its contents before the local buffer is released.
++        if (buffer.ptr() != src.ptr()) {
++            value = carma::to_arma<armaT>::from(buffer, true);
++            return true;
++        }
+         // borrow the array
+         armaT tmp = carma::to_arma<armaT>::from(buffer, false);
+         // meet conditions that allow armadillo to steal the matrix

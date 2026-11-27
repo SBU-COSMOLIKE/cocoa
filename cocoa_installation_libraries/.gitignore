@@ -90,6 +90,7 @@ armadillo.xz
 armadillo-*/
 carma_tmp/
 carma_*
+!carma_changes/
 carma*.xz
 carma.xz
 euclidemu2-1.2.0/
