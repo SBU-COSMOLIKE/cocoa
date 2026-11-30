@@ -39,8 +39,7 @@ Inputs (command line; paths are relative to the Cocoa folder):
   --root     folder, ending in "/", that receives chains/ (default
              ./projects/example/).
   --outroot  basename of the output file (default test.dat).
-  --profile  zero-based index, in sampled order, of the scanned parameter
-             (default 1, ns).
+  --profile  name of the sampled parameter to scan (default ns).
   --nstw     emcee steps per walker at each temperature (default 200).
 
 Output: <root>chains/<outroot>.<name>.txt, with <name> the scanned parameter,
@@ -54,7 +53,7 @@ mpi4py.futures starts the worker processes:
 
     mpirun -n 12 --oversubscribe python -m mpi4py.futures \
         ./projects/example/EXAMPLE_EMUL_SCAN1.py --root ./projects/example/ \
-        --outroot EXAMPLE_EMUL_SCAN1 --nstw 200 --profile 1
+        --outroot EXAMPLE_EMUL_SCAN1 --nstw 200 --profile ns
 """
 
 import warnings
@@ -129,13 +128,12 @@ parser.add_argument("--outroot",
                     nargs='?',
                     const=1,
                     default="test.dat")
-parser.add_argument("--profile",
-                    dest="profile",
-                    help="Which Parameter to Profile",
-                    type=int,
-                    nargs='?',
-                    const=1,
-                    default=1)
+parser.add_argument(
+    "--profile",
+    metavar="NAME",
+    default="ns",
+    help="Name of the sampled parameter to scan (default: ns)",
+)
 # parse_known_args, unlike parse_args, does not stop at an argument it does not
 # know: it returns such arguments in `unknown`, which nothing reads. The examples
 # keep it for runs launched through mpi4py.futures. A misspelled option is
@@ -325,6 +323,17 @@ theory:
 # file too), so each process builds its own Cobaya model and runs its
 # minimizations with it.
 model = get_model(yaml_load(yaml_string))
+
+# Use Cobaya's sampled order to locate this parameter in the optimizer vectors.
+names = list(model.parameterization.sampled_params())
+if args.profile not in names:
+    sampled_names = ", ".join(names)
+    parser.error(
+        f"--profile {args.profile!r} must name a sampled parameter. "
+        f"Choose from: {sampled_names}"
+    )
+index = names.index(args.profile)
+
 def chi2(p):
     """Return chi2 = -2 log posterior at one point, or 1e20 for a rejected point.
 
@@ -593,7 +602,6 @@ if __name__ == '__main__':
     numpts = comm.Get_size()
 
     dim    = model.prior.d()
-    index  = args.profile
     bounds = model.prior.bounds(confidence=0.999999)              # Cobaya call
     start  = np.zeros(dim, dtype='float64')
     stop   = np.zeros(dim, dtype='float64')
@@ -608,7 +616,6 @@ if __name__ == '__main__':
     # ntemp = 5 must equal the number of temperatures in min_chi2; maxfeval =
     # nstw*ntemp*nwalkers counts the chi2 evaluations of one grid point. Three
     # walkers per sampled parameter (emcee's moves refuse fewer than two).
-    names = list(model.parameterization.sampled_params().keys()) # Cobaya Call
     nstw = args.nstw
     ntemp    = 5
     nwalkers = 3*dim

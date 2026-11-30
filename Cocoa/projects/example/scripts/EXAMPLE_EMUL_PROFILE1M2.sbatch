@@ -21,7 +21,7 @@ echo Slurm job ID is $SLURM_JOBID
 echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
-cd $SLURM_SUBMIT_DIR
+cd "$SLURM_SUBMIT_DIR" || exit 1
 
 # conda and (.local) envs should be already loaded prior to submitting a slurm script
 if [ -z "${ROOTDIR}" ]; then
@@ -36,7 +36,7 @@ fi
 
 export OMP_NUM_THREADS=1
 
-for ((i=0; i<7; i++)); do
+for parameter in logA ns thetastar omegabh2 omegach2 tau A_planck; do
 mpirun -n 1 --oversubscribe \
     --mca pml ob1 --mca btl vader,tcp,self --rank-by slot \
     --mca btl_tcp_if_exclude lo,docker0,virbr0,ib0 \
@@ -44,5 +44,5 @@ mpirun -n 1 --oversubscribe \
     python ./projects/example/EXAMPLE_EMUL_PROFILE_SCIPY1.py \
         --root ./projects/example/ --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
         --outroot "EXAMPLE_EMUL_PROFILE1M2" --factor 3 --maxfeval 5000 --numpts 10 \
-        --profile $i --minfile="./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
+        --profile "$parameter" --minfile="./projects/example/chains/EXAMPLE_EMUL_MIN1.txt" || exit $?
 done

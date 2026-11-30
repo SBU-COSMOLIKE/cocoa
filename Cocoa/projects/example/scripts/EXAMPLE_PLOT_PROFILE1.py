@@ -4,7 +4,7 @@
 
 EXAMPLE_EMUL_PROFILE1.py writes one file per profiled parameter,
 chains/EXAMPLE_EMUL_PROFILE1.<name>.txt (scripts/EXAMPLE_EMUL_PROFILE1.sbatch
-runs it for --profile 0 to 6). Column 0 holds the fixed value of the parameter
+selects the seven parameters by name). Column 0 holds the fixed parameter value
 and column 1 the chi2 = -2 log posterior minimized over the other parameters.
 Each panel shows Delta chi2 = chi2 - min(chi2) against the parameter value, a
 parabola fitted to those points, and the values where the parabola crosses

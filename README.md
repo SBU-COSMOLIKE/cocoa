@@ -577,7 +577,7 @@ likelihoods, and the theory code, all following Cobaya Conventions.
             --root ./projects/example/ \
             --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
             --outroot "EXAMPLE_EMUL_PROFILE1" \
-            --factor 3 --nstw 200 --numpts 10 --profile 1 \
+            --factor 3 --nstw 200 --numpts 10 --profile ns \
             --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
 
   - macOS (arm)
@@ -586,7 +586,7 @@ likelihoods, and the theory code, all following Cobaya Conventions.
           python ./projects/example/EXAMPLE_EMUL_PROFILE1.py \
           --root ./projects/example/ --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
           --outroot "EXAMPLE_EMUL_PROFILE1" \
-          --factor 3 --nstw 200 --numpts 10 --profile 1 \
+          --factor 3 --nstw 200 --numpts 10 --profile ns \
           --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
       
     Profile provides the optional argument `minfile`, as it is significantly faster to run the profile script with a previously provided global minimum. 
@@ -627,14 +627,14 @@ likelihoods, and the theory code, all following Cobaya Conventions.
             python ./projects/example/EXAMPLE_EMUL_PROFILE_SCIPY1.py \
               --root ./projects/example/ --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
               --outroot "EXAMPLE_EMUL_PROFILE1M2" --factor 3 --maxfeval 5000 --numpts 10 \
-              --profile 1 --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
+              --profile ns --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
 
     - macOS (arm)
 
           mpirun -n 1 python ./projects/example/EXAMPLE_EMUL_PROFILE_SCIPY1.py \
             --root ./projects/example/ --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
             --outroot "EXAMPLE_EMUL_PROFILE1M2" --factor 3 --maxfeval 5000 --numpts 10 \
-            --profile 1 --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
+            --profile ns --minfile "./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
     
   The script that generated the plot below is provided at `projects/example/scripts/EXAMPLE_PLOT_PROFILE1_COMP.py`
 
@@ -661,14 +661,14 @@ likelihoods, and the theory code, all following Cobaya Conventions.
             --rank-by slot --map-by slot \
               python -m mpi4py.futures ./projects/example/EXAMPLE_EMUL_SCAN1.py \
                 --root ./projects/example/ --outroot "EXAMPLE_EMUL_SCAN1" \
-                --nstw 200 --profile 1
+                --nstw 200 --profile ns
 
     - macOS (arm)
 
           mpirun -n 12 --oversubscribe \
             python -m mpi4py.futures ./projects/example/EXAMPLE_EMUL_SCAN1.py \
             --root ./projects/example/ --outroot "EXAMPLE_EMUL_SCAN1" \
-            --nstw 200 --profile 1
+            --nstw 200 --profile ns
       
 - **Tension Metrics**
 

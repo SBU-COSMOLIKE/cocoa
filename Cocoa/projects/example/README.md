@@ -39,7 +39,9 @@ The emulator scripts in this folder (`EXAMPLE_EMUL_EMCEE1.py`, `EXAMPLE_EMUL_NAU
 shared Nautilus driver of `cosmolike_core/cocoa_hybrid_sampling.py` on the model of
 `EXAMPLE_EMUL_NAUTILUS1.yaml`. `EXAMPLE_MINIMIZE1.py` and
 `EXAMPLE_PROFILE1.py` are their `CAMB` counterparts, documented in their own module docstrings
-(model, options and output files). `EXAMPLE_MIN_COMPARE_CONV.py` plots how the minimum of
+(model, options and output files). Use a sampled parameter name, such as
+`--profile ns`, in the profile and scan commands. `EXAMPLE_MIN_COMPARE_CONV.py`
+plots how the minimum of
 `EXAMPLE_EMUL_MINIMIZE1.py` converges with its budget.
 
 > [!Warning]

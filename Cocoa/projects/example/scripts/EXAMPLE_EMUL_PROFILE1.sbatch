@@ -2,6 +2,7 @@
 
 #SBATCH --job-name=PROF1
 #SBATCH --output=PROF1-%A-%a.out
+#SBATCH --array=0-6
 #SBATCH --nodes=1
 #SBATCH --ntasks=21
 #SBATCH --ntasks-per-node=21
@@ -21,7 +22,15 @@ echo Slurm job ID is $SLURM_JOBID
 echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
-cd $SLURM_SUBMIT_DIR
+cd "$SLURM_SUBMIT_DIR" || exit 1
+
+# Each Slurm task selects one name independently of the YAML parameter order.
+parameters=(logA ns thetastar omegabh2 omegach2 tau A_planck)
+task="${SLURM_ARRAY_TASK_ID:-0}"
+case "$task" in
+  [0-6]) parameter="${parameters[$task]}" ;;
+  *) printf "Choose a profile array task from 0 through 6.\n" >&2; exit 1 ;;
+esac
 
 # conda and (.local) envs should be already loaded prior to submitting a slurm script
 if [ -z "${ROOTDIR}" ]; then
@@ -45,5 +54,5 @@ mpirun -n ${SLURM_NTASKS} --oversubscribe \
   python ./projects/example/EXAMPLE_EMUL_PROFILE1.py \
     --root ./projects/example/ --cov 'chains/EXAMPLE_EMUL_MCMC1.covmat' \
     --outroot "EXAMPLE_EMUL_PROFILE1" --factor 3 --nstw 200 --numpts 10 \
-    --profile ${SLURM_ARRAY_TASK_ID} \
+    --profile "$parameter" \
     --minfile="./projects/example/chains/EXAMPLE_EMUL_MIN1.txt"
