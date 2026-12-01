@@ -200,6 +200,8 @@ theory:
       k_per_logint: 10
       AccuracyBoost: 1.5
       lAccuracyBoost: 1.0
+      num_massive_neutrinos: 1
+      nnu: 3.046
       lens_margin: 2050
       lens_k_eta_reference: 18000.0
       nonlinear: NonLinear_both
