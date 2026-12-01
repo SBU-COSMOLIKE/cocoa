@@ -70,7 +70,9 @@ and GPT alike, so treat this section as a checklist, not as advice. Before
 creating a file, a folder or a Python module in a project, open the matching
 place in lsst_y1 and do what it does. A review of a project compares the
 layout with lsst_y1 file type by file type, not only the prose, and says what
-it did not compare.
+it did not compare. It also runs the physics-consistency step below: a layout
+and prose review alone does not catch a project that computes the same
+physics a different way.
 
 - **One route for computing.** Predictions come only from Cobaya theory
   blocks, the compiled interface (cosmolike_core, including
@@ -120,6 +122,33 @@ it did not compare.
 - **Design conversations stay out of git.** Briefs and replies exchanged
   between Claude, Fable and GPT live in a scratch folder; if one lands in a
   commit, remove it with a new commit.
+
+### Physics consistency (a required step in every project review)
+
+Projects are consistent with each other: the same physics input is computed
+the same way in every project, and lsst_y1 is the reference. Every project
+review therefore diffs the likelihood base (`get_requirements`,
+`set_cosmo_related`, `initialize`, the EMUL2 branch) and the EXAMPLE yamls
+against lsst_y1 and against the other projects, and reports a table of
+physics choice x project. A difference without a project-specific reason is
+an important finding, not a footnote. Inputs to diff:
+
+- Growth factor: `sqrt(P_lin(z, k) / P_lin(0, k))` at `growth_k = 0.05/Mpc`,
+  never `sigma8(z)` or another proxy.
+- Cold-matter power on each theory route (in EMUL2: emulmps with
+  `cold_power: eisenstein_hu`).
+- P(k) grids and `kmax`.
+- Distances and the H0 conversion.
+- Every use of `sigma8` and `S8`.
+- `Omega_X(z)` and the neutrino convention.
+- `IA_code` and `IA_model`.
+- Non-Limber settings and the Fisher early-exit rule.
+- CAMB baseline settings.
+- Fisher settings.
+- Emulator support enforcement: the prior block on sampled parameters and
+  the `background_caps` likelihood on derived `H0`, `omegam` and `omegab`.
+- The feedback route.
+- Unit conventions.
 
 ## Emulator accuracy and cheap FoM tests: keep their purposes separate
 
