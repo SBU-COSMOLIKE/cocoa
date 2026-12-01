@@ -14,6 +14,35 @@ description: >
 
 # Cocoa maintenance: README, bash scripts and Python scripts
 
+## Golden rules (check every change against these)
+
+1. Accuracy: every default passes |Δχ²| < 0.2 against the high-accuracy
+   reference; a change meant to be bitwise is tested bitwise; χ² is deterministic
+   across thread counts and repeated calls (BLAS threads = 1).
+2. Fisher: five-point stencil derivatives (never central differences), settings
+   above the MCMC ones (CAMB included) taken from a convergence test in tests/,
+   and the non-Limber early exit off (`ci.init_nonlimber_tolerance(0, 0)`).
+3. EMUL2 (`use_emulator: 2`) never calls CAMB. Emulator support is enforced by
+   prior-block cuts and the background_caps likelihood, never by narrowing the
+   sampled priors.
+4. Shared physical quantities (growth factor D(z), σ8 and S8, P_cb, distances,
+   Ω_X(z)) come from the shared implementation (the cosmolike core, the emulator
+   theory blocks), never from a private re-derivation in a project. A project
+   review compares their values numerically with lsst_y1 at one shared point and
+   states what it did not compare.
+5. Projects stay consistent. lsst_y1 is the reference for layout, physics choices
+   and defaults; any difference carries its project-specific reason next to it.
+6. Fable writes every README, doc, docstring, comment block and notebook
+   markdown cell. Code agents change code and keep only minimal comments next to
+   it. Every code change gets a review pass, repeated until clean.
+7. Tests: no monkey patches; every test must be able to fail.
+8. No untraceable numbers: every number in a README, note or skill is printed by
+   code in the repository or held in a committed record.
+9. READMEs and skills describe the current state: no history, dates of edits,
+   "superseded" notes or people's names (dated measurement provenance is fine).
+10. Never push. Commit only in the repository you mean
+    (`git rev-parse --show-toplevel`).
+
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
 
@@ -28,6 +57,27 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 - Delegation does not transfer final-review responsibility: the parent
   reviews the returned changes against the applicable instructions before
   reporting completion.
+
+## 0. Absolute rules (read first)
+
+1. **NEVER merge, deduplicate, or refactor the bash scripts.** Every
+   `setup_XXX.sh` / `compile_XXX.sh` / `unxv_XXX.sh` intentionally repeats the
+   same helper functions and structure. This repetition is a design decision:
+   each script must be readable top-to-bottom on its own and must work mostly
+   standalone. Do NOT create shared helper libraries, do NOT extract common
+   functions into a sourced file, do NOT "simplify" `set_installation_options.sh`
+   by looping over keys. If you think a merge would help: it does not. Skip it.
+2. **Make minimal diffs.** Change only the lines the task requires. Never
+   reformat, re-indent, or re-wrap lines you are not changing.
+3. **Never `git push`.** Work on a branch (usually `bugfix`), commit when
+   asked, and let a human push and squash-merge.
+4. **Never commit in the wrong repository.** `Cocoa/projects/<name>/`,
+   `Cocoa/external_modules/code/<name>/`, and `Cocoa/cobaya/` may be separate
+   git repositories. Before committing, run `git rev-parse --show-toplevel`
+   and confirm you are in the repository you intend.
+5. **Verify before claiming.** After editing a script run `bash -n <file>`.
+   After editing a README run the render check (Section 3.7). Report the
+   actual output; if a check fails, say so.
 
 ## Required Cocoa likelihood pattern
 
@@ -61,6 +111,21 @@ quantity.
   upstream convention belongs only to the explicit code-comparison notebook.
 - Repeated code is acceptable. Do not move an unwanted abstraction to
   another file and call that consistency. Implement the established pattern.
+
+## Do not overengineer
+
+Do not add abstractions, wrappers or protective layers when straightforward
+code already serves the purpose. Follow the existing implementation in
+CosmoLike and the other Cocoa projects, including their ordinary Python
+calling and array conventions. Repeating clear code is preferable to a new
+framework: a generic framework, attribute-sealing mechanism or notebook
+protection system is not an improvement merely because it can be written.
+Keep ordinary copies of caller-supplied arrays where needed, and the existing
+numerical validation and cache-invalidation checks; do not surround them with
+a second Python framework. Before adding a helper, identify the concrete
+calculation it serves and inspect the corresponding existing implementation.
+Documentation explains that calculation, not a new programming model invented
+for one project.
 
 ## Required Cocoa project layout (compare with lsst_y1, file by file)
 
@@ -126,7 +191,12 @@ physics a different way.
 ### Physics consistency (a required step in every project review)
 
 Projects are consistent with each other: the same physics input is computed
-the same way in every project, and lsst_y1 is the reference. Every project
+the same way in every project, and lsst_y1 is the reference. Shared physical
+quantities (the growth factor D(z), sigma8 and S8, P_cb, distances,
+Omega_X(z)) come from the shared implementation (the cosmolike core, the
+emulator theory blocks), never from a private re-derivation in a project;
+the review compares their values numerically with lsst_y1 at one shared
+point and states what it did not compare. Every project
 review therefore diffs the likelihood base (`get_requirements`,
 `set_cosmo_related`, `initialize`, the EMUL2 branch) and the EXAMPLE yamls
 against lsst_y1 and against the other projects, and reports a table of
@@ -229,8 +299,8 @@ Fisher engine, plotting script or benchmark framework per project.
 
 ### Verify cost and parallel execution before scaling out
 
-- For the requested laptop test schedule, run one project at a time with
-  two MPI ranks, four native OpenMP threads per rank and BLAS=1. Verify the
+- Laptop test runs: one project at a time, two MPI ranks, four native
+  OpenMP threads per rank and BLAS=1. Verify the
   native thread count after likelihood initialization; environment variables
   alone do not prove that a later likelihood setter kept that value.
 - Time the emulator benchmark and FoM test separately. Record wall time,
@@ -241,39 +311,16 @@ Fisher engine, plotting script or benchmark framework per project.
   test must not launch Fisher construction through a default argument or a
   subprocess. Fix the shared implementation and keep project drivers thin.
 
-## 0. Absolute rules (read first)
-
-1. **NEVER merge, deduplicate, or refactor the bash scripts.** Every
-   `setup_XXX.sh` / `compile_XXX.sh` / `unxv_XXX.sh` intentionally repeats the
-   same helper functions and structure. This repetition is a design decision:
-   each script must be readable top-to-bottom on its own and must work mostly
-   standalone. Do NOT create shared helper libraries, do NOT extract common
-   functions into a sourced file, do NOT "simplify" `set_installation_options.sh`
-   by looping over keys. If you think a merge would help: it does not. Skip it.
-2. **Make minimal diffs.** Change only the lines the task requires. Never
-   reformat, re-indent, or re-wrap lines you are not changing.
-3. **Never `git push`.** Work on a branch (usually `bugfix`), commit when
-   asked, and let a human push and squash-merge.
-4. **Never commit in the wrong repository.** `Cocoa/projects/<name>/`,
-   `Cocoa/external_modules/code/<name>/`, and `Cocoa/cobaya/` may be separate
-   git repositories. Before committing, run `git rev-parse --show-toplevel`
-   and confirm you are in the repository you intend.
-5. **Verify before claiming.** After editing a script run `bash -n <file>`.
-   After editing a README run the render check (Section 3.7). Report the
-   actual output; if a check fails, say so.
-
 ## 1. Repository layout facts
 
 Project consistency is a requirement. Before introducing a project directory,
 launcher, likelihood, YAML example or notebook workflow, inspect the matching
-LSST Y1 and DES Y3 files and follow their conventions. Straightforward repeated
-code is acceptable. Do not create a different project framework for 3PCF.
-Generated computations and figures belong in ignored `chains/`; actual inputs
-belong in `data/`, and frozen predictions in `tests/`. Survey likelihoods belong
-in `likelihood/`, exposed through Cocoa's normal Cobaya project links.
-Do not overengineer: do not add abstractions, wrappers or protective layers
-when straightforward code already serves the purpose. Existing projects are
-the reference, including their ordinary Python calling and array conventions.
+LSST Y1 and DES Y3 files and follow their conventions ("Required Cocoa
+project layout" above is the checklist; "Do not overengineer" is the
+companion rule). Generated computations and figures belong in ignored
+`chains/`; actual inputs belong in `data/`, and frozen predictions in
+`tests/`. Survey likelihoods belong in `likelihood/`, exposed through Cocoa's
+normal Cobaya project links.
 
 - `set_installation_options.sh` — every user-facing environmental key:
   `IGNORE_*` (skip a package), `OVERWRITE_*`, URLs, and version pins.
@@ -680,9 +727,8 @@ Rules:
 - Both blocks are kept in CASE-INSENSITIVE alphabetical order, and a new
   key is inserted at its position — NEVER appended at the end. The
   ordering exists so a developer can spot-check for a missing key at a
-  glance; an appended block defeats that. (This happened: the
-  baryon-emulator key families shipped appended after `WGET_VERSION` and
-  were only caught later by the sort check below.)
+  glance; an appended block defeats that until the sort check below
+  catches it.
 - Verification, after any key change:
 
       grep '^unset -v' installation_scripts/flags_impl_unset_keys.sh | sort -cf
@@ -1052,104 +1098,16 @@ condition: "The watcher stops starting jobs, waits for jobs already
 running, and then prints the Ctrl-C countdown." Replace "fast" with a
 measured time and machine, or remove the claim.
 
-#### Vocabulary bans
+#### Banned vocabulary (the lists live in references/anti_ai_vocabulary.md)
 
-- do not use `thereby`;
-- do not use `commendable`, `innovative`, `meticulous`, `intricate`,
-  `notable`, or `versatile` as adjectives;
-- replace decorative `delve`, `crucial`, `comprehensive`, `notably`,
-  `underscores`, `highlights`, `showcases`, `sheds light on`,
-  `leveraging`, and `utilize` with the fact they were trying to
-  decorate;
-- keep `robust`, `robustness`, and other domain terms when they carry
-  a precise technical meaning;
-
-#### Hard-zero words
-
-Prohibited in all prose. An exact command, code identifier,
-external title, or quotation may contain one only when changing it
-would make the reference false; name every such exception.
-
-    commendable    comprehensive   crucial        crucially
-    delve          delves          delving        dwelve
-    innovative     intricate       meticulous     multifaceted
-    notable        notably         pivotal        thereby
-    transformative versatile
-    fixture        fixtures
-
-These forms are prohibited for the same reason:
-
-    showcase   showcases   showcasing
-    underscore underscores underscoring
-    unveil     unveils     unveiling
-
-#### Hard-zero phrases
-
-    as an AI                     it is worth noting
-    certainly, here is           plays a crucial role
-    complex interplay            provides valuable insights
-    deeper understanding         sheds light on
-    evolving landscape           stands as a testament
-    future work should explore   taken together, these results
-    important implications       the realm of
-    it is important to note      valuable insights
-
-Also remove bot closers and chat residue such as "I hope this helps",
-"Let me know if you would like", "Here is the revised version",
-"In conclusion", and "Overall" when they merely end a generated
-answer.
-
-#### Decorative vocabulary to replace
-
-These words and phrases usually hide a simpler verb or a missing
-fact. Replace them unless a literal technical meaning is identified:
-
-    actionable insights          landscape
-    advance our understanding    leverage
-    at the forefront             meaningful
-    broader implications         nuanced
-    cornerstone                  offer insights
-    cutting-edge                 pave the way
-    dynamic                      poised to
-    ecosystem                    powerful
-    elevate                      realm
-    empower                      roadmap
-    enhance                      seamless
-    facilitate                   state-of-the-art
-    foster                       streamline
-    harness                      synergy
-    holistic                     tapestry
-    impactful                    unlock
-    in order to                  utilize
-    in the context of            valuable
-    insightful                   vibrant
-    journey                      within the context of
-
-Prefer `use` to `utilize` or `leverage`. Prefer `is` to `serves as`.
-Prefer the name of the operation to `streamline`, `enhance`, or
-`facilitate`. These generated-sounding phrases are also banned unless
-they are literal names or technically necessary:
-
-- "It is important to note", "It is worth noting", "This is important
-  because", and "A few points should be noted";
-- "plays a crucial role", "serves as", "stands as", "acts as", and
-  "represents a key step" when the plain verb `is`, `uses`, `checks`,
-  or `runs` says the fact;
-- `rich`, `vibrant`, `pivotal`, `transformative`, `cutting-edge`,
-  `state-of-the-art`, `multifaceted`, `nuanced`, `evolving landscape`,
-  `ecosystem`, `realm`, `tapestry`, and `cornerstone` as praise;
-- "valuable insight", "meaningful contribution", "important
-  implication", "deeper understanding", "comprehensive perspective",
-  and "future work should explore";
-- `unlock`, `foster`, `enhance`, `streamline`, `empower`,
-  `facilitate`, `harness`, and `unveil` when a concrete verb names
-  the operation;
-- `Moreover`, `Furthermore`, `Additionally`, `Notably`, `Importantly`,
-  `Consequently`, `Taken together`, and `Overall` when they merely
-  make a paragraph sound connected.
-
-Do not replace one banned phrase with a synonym that performs the same
-empty job. Delete the decoration or write the missing fact.
+Check every changed passage against the lists in
+`references/anti_ai_vocabulary.md`: the vocabulary bans, the hard-zero
+words and phrases (prohibited in all prose; an exact command, code
+identifier, external title or quotation may contain one only when
+changing it would make the reference false, and every such exception is
+named), and the decorative vocabulary to replace. Do not replace one
+banned phrase with a synonym that performs the same empty job: delete
+the decoration or write the missing fact.
 
 #### Sentence-level patterns
 
@@ -1358,25 +1316,22 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 - Check for an MCMC-optimized entry point before wiring an external
   library. Cocoa exists to run MCMC, so a per-call convenience API
   that repeats validation and setup on every call is the wrong
-  default, and the cost is paid nz times per sample. It happened:
-  the bfmt block wired pyspk's `sup_model` (0.42 ms/call, pydantic
-  validation plus k-grid and interpolator setup every call) when the
-  same package exports `build_sup_model_evaluator`, whose prebuilt
-  evaluator returns identical output at 0.065 ms/call (6.6x). When
-  integrating any library, scan its public API for factory,
-  evaluator, or precompute interfaces (`build_*`, `*Evaluator`,
-  cached constructors) and USE them - this is a requirement, not a
-  preference. If the library offers no such split, make one, in this
-  order: FIRST copy the relevant internals into the theory block, so
-  setup runs once in initialize() and the per-sample path does
-  compute only; ONLY when copying does not work, patch the library
-  through Cocoa's patch machinery (cocoa_installation_libraries/
-  <name>_changes applied by the setup script - the mechanism already
-  patches CAMB, CLASS, and even cobaya), because a patch means
-  carrying our own version of that file forever. An insanely slow
-  per-call API in the MCMC hot loop is never acceptable. Prove the
-  outputs bit-identical against the plain call, and record the
-  measured per-call cost in the commit message.
+  default: the cost is paid nz times per sample. Scan the library's
+  public API for factory, evaluator, or precompute interfaces
+  (`build_*`, `*Evaluator`, cached constructors) and use them; this
+  is a requirement, not a preference (pyspk's prebuilt
+  `build_sup_model_evaluator` returns the same output as its
+  per-call `sup_model` at 0.065 ms/call instead of 0.42). If the
+  library offers no such split, make one, in this order: first copy
+  the relevant internals into the theory block, so setup runs once
+  in initialize() and the per-sample path does compute only; only
+  when copying does not work, patch the library through Cocoa's
+  patch machinery (cocoa_installation_libraries/<name>_changes
+  applied by the setup script, the mechanism that already patches
+  CAMB, CLASS and cobaya), because a patch means carrying our own
+  version of that file forever. Prove the outputs bit-identical
+  against the plain call, and record the measured per-call cost in
+  the commit message.
 
 - Check-label families must not collide with physics parameter names.
   The baryonic feedback checks were first labeled B1-B7, and "B2" read
@@ -1390,32 +1345,36 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 
 ### 5.1 Creating a new accuracy or unit check (the chi2 = 0 doctrine)
 
-This happened: the first baryonic-feedback accuracy checks compared
-feedback-on theory against the feedback-FREE stored data vector, so
-the chi2 sat at ~229 and the accuracy delta rode a steep slope -
-meaningless as a numerics measurement, and caught by the user. The
-dark-matter-only tests already embodied the correct design (the TATT
-checks and the synthetic NLA vectors); every new check family follows
-it from the start:
+The doctrine governs every check that compares two computations (two
+implementations, two accuracy settings, two code versions) at any
+evaluation point, not only accuracy checks against stored vectors.
 
-- An accuracy check is only meaningful at the chi2 minimum. GENERATE
-  the data vector with the new physics switched on at the fiducial
-  point and make that vector the check's own fiducial (a dataset
-  descriptor pointing at the generated .modelvector, the TATT
-  pattern): chi2 = 0 by construction, and the default-vs-high delta
-  becomes a quadratic curvature response. Comparing new physics
-  against a fiducial-less vector measures the slope of the mismatch,
-  not the numerics.
+- Before writing an assertion on any chi2-derived quantity, name the
+  Taylor order it measures. Away from its minimum a chi2 responds
+  linearly (2 r^T C^-1 delta: the residual to the loaded data times
+  the vector difference), so a chi2 difference between two
+  computations measures their distance from the data, amplified by
+  wherever the point sits, never the disagreement under test.
+- The correct form makes one computation's data vector the fiducial
+  of that point, so its own chi2 against it is zero by construction,
+  and reports the other computation's chi2 against that vector: the
+  quadratic delta^T C^-1 delta, computed from the two printed
+  .modelvector files and the masked inverse covariance, or through a
+  temporary dataset descriptor naming the generated vector (the TATT
+  pattern). A per-point sweep generates one fiducial vector per
+  point. Example: a baryonic-feedback accuracy check generates the
+  feedback-on vector at the fiducial and compares against it; the
+  same check against the feedback-free stored vector sits at
+  chi2 ~ 229 and measures the slope of the mismatch, not the
+  numerics.
 - The check's configuration must be fully measurable. The fiducial
   point sits inside every component's validity or training box
-  (shift a parameter and record why: BACCOemu's omega_baryon floor at
-  0.04001 sits exactly above an omegab = 0.04 fiducial), and the
+  (shift a parameter and record why: BACCOemu's omega_baryon floor
+  at 0.04001 sits exactly above an omegab = 0.04 fiducial), and the
   method's parameters keep the model inside its calibrated band over
-  the FULL evaluation grid (pyspk NaNs fb outside its fitted band and
-  the block falls back to unity per redshift: a configuration that
-  triggers fallbacks tests the fallback, not the method). Scan for
-  NaN/fallback log lines across the grid before freezing a parameter
-  point.
+  the full evaluation grid: a configuration that triggers fallbacks
+  tests the fallback, not the method. Scan for NaN/fallback log
+  lines across the grid before freezing a parameter point.
 - Rejections belong to samplers, never to checks. A check that
   reports "the sample was rejected" as its result is a failed check
   design; reconfigure until the quantity is measurable.
@@ -1424,33 +1383,8 @@ it from the start:
   that causes it.
 - New frozen files enter the SHA-256 manifest through the generator,
   never by hand.
-
-The doctrine is not only for accuracy checks against stored vectors:
-it governs EVERY check that compares two computations - two
-implementations, two accuracy settings, two code versions - at any
-evaluation point. The mistake has now happened twice, both times
-caught by the maintainer: after the baryonic-feedback case above,
-the first draft of the CFASTPT-vs-FASTPT sweep (lsst_y1 test 15)
-asserted on chi2(FASTPT) - chi2(CFASTPT) at 20 prior points with
-the shipped data vector loaded, where sub-percent vector
-differences read as thousands of chi2 units. So the rule is
-procedural: BEFORE writing an assertion on any chi2-derived
-quantity, name the Taylor order it measures. Away from its minimum
-a chi2 responds linearly - 2 r^T C^-1 delta, the residual to the
-loaded data times the vector difference - so a chi2 difference
-between two computations measures their distance from the data,
-amplified by wherever the point sits, never the disagreement under
-test. The correct form makes one computation's data vector the
-fiducial of that point (its own chi2 against it is zero by
-construction) and reports the other computation's chi2 against that
-vector: the quadratic delta^T C^-1 delta, computed directly from
-the two printed .modelvector files and the masked inverse
-covariance, or equivalently through a temporary dataset descriptor
-naming the generated vector. This holds at every evaluation point
-of a sweep, not only the frozen fiducial: a per-point comparison
-generates one fiducial vector per point. Raw chi2 values against
-the shipped data may still be printed, labeled as information,
-never asserted on.
+- Raw chi2 values against the shipped data may still be printed,
+  labeled as information, never asserted on.
 
 ### 5.2 The frozen-test machinery of the cosmolike projects (and how to refreeze)
 
@@ -1704,8 +1638,8 @@ the real files and copy their shape.
 Cobaya finds a theory class at `cobaya/cobaya/theories/<blockname>/`.
 Cocoa does not copy files there; `start_cocoa.sh` creates a symlink and
 `stop_cocoa.sh` removes it. Add one block to EACH file, guarded by the
-block's OWN IGNORE key (a copy-pasted guard from the neighboring block is a
-real bug that happened):
+block's OWN IGNORE key (never copy the guard key from the neighboring
+block; Section 5 lists that trap):
 
 ```bash
 # in start_cocoa.sh
@@ -2024,117 +1958,24 @@ release.`
 
 ### 8.8 Plotting functions and notebooks
 
+Figure style lives in one place: the `figures` skill
+(`.claude/skills/figures/SKILL.md`). It fixes the house rcParams
+block, the colorblind-safe palette with redundant encodings, legends
+and labels kept off the data by a check in code, the layouts per
+medium (papers and notes, notebooks, READMEs and studies), captions
+and the plot-folder contract. Read it before writing or changing any
+figure, plotting script or notebook plotting cell; do not copy its
+blocks into this skill or into a project.
+
 The data-vector plotting functions and the notebook helpers live in
-the Cosmolike core (`cosmolike_notebook_utils/`), and their
-conventions are written in the Cosmolike skill:
+the Cosmolike core (`cosmolike_notebook_utils/`), and their coding
+conventions (signature order, the `*_ref` ratio mode, `show = None`,
+malformed-input behavior, the rule that the module never imports a
+project's compiled interface) are written in the Cosmolike skill:
 `external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/references/python.md`,
 Section 10. Read it before writing or changing a plotting function, a
-notebook wrapper or a notebook. The points that matter from this side:
-
-- `cosmolike_notebook_utils` never imports a project's compiled
-  interface; a function that needs cosmolike receives the notebook's
-  callable as an argument. Its plotting modules are pure numpy and
-  matplotlib.
-- A new plotting function copies the signature order and the behavior
-  of the existing ones: the list of curves, an optional `*_ref` that
-  switches the panels to `value/reference - 1`, `param` with
-  `colorbarlabel` for a sweep, `show = None` returning `(fig, axes)`,
-  and malformed input printing one message and returning 0.
-- A notebook cell calls the project's wrappers and the shared plotting
-  functions; it does not reimplement them inline. The wrapper
-  initializes cosmolike exactly as the project's likelihood does.
-- A figure is checked by rendering it and looking at it, in every mode
-  the function offers.
-
-#### The maintainer's figure style (scripts, notebooks, READMEs)
-
-Use these defaults in every plotting script, notebook cell or study
-figure written for the maintainer; deviations get rejected by eye.
-The `figures` skill holds the complete figure style (colorblind-safe
-palette with redundant encodings, legend placement enforced in code,
-paper and note layouts, captions, the plot-folder contract); read it
-before drawing any figure. The rules below are its README and study
-part.
-
-Notebook setup (the cell of every `EXAMPLE_EVALUATE*.ipynb`):
-
-```python
-%matplotlib inline
-%config InlineBackend.figure_format = 'retina'
-matplotlib.rcParams['mathtext.fontset'] = 'stix'
-matplotlib.rcParams['font.family'] = 'STIXGeneral'
-matplotlib.rcParams['xtick.bottom'] = True
-matplotlib.rcParams['xtick.top'] = False
-matplotlib.rcParams['ytick.right'] = False
-matplotlib.rcParams['axes.edgecolor'] = 'black'
-matplotlib.rcParams['axes.linewidth'] = '1.0'
-matplotlib.rcParams['axes.labelsize'] = 'medium'
-matplotlib.rcParams['axes.grid'] = True
-matplotlib.rcParams['grid.linewidth'] = '0.0'
-matplotlib.rcParams['grid.alpha'] = '0.18'
-matplotlib.rcParams['grid.color'] = 'lightgray'
-matplotlib.rcParams['legend.labelspacing'] = 0.77
-matplotlib.rcParams['savefig.bbox'] = 'tight'
-matplotlib.rcParams['savefig.format'] = 'pdf'
-```
-
-Plotter call defaults in notebooks (`cosmolike_notebook_utils`
-`plot_datavectors`, ratio mode against a reference):
-
-```python
-cnu.plot_gammat_tomo_limber(theta_gammat=curves, gammat_ref=reference,
-    param=param, colorbarlabel="Accuracy Boost",
-    ylim=(0.981, 1.019),                 # tight: fitted to the curves
-    bintextpos=[0.85, 0.2], bintextsize=20,
-    legendloc=(0.9, 0.55),
-    linewidth=[1.0, 1.3, 1.6, 1.9],
-    linestyle=['solid', 'dashed', 'dashdot', 'dotted'],
-    figsize=(20, 13),                    # grids; (18, 13./5) for one row (w)
-    yaxislabelsize=17, yaxisticklabelsize=14, xaxisticklabelsize=20)
-```
-
-Rules the maintainer applies when reading a figure:
-
-- **No white space.** The y-range is fitted to the data: not symmetric
-  when the curves sit on one side of 0, 0 included, about 10% padding.
-  A ±1 axis for percent-level curves is rejected.
-- **One range per row when rows differ.** Pass the plotters' per-row
-  `ylim` (one `[lo, hi]` per row, ratio mode of `plot_xi` and
-  `plot_gammat_tomo_limber`). If every panel of a row needs a rescale
-  factor, the range is wrong.
-- **Outlier panels get a factor, printed as 1/alpha.** The panel shows
-  alpha times the curve and prints `1/α = f` with f in 2, 3, 5, 10, 20,
-  30, 50, 100, ... (`1/α = 3` reads: the difference is three times what
-  the axis shows). Reserve it for a few panels.
-- **The quantity a reader needs.** For a code or setting comparison,
-  plot the difference in units of the data error,
-  $(d_a - d_b)/\sigma$ with $\sigma = \sqrt{C_{ii}}$ (1 = one sigma), or
-  in percent, `100 (a/b - 1)`; never a raw fraction such as 0.0017.
-  Label the axis with the quantity (`$\Delta\gamma_t/\sigma$`,
-  `$\gamma_t$ diff. [%]`).
-- **Few curves.** Show only the comparison asked for (for example one
-  curve per cosmology); variants and diagnostics go in tables.
-- **One shared legend, without a frame** (`frameon=False`). Prefer one
-  row above the panels; a free corner of one panel is suitable for a
-  compact illustration. Do not repeat the same legend in every panel.
-  Bin labels and the 1/alpha note sit where the curves leave free space.
-- **Give the panels the space.** Use shared axis labels when their
-  meanings match. Omit an obvious overall title, repeated close-up
-  titles and explanatory footers. Keep equations, normalization details,
-  node-position explanations and limits in the study README instead.
-- For the per-project n(z) study, use at most two panels; the common
-  original/3/5/7 reconstruction illustration may use the requested four
-  columns. Explain how a displayed bin edge and redshift range were
-  selected in both the plotting script's comments and the study README.
-- **Readable at README size.** Figures for a README or a study use larger
-  fonts than the notebook defaults: y label 24, y ticks 19, x ticks 22,
-  x label 24, bin labels 22, legend 22, and 180 dpi.
-- **Every curve visible.** No pale colors (colormaps such as
-  `twilight_shifted` lose their middle); a light color gets a long dash
-  and a wide line, a dark color may take the dots; never a light, thin,
-  dotted line.
-- **Look at the rendered image** before showing it (Cosmolike skill,
-  `references/python.md` Section 10).
+notebook wrapper or a notebook; the figures skill's plotting-code
+section points there too.
 
 ### 8.9 What to report with a Python change
 
@@ -2269,7 +2110,7 @@ push, and verify that results at the unboosted defaults are unchanged
 (the frozen project references must not move) before claiming the
 fix.
 
-## 7. The execution backlog (cocoa_installation_libraries/notes/backlog.md)
+## 10. The execution backlog (cocoa_installation_libraries/notes/backlog.md)
 
 The backlog is the execution tracker: one `- OPEN` index line per
 unfinished ticket, one anchored section per ticket, and a Closed
@@ -2292,9 +2133,9 @@ measurements are kept there on purpose).
   number of `- OPEN` index lines equals the number of
   `<a id="open-...">` anchors, and every index link resolves.
 
-## 8. Lessons that generalize (learned 2026-09, DES-Y6 forensics + runtime-knob work)
+## 11. Lessons that generalize
 
-### 8.1 Cross-code comparisons decompose into layers; test conventions first
+### 11.1 Cross-code comparisons decompose into layers; test conventions first
 
 - When two codes disagree by FLAT per-bin offsets, suspect input
   INTERPRETATION before numerics: what a table's z column means (bin
@@ -2316,7 +2157,7 @@ measurements are kept there on purpose).
   settled a FAST-PT table typo that both implementations would have
   agreed on.
 
-### 8.2 Runtime knobs, not compile flags
+### 11.2 Runtime knobs, not compile flags
 
 - A new numerical choice ships as a runtime field (Ntable/struct),
   set through one init function, declared in every likelihood yaml,
@@ -2333,7 +2174,7 @@ measurements are kept there on purpose).
   separate, measured, documented decision. Never ship an unmeasured
   default: run the convergence scan first, then bake the number.
 
-### 8.3 The two-grid principle (now confirmed three times)
+### 11.3 The two-grid principle
 
 - Accuracy lives in the OUTPUT table density (what the likelihood
   interpolates), not in the smooth internal computation. FAST-PT
@@ -2346,7 +2187,7 @@ measurements are kept there on purpose).
   scale the counts with the grid so the spans stay fixed, or the
   circular convolution wraps and the truncation edge rings.
 
-### 8.4 Ntable-keyed persistence (allocation discipline)
+### 11.4 Ntable-keyed persistence (allocation discipline)
 
 - Anything whose SIZE depends only on Ntable (work arrays, spline
   scratch, FFT configs) is allocated once inside the
@@ -2360,7 +2201,7 @@ measurements are kept there on purpose).
   pointer (bypass paths), free the non-aliased one first and guard
   every free against the aliased case.
 
-### 8.5 Timing cache-keyed code honestly
+### 11.5 Timing cache-keyed code honestly
 
 - To time a cache-keyed rebuild, FORCE it (bump the random the cache
   watches) every repetition. A timing that shows no dependence on
@@ -2372,7 +2213,7 @@ measurements are kept there on purpose).
   differencing two noisy medians. Laptop numbers are proxies;
   perf stat -r 3 on the Linux benchmark is what a PR may cite.
 
-### 8.6 C review rules the maintainer enforces (in addition to Section 6)
+### 11.6 C review rules the maintainer enforces (in addition to Section 6)
 
 - Function signatures: one argument per line, a short comment per
   argument.

@@ -1,46 +1,50 @@
 ---
 name: example-dev
 description: >-
-  Maintain the Cocoa tutorial and example configurations in Cocoa. Use for emulator accuracy, cheap FoM
-  checks and numerical convergence in Cocoa/projects/example.
+  Use for any work in Cocoa/projects/example: likelihoods, yamls, notebooks,
+  tests, scripts, READMEs, emulators and FoM checks. Cocoa's non-Cosmolike
+  example yamls: CMB, supernovae, BAO and CMB-lensing runs.
 ---
 
-# Cocoa examples
+# Example (example)
 
-## Emulator accuracy and cheap FoM tests
+The example yamls used throughout Cocoa's
+[main README](../../../../../../README.md), which also gives the `mpirun`
+commands to run them. Each yaml combines external likelihoods (Planck, ACT,
+SPT, SO-simulated CMB; Pantheon, Pantheon+, DES-Y5 and Roman supernovae; DESI
+and SDSS BAO; ACT DR6 lensing) with a theory code: CAMB, CLASS or `EMUL`
+(Cocoa's neural-network emulators, including one CosmoPower variant). The
+project's [README](../../../README.md) tabulates every example with its
+datasets and theory.
 
-Follow Cocoa's [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate).
+## Files an agent needs
 
-- EMUL2 must never calculate with CAMB, including distances, acoustic-scale
-  conversion or derived sigma8/S8. Use the existing emulators and verify
-  resolved providers and nested backends for MCMC, Nautilus, minimization,
-  profile and EMUL2 accuracy candidates. Plain CAMB references, evaluations
-  and postprocessing remain separate. A matter-only comparison that retains
-  CAMB elsewhere does not validate an EMUL2 pipeline.
-- Evaluate each candidate on the saved benchmark configuration, mask,
-  covariance, nuisance values, and fixed 50 broad and 25 focused points.
-  Reuse the saved approximate nuisance-marginalized Fisher reference.
-  Check file readability and dimensions. Keep source hashes, automatic
-  invalidation, and reference rebuilds outside the benchmark. Use ordinary
-  MCMC/chi-squared settings for both predictions. Verify the effective
-  CAMB `AccuracyBoost`, `k_per_logint` and native settings after overrides.
-  Score `delta_d.T @ C_inverse @ delta_d` with
-  `delta_d = d_emulator - d_CAMB` on the retained rows. Use the shared plot
-  with a distinct failure marker. Evaluate all valid points even when the
-  contours are approximate.
-- For the cheap FoM test, compute one full set of derivatives at the
-  project's default accuracy, including its non-Limber tolerances.
-  Marginalize nuisance parameters with the shared Fisher machinery.
-  Use a fixed relative step of 2.5% and documented absolute steps at zero.
-  The shared LSST Y1 × DESI noise estimate uses higher accuracy only for
-  the selected sensitive columns. Do not compute the remaining columns
-  afterward. Mark their corrections as unknown. For nuisance-only columns,
-  reuse theory through shared batching while refreshing the native vector.
-  Record the estimated shift and selected columns. Full refinements and
-  half-step checks belong to separate publication or convergence studies.
-- For the laptop benchmark schedule, run one project at a time with two MPI
-  ranks, four native OpenMP threads per rank and one BLAS thread. Verify
-  effective settings and the native thread count after initialization.
-  Time the benchmark and FoM test separately, recording wall time,
-  evaluation counts and fresh versus reused predictions. Keep drivers thin
-  and reuse the shared calculation and plotting functions.
+- EXAMPLE families at the project root: `EXAMPLE_EVALUATE1-11`,
+  `EXAMPLE_MCMC1-2`, `EXAMPLE_POLY1`, `EXAMPLE_POST1`, the CAMB drivers
+  `EXAMPLE_MINIMIZE1.py` and `EXAMPLE_PROFILE1.py`, and the `EXAMPLE_EMUL_*`
+  family (evaluate, MCMC, poly, nautilus, emcee, minimize, profile, scan,
+  tension metrics). The emulator sampler scripts are documented in the main
+  README; the CAMB drivers in their own module docstrings.
+- scripts/: the sbatch drivers for the MCMC, minimize, poly, profile and
+  tension-metric examples, plus `EXAMPLE_MIN_COMPARE_CONV.py` (convergence of
+  a minimum with its budget).
+- data/: the inputs the examples read.
+
+## Differences from lsst_y1, with their reasons
+
+- No likelihood/, interface/, tests/ or covariance/ folders: this project
+  ships no Cosmolike likelihood. It exercises Cocoa's external likelihoods
+  and samplers, so the Cosmolike project layout does not apply (README).
+- No `EXAMPLE_EMUL2_*` examples here: the hybrid examples live in the
+  Cosmolike project READMEs, e.g. `projects/lsst_y1` and `projects/des_y3`
+  (README).
+
+## Shared guidance
+
+- Emulator accuracy and cheap FoM tests follow Cocoa's
+  [emulator accuracy and cheap FoM guidance](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#emulator-accuracy-and-cheap-fom-tests-keep-their-purposes-separate);
+  the benchmark and FoM recipes live only there.
+- Check every change against the
+  [golden rules](../../../../../../.claude/skills/cocoa-maintenance/SKILL.md#golden-rules-check-every-change-against-these).
+- C, interface and performance work follows the core
+  [cosmolike-dev skill](../../../../../external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/SKILL.md).

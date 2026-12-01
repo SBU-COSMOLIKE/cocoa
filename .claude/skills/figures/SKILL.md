@@ -244,10 +244,6 @@ Rules the maintainer applies when reading a figure:
   meanings match. Omit an obvious overall title, repeated close-up
   titles and explanatory footers. Keep equations, normalization details,
   node-position explanations and limits in the study README instead.
-- For the per-project n(z) study, use at most two panels; the common
-  original/3/5/7 reconstruction illustration may use the requested four
-  columns. Explain how a displayed bin edge and redshift range were
-  selected in both the plotting script's comments and the study README.
 - **Readable at README size.** Figures for a README or a study use larger
   fonts than the notebook defaults: y label 24, y ticks 19, x ticks 22,
   x label 24, bin labels 22, legend 22, and 180 dpi.
