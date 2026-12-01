@@ -132,7 +132,7 @@ theory:
   camb:
     path: ./external_modules/code/CAMB
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       dark_energy_model: ppf
       DoLateRadTruncation: False
       lmax: 5000
@@ -151,7 +151,7 @@ post:
       camb:
         path: ./external_modules/code/CAMB
         extra_args:
-          halofit_version: takahashi
+          halofit_version: mead2020
           dark_energy_model: ppf
           DoLateRadTruncation: false
           lmax: 5000
@@ -174,7 +174,7 @@ post:
       camb:
         path: ./external_modules/code/CAMB
         extra_args:
-          halofit_version: takahashi
+          halofit_version: mead2020
           dark_energy_model: ppf
           DoLateRadTruncation: False
           lmax: 5000

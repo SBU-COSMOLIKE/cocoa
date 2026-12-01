@@ -194,7 +194,7 @@ theory:
   camb:
     path: ./external_modules/code/CAMB
     extra_args:
-      halofit_version: takahashi
+      halofit_version: mead2020
       lmax: 7500
       kmax: 10
       k_per_logint: 10

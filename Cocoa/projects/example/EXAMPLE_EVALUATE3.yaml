@@ -163,7 +163,7 @@ theory:
       kmax: 10
       #k_per_logint: 130
       nonlinear: true
-      halofit_version: takahashi
+      halofit_version: mead2020
       dark_energy_model: ppf
       DoLateRadTruncation: False
       lmax: 5000

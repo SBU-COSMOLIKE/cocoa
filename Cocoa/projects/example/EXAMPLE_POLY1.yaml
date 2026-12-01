@@ -193,7 +193,7 @@ theory:
     path: ./external_modules/code/CAMB
     use_renames: True
     extra_args:
-      halofit_version: casarini
+      halofit_version: mead2020
       lens_potential_accuracy: 1
       AccuracyBoost: 1.0
       num_massive_neutrinos: 1
