@@ -67,7 +67,8 @@ The `projects` folder includes all the projects linked to Cosmolike; they can al
     |    +-- emulators
     |    +-- EXAMPLE_EVALUATE1.yaml
     |    +-- EXAMPLE_EVALUATE1.ipynb
-    |    +-- EXAMPLE_MCMC1.yaml
+    |    +-- mcmc
+    |    |   +-- EXAMPLE_MCMC1.yaml
 
 > [!Note]
 > The `tests` folder holds the project's pytest unit tests in two folders. The tests in `tests/data_vector/` compare the likelihoods against SHA-256-pinned references stored in `tests/frozen`, so they detect unintended changes to the code, the data files, or the environment. The tests in `tests/covariance/` check the covariance calculation and need the optional covariance build. Each project's `tests/README.md` documents both and how to run them.
@@ -347,7 +348,7 @@ Cobaya cannot automatically handle parameters with different speed hierarchies a
 
 Below is an example YAML configuration for an MCMC chain with the DES-Y3 cosmic shear likelihood.
 
-        [adapted from Cocoa/projects/des_y3/EXAMPLE_MCMC1.yaml]
+        [adapted from Cocoa/projects/des_y3/mcmc/EXAMPLE_MCMC1.yaml]
         likelihood: 
             des_y3.cosmic_shear:
                 path: ./external_modules/data/des_y3
@@ -355,7 +356,7 @@ Below is an example YAML configuration for an MCMC chain with the DES-Y3 cosmic 
         (...)
         sampler:
             mcmc:
-                covmat: "./projects/des_y3/EXAMPLE_MCMC1.covmat"
+                covmat: "./projects/des_y3/mcmc/EXAMPLE_MCMC1.covmat"
                 covmat_params:
                 # ---------------------------------------------------------------------
                 # Proposal covariance matrix learning

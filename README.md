@@ -267,12 +267,12 @@ Cocoa provides several Cosmolike projects, not all of which are installed by def
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/lsst_y1/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_MCMC1.yaml -f
 
   - macOS (arm)
 
         mpirun -n 4 --oversubscribe \
-          cobaya-run ./projects/lsst_y1/EXAMPLE_MCMC1.yaml -f
+          cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_MCMC1.yaml -f
 
 ### Running Jupyter Notebooks
 
@@ -762,12 +762,12 @@ Now, users must follow all the steps below.
           --mca pml ob1 --mca btl vader,tcp,self \
           --bind-to core:overload-allowed --report-bindings \
           --rank-by slot --map-by numa:pe=${OMP_NUM_THREADS} \
-          cobaya-run ./projects/lsst_y1/EXAMPLE_EMUL2_MCMC1.yaml -r
+          cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC1.yaml -r
 
   - macOS (arm)
 
         mpirun -n 4 --oversubscribe \
-          cobaya-run ./projects/lsst_y1/EXAMPLE_EMUL2_MCMC1.yaml -r
+          cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC1.yaml -r
     
 Details on the matter power spectrum emulator designs will be presented in the [emulator_code](https://github.com/CosmoLike/emulators_code) repository. Basically, we apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similarly, we use networks to generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 
