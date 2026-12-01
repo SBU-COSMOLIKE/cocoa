@@ -179,6 +179,11 @@ declare -a SEDDIRS=(""
                     "interface/"
                     "data/"
                     "scripts/"
+                    "mcmc/"
+                    "min/"
+                    "prof/"
+                    "poly/"
+                    "post/"
                    )
 
 for (( i=0; i<${#SEDDIRS[@]}; i++ ));
@@ -207,6 +212,11 @@ declare -a CLEAN_FILES=("*.txt"
                         "*.ipynb"
                         "EXAMPLE_EMUL_*.yaml"
                         "EXAMPLE_EMUL_*.py"
+                        "mcmc/EXAMPLE_EMUL_*.yaml"
+                        "mcmc/EXAMPLE_EMUL_*.py"
+                        "min/EXAMPLE_EMUL_*.py"
+                        "prof/EXAMPLE_EMUL_*.py"
+                        "poly/EXAMPLE_EMUL_*.yaml"
                         "interface/*.so"
                         "interface/*.o"
                         "scripts/EXAMPLE_PLOT_*.py" # they plot emulator chains
