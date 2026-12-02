@@ -66,10 +66,11 @@ description: >
     comment a student can follow; every CAMB block states every CAMB extra_arg
     the run depends on (the theory has no class file); likelihoods call every
     setter explicitly; a review flags any setting left to a code default. CAMB's
-    N_eff moved from 3.046 to 3.044, so blocks without an `nnu` line silently
-    changed. Example yamls stay short: their likelihood block lists only the
-    options whose value differs from the class yaml, each with its comment, plus
-    one line pointing to the class yaml for the rest.
+    own default N_eff is 3.044 while Cocoa uses 3.046, so a block without an
+    `nnu` line silently runs at 3.044. Example yamls stay short: their
+    likelihood block lists only the options whose value differs from the class
+    yaml, each with its comment, plus one line pointing to the class yaml for
+    the rest.
 12. Never push. Commit only in the repository you mean
     (`git rev-parse --show-toplevel`).
 13. Check every setting before an expensive run. Before starting anything
@@ -113,12 +114,11 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
    by looping over keys. If you think a merge would help: it does not. Skip it.
 2. **Make minimal diffs.** Change only the lines the task requires. Never
    reformat, re-indent, or re-wrap lines you are not changing.
-3. **Never `git push`.** Work on a branch (usually `bugfix`), commit when
-   asked, and let a human push and squash-merge.
-4. **Never commit in the wrong repository.** `Cocoa/projects/<name>/`,
-   `Cocoa/external_modules/code/<name>/`, and `Cocoa/cobaya/` may be separate
-   git repositories. Before committing, run `git rev-parse --show-toplevel`
-   and confirm you are in the repository you intend.
+3. **Never `git push`** (golden rule 12). Work on a branch (usually
+   `bugfix`), commit when asked, and let a human push and squash-merge.
+4. **Never commit in the wrong repository** (golden rule 12):
+   `Cocoa/projects/<name>/`, `Cocoa/external_modules/code/<name>/` and
+   `Cocoa/cobaya/` may be separate git repositories.
 5. **Verify before claiming.** After editing a script run `bash -n <file>`.
    After editing a README run the render check (Section 3.7). Report the
    actual output; if a check fails, say so.
@@ -153,8 +153,6 @@ quantity.
 - Production YAMLs and notebooks use CosmoLike's IA normalization and pivot
   directly: `c1rho = 0.01389` and `zpivot = 0.62`. A conversion from an
   upstream convention belongs only to the explicit code-comparison notebook.
-- Repeated code is acceptable. Do not move an unwanted abstraction to
-  another file and call that consistency. Implement the established pattern.
 
 ## Do not overengineer
 
@@ -162,7 +160,8 @@ Do not add abstractions, wrappers or protective layers when straightforward
 code already serves the purpose. Follow the existing implementation in
 CosmoLike and the other Cocoa projects, including their ordinary Python
 calling and array conventions. Repeating clear code is preferable to a new
-framework: a generic framework, attribute-sealing mechanism or notebook
+framework, and moving an unwanted abstraction to another file is not
+consistency: a generic framework, attribute-sealing mechanism or notebook
 protection system is not an improvement merely because it can be written.
 Keep ordinary copies of caller-supplied arrays where needed, and the existing
 numerical validation and cache-invalidation checks; do not surround them with
@@ -173,10 +172,9 @@ for one project.
 
 ## Required Cocoa project layout (compare with lsst_y1, file by file)
 
-`projects/lsst_y1` is the reference layout for every project. The maintainer
-has had to correct the same drift many times, in sessions of Claude, Fable
-and GPT alike, so treat this section as a checklist, not as advice. Before
-creating a file, a folder or a Python module in a project, open the matching
+`projects/lsst_y1` is the reference layout for every project. Treat this
+section as a checklist, not as advice. Before creating a file, a folder or
+a Python module in a project, open the matching
 place in lsst_y1 and do what it does. A review of a project compares the
 layout with lsst_y1 file type by file type, not only the prose, and says what
 it did not compare. It also runs the physics-consistency step below: a layout
@@ -190,9 +188,7 @@ physics a different way.
   project of that kind would need unchanged), or the one notebook that uses
   the code. A project never owns a second route: no private CAMB producer,
   prediction class, config schema (`configs/`), cache format or command-line
-  pipeline beside the Cobaya likelihood. des_3pcf grew one
-  (`scripts/run_3pcf.py` and a `scripts/des3pcf/` package, about 9,000
-  lines) and it took a full retirement to remove it.
+  pipeline beside the Cobaya likelihood.
 - **Thin drivers only where Cobaya has no route or a run takes hours.** The
   covariance (`covariance/compute_covariance.py`, the lsst_y1 pattern) and an
   hours-long Fisher base are the examples; a timing benchmark is a driver in
@@ -229,19 +225,15 @@ physics a different way.
   without calling `logp`, and the attribute then still holds the previous
   point's vector.
 - **Design conversations stay out of git.** Briefs and replies exchanged
-  between Claude, Fable and GPT live in a scratch folder; if one lands in a
+  between agents (Claude, Fable, Sol) live in a scratch folder; if one lands in a
   commit, remove it with a new commit.
 
 ### Physics consistency (a required step in every project review)
 
 Projects are consistent with each other: the same physics input is computed
-the same way in every project, and lsst_y1 is the reference. Shared physical
-quantities (the growth factor D(z), sigma8 and S8, P_cb, distances,
-Omega_X(z)) come from the shared implementation (the cosmolike core, the
-emulator theory blocks), never from a private re-derivation in a project;
-the review compares their values numerically with lsst_y1 at one shared
-point and states what it did not compare. Every project
-review therefore diffs the likelihood base (`get_requirements`,
+the same way in every project, and lsst_y1 is the reference (golden rules 5
+and 6, which also fix the numerical comparison of the shared quantities).
+Every project review therefore diffs the likelihood base (`get_requirements`,
 `set_cosmo_related`, `initialize`, the EMUL2 branch) and the EXAMPLE yamls
 against lsst_y1 and against the other projects, and reports a table of
 physics choice x project. A difference without a project-specific reason is
@@ -275,17 +267,18 @@ Fisher engine, plotting script or benchmark framework per project.
 ### EMUL2 must never calculate with CAMB
 
 - EMUL2 uses emulators for matter power, background distances, acoustic-scale
-  conversion and CMB spectra when requested. Derived `sigma8` and `S8` must
-  also come from the emulator predictions. There is no background-only CAMB
-  exception. Apply this to MCMC, Nautilus, minimization and profile inputs,
+  conversion and CMB spectra when requested; derived `sigma8` and `S8` also
+  come from the emulator predictions. There is no background-only CAMB
+  exception. This holds for MCMC, Nautilus, minimization and profile inputs,
   their notebook consumers, and the EMUL2 candidate in accuracy tests.
+- CAMB belongs in explicit reference calculations, plain CAMB evaluations
+  and CAMB postprocessing. An isolated matter-power comparison that retains
+  CAMB for other quantities is not validation of an EMUL2 pipeline.
+
 - Inspect the resolved theory providers and nested backends, not just the
   filename or `use_emulator` flag. Reject a CAMB theory block or an emulator
   configured to call CAMB in an EMUL2 run. Check the providers of derived
   outputs: an unassigned `sigma8` can silently request transfer functions.
-- CAMB belongs in explicit reference calculations, plain CAMB evaluations
-  and CAMB postprocessing. An isolated matter-power comparison that retains
-  CAMB for other quantities is not validation of an EMUL2 pipeline.
 - Validate changed emulator routes with the prediction-distance statistic
   below and measure ten changing points after warmup before a long run.
 
@@ -295,14 +288,11 @@ Fisher engine, plotting script or benchmark framework per project.
   and fixed cosmologies (50 broad and 25 focused points). Save the point
   settings so future candidates are tested on the same models. The changing
   input is the candidate emulator; this test is not a scan of current YAMLs.
-- Use ordinary MCMC/chi-squared numerical settings for both predictions.
-  Never silently replace CAMB `AccuracyBoost` or `k_per_logint`, or native
-  likelihood settings, with Fisher settings. Inspect and record the effective
-  configuration after programmatic overrides: reading the source YAML alone
-  missed hidden `AccuracyBoost=3` and `k_per_logint=50` overrides.
-- The `tests/fisher_reference` benchmarks drive the E5 emulator-vs-CAMB
-  comparisons and therefore stay at the project's MCMC accuracy; their
-  saved Fisher only picks the focused points and draws the contours.
+- Both predictions use the project's MCMC settings (golden rule 3). Inspect
+  and record the effective configuration after programmatic overrides:
+  reading the source YAML alone missed hidden `AccuracyBoost=3` and
+  `k_per_logint=50` overrides. The saved Fisher of `tests/fisher_reference`
+  only picks the focused points and draws the contours.
 - Compare matched physical prescriptions using
   `delta_d = d_emulator - d_CAMB` and `E = delta_d.T @ C_inverse @ delta_d`
   on the same retained entries. The difference of observed-data chi-squareds
@@ -373,14 +363,10 @@ Fisher engine, plotting script or benchmark framework per project.
 
 ## 1. Repository layout facts
 
-Project consistency is a requirement. Before introducing a project directory,
-launcher, likelihood, YAML example or notebook workflow, inspect the matching
-lsst_y1 files and follow their conventions ("Required Cocoa
-project layout" above is the checklist; "Do not overengineer" is the
-companion rule). Generated computations and figures belong in ignored
-`chains/`; actual inputs belong in `data/`, and frozen predictions in
-`tests/`. Survey likelihoods belong in `likelihood/`, exposed through Cocoa's
-normal Cobaya project links.
+Project files follow lsst_y1 ("Required Cocoa project layout" above).
+Generated computations and figures belong in ignored `chains/`, actual
+inputs in `data/`, frozen predictions in `tests/`, and survey likelihoods
+in `likelihood/`, exposed through Cocoa's normal Cobaya project links.
 
 - `set_installation_options.sh` — every user-facing environmental key:
   `IGNORE_*` (skip a package), `OVERWRITE_*`, URLs, and version pins.
@@ -532,9 +518,7 @@ Adding a key requires touching, in this order:
   `XXX_GIT_COMMIT` / `XXX_GIT_BRANCH` / `XXX_GIT_TAG`.
 - Precedence when more than one is set: COMMIT beats BRANCH beats TAG.
   An accidentally active `XXX_GIT_BRANCH="main"` silently unpins the package.
-- Release rule: every dependency must be pinned; debug and developer keys
-  (`COCOA_OUTPUT_VERBOSE`, `COCOA_OUTPUT_DEBUG`, `COSMOLIKE_DEBUG_MODE`,
-  `SWITCH_TO_DEV_MODE`) must ship commented out.
+- Release rules (every dependency pinned, debug keys commented): Section 4.
 - Before writing a tag into this file or the README, confirm it exists:
 
       git ls-remote --tags <URL> | grep <tag>
@@ -603,14 +587,12 @@ cloned via plain https with no `devurl`.
 
 ### 2.10 Misc script facts
 
-- `sed` is GNU sed (from the conda environment): the house style is
-  `sed --in-place --regexp-extended`.
 - Lists of items in scripts are written as bash arrays with loops, not as
   long repeated sed lines — but never loop across DIFFERENT scripts (rule 0.1).
 - **Run commits inside the cocoa environment** (`conda activate cocoapy311`,
   then `source start_cocoa.sh`) in the main cocoa repository and in the
-  Git LFS project repositories (lsst_y1, roman_real, roman_fourier,
-  desy1xplanck). Their hooks and filters need `git-lfs` on PATH and only
+  project repositories (every project uses Git LFS: check `filter=lfs` in
+  its `.gitattributes`). Their hooks and filters need `git-lfs` on PATH and only
   the environment provides it: a plain-shell commit in the main repository
   still lands, but its post-commit hook fails with "'git-lfs' was not
   found". The same applies to any hook- or filter-running operation
@@ -619,15 +601,13 @@ cloned via plain https with no `devurl`.
 - After a squash merge, delete the local topic branch with
   `git branch -D <branch>` (`-d` refuses: squash-merged branches never look
   merged to git) and start the next branch fresh from updated `main`.
-- **NEVER `git push --force`** (including `--force-with-lease`). When
-  a remote topic branch is stale (for example the pre-squash leftover
-  of a merged branch), the maintainer deletes it on GitHub and the
-  local branch is pushed plain.
-- **NEVER `git commit --amend`.** Follow-up fixes go in a new commit.
-  The maintainer may push the branch at any moment; amending rewrites
-  the local history and the next `git pull` then ends in a merge
-  conflict between the amended commit and its pushed twin. The branch
-  is squash-merged in the end, so extra small commits cost nothing.
+- **NEVER `git push --force`** (including `--force-with-lease`), and never
+  hand the user such a command. When a remote topic branch is out of date
+  (for example the pre-squash leftover of a merged branch), the maintainer
+  deletes it on GitHub and the local branch is pushed plain.
+- **NEVER `git commit --amend`.** Follow-up fixes go in a new commit: the
+  maintainer may push the branch at any moment, and an amended commit
+  then conflicts with its pushed twin at the next `git pull`.
 
 ### 2.11 Conservative version policy (Python, NumPy, everything)
 
@@ -662,11 +642,9 @@ a side effect of another task, and never pick "latest" when adding a pin.
     open door for pip to upgrade the stack later.
   - A pin that exists in both a conda yml and a pip array must be the SAME
     version in both places; they protect each other.
-  - Before AND after touching these files, run the Section 2.8 dry-run.
-    If any already-pinned package (numpy, scipy, matplotlib,
-    typing-extensions, ...) shows up in pip's "Would install" line, that is
-    a bug in your change — stop and add the missing guard pin. Never accept
-    the upgrade, never "fix" it by bumping the existing pin.
+  - Before AND after touching these files, run the Section 2.8 dry-run; a
+    pinned package in its "Would install" line is a bug in your change.
+    Never accept the upgrade, never "fix" it by bumping the existing pin.
   - The same discipline applies to conda recipe edits: adding a package to
     a yml without an exact version lets the solver move other packages.
     Pin the addition and confirm the solver keeps everything else fixed.
@@ -822,18 +800,15 @@ Rules:
 
 ### 3.0 Imitate before you write (the governing rule)
 
-Every correction the maintainer made to freshly written README pages
-was already visible in the main README: the numbered Contents list
-with `<a name>` anchors, the assumption paragraph followed by
-`**Step :one:**:` blocks, NOTE/TIP callouts for asides, appendix
-FAQs for detail beyond the main flow, tables and indented
-`key: value` blocks for anything enumerable, LaTeX for math. So:
-before writing or editing ANY README in this tree, open the main
-README and the closest existing page of the same kind, and build the
-new page by imitating their shapes section by section. Never compose
-a page fresh from prose and let it get patched back into the house
-shape rule by rule. When a page and the main README disagree in
-shape, the main README wins.
+The main README shows the house shape: the numbered Contents list with
+`<a name>` anchors, the assumption paragraph followed by `**Step :one:**:`
+blocks, NOTE/TIP callouts for asides, appendix FAQs for detail beyond the
+main flow, tables and indented `key: value` blocks for anything
+enumerable, LaTeX for math. Before writing or editing ANY README in this
+tree, open the main README and the closest existing page of the same kind,
+and build the new page by imitating their shapes section by section. Never
+compose a page fresh from prose. When a page and the main README disagree
+in shape, the main README wins.
 
 ### 3.0a Put each explanation in its owning page
 
@@ -944,8 +919,10 @@ shape, the main README wins.
   integration, and matter-power sampling. Use short bold labels,
   separate runnable code blocks and compact tables for counts. Keep
   detailed level-to-node mappings in one FAQ and link to it.
-- Math is LaTeX, settings are code spans. Write $\chi^2 < 0.2$ and
-  $\Delta\chi^2$, never the bare words "chi2 < 0.2"; write
+- Math is LaTeX, settings are code spans. Write $\Delta\chi^2 < 0.2$,
+  never the bare words "chi2 < 0.2", and never bare $\chi^2$ for a
+  drift or accuracy quantity (the $\Delta$ says the value should be
+  zero; bare $\chi^2$ stays only for the raw statistic); write
   `accuracyboost: 2`, never accuracyboost 2. Inside command blocks
   and quoted terminal output keep everything verbatim. In table
   cells never put a raw | inside math: use \lvert and \rvert for
@@ -964,16 +941,12 @@ shape, the main README wins.
   $-1.5\%$" renders as "-0.7 to -1.5" and the reader sees a different
   quantity. Write -0.7% as plain text. Display equations go in a
   ```math block.
-- Explain formulas for a student. Keep meaningful factors visible:
-  write `100 \times \frac{1}{2}`, not `50`, for a percentage of
-  redistributed probability. Explain that 100 converts to percent and
-  one-half avoids counting both the loss and the gain. Define each symbol
-  and what an index visits: `i` labels each original redshift interval,
-  `p_i` is its normalized input probability, and `q_i` is the integral of
-  the reconstructed density between that interval's edges. Explain that
-  the denominator adds all reconstructed interval areas and the outer
-  sum adds their individual differences. Do not substitute prose such as
-  "both sums run over cells" for those definitions.
+- Explain formulas for a student. Keep meaningful factors visible and say
+  what each does: `100 \times \frac{1}{2}`, not `50`, where 100 converts
+  to percent and one-half avoids counting both the loss and the gain.
+  Define each symbol and what each index visits, and say what each sum
+  adds. Do not substitute prose such as "both sums run over cells" for
+  those definitions.
 - A list item is one short clause: the action, nothing else. The
   reasoning ("so the chi2 against it is zero by construction") moves
   to a sentence after the list that refers back to the steps.
@@ -1008,10 +981,6 @@ shape, the main README wins.
 - Each check family gets a concept section ("Accuracy checks") that
   says what is measured, and a "Running ..." subsection under it
   that opens directly on the `**Step :one:**:` blocks.
-- Write $\Delta\chi^2$, never bare $\chi^2$, for every drift or
-  accuracy quantity: the $\Delta$ tells the reader the value should
-  be zero. Bare $\chi^2$ stays only where the raw statistic itself
-  is meant.
 - Coined labels are defined at first use or replaced with everyday
   words: "stored"/"reference" instead of decorative "frozen" (the
   `frozen/` path stays literal, with one sentence at first mention
@@ -1136,104 +1105,10 @@ and may know little Git.
   rotate synonyms (script/tool/utility for the same file); never write
   "X (called Y in the code)" before the difference is explained.
 
-#### Replace generic praise with checkable facts
-
-Use concrete actors and verbs. "The watcher moves the file" is easier
-to check than "a filesystem transition occurs." "`--cycle 2` admits no
-more than two tickets" carries more information than "this provides
-useful runtime control." The following claims need evidence or
-removal:
-
-- `easy`, `simple`, `intuitive`, `automatic`, `safe`, `fast`,
-  `lightweight`, `flexible`, `powerful`, `production-ready`,
-  `seamless`, `complete`, and `supported`;
-- "handles errors", "works out of the box", "uses best practices",
-  "improves performance", and "provides a better experience";
-- "standard approach", "conventional method", or "robust workflow"
-  without the exact algorithm, version, condition, test, or failure
-  behavior.
-
-For example, replace "safe automatic shutdown" with the actual
-condition: "The watcher stops starting jobs, waits for jobs already
-running, and then prints the Ctrl-C countdown." Replace "fast" with a
-measured time and machine, or remove the claim.
-
-#### Banned vocabulary (the lists live in references/anti_ai_vocabulary.md)
-
-Check every changed passage against the lists in
-`references/anti_ai_vocabulary.md`: the vocabulary bans, the hard-zero
-words and phrases (prohibited in all prose; an exact command, code
-identifier, external title or quotation may contain one only when
-changing it would make the reference false, and every such exception is
-named), and the decorative vocabulary to replace. Do not replace one
-banned phrase with a synonym that performs the same empty job: delete
-the decoration or write the missing fact.
-
-#### Sentence-level patterns
-
-Look for repeated patterns across a changed section: many
-medium-length sentences with the same shape; paragraphs sharing an
-announce-explain-caveat-summary arc; repeated "This suggests",
-"While X, Y", or "By doing X, we Y" openings; repeated endings such
-as ", highlighting" or ", underscoring"; abstract nouns where a
-person or program could act; roadmap sentences that announce, perform,
-and recap a simple step.
-
-Check the em dash. Inside a sentence it is the punctuation a reader
-notices first, and a passage that reaches for it repeatedly reads as
-machine-written rhythm. Use the mark that carries the join: a colon
-when what follows restates the clause before it, a comma for an
-appositive, parentheses for a true aside, a full stop when two
-statements were welded together. The em dash keeps one job:
-separating a label from its body in a list entry, table cell, or
-heading. More than one sentence-interrupting dash in a changed
-section requires review, of the unspaced `word—word` form as well as
-the spaced one.
-
-Check these sentence shapes explicitly (three or more rhetorical uses
-in one section require a rewrite as direct statements; `thereby` is
-banned outright):
-
-1. `This suggests/indicates/demonstrates/highlights that ...`
-2. `While X, Y ...`
-3. `By doing X, we Y ...`
-4. `X, thereby Y ...`
-5. `X, highlighting/indicating/reinforcing Y ...`
-6. `Although X, it is important to note Y ...`
-7. `Not only X, but also Y ...`
-8. `X does not merely do A; it also does B ...`
-
-Check abstract-noun stacking: "The validation of the configuration
-enables the identification of the availability of the route" hides
-every actor; write "The watcher checks the configuration and reports
-whether the route is available." Four or more nearby nouns ending in
-`-tion`, `-ment`, `-ity`, `-ance`, `-ence`, `-ness`, or `-ization`
-require review. Check hedge stacking: two or more of `may`, `might`,
-`could`, `appears`, `potentially`, `somewhat` in one sentence usually
-mean the actual condition is unstated; prefer "This happens only when
-X" or "This case is not tested." Check causal words: `therefore`,
-`thus`, `hence`, `consequently` must connect facts that actually
-prove the conclusion.
-
-#### Paragraph-level and formatting patterns
-
-Generated paragraphs repeat a five-part arc: announce, explain
-broadly, add one detail, add a balanced caveat, summarize. Short,
-uneven paragraphs are normal in a README; repeating the polished arc
-across a section buries the action. Do not add a roadmap sentence
-before every table or example ("The next section explores...", "We
-now examine..."). Do not announce, show, and then recap a command
-whose result is already clear; use the space to say where to run it,
-what it changes, and what the output means.
-
-Keep three items when there are exactly three real items; do not
-reshape two or four facts into three for rhythm. In FAQ appendices,
-answer the heading directly; no "What does this mean? The answer lies
-in...". Bold lead-ins, colons, semicolons, parentheses, passive
-voice, and complete sentences are not AI evidence by themselves;
-review repetition and reader cost. Do not rotate through synonyms to
-avoid repeating the correct term: if the code calls it a watcher,
-keep calling it a watcher.
+Before writing or reviewing any prose, read
+`references/anti_ai_vocabulary.md` and check every changed passage against
+it: the banned and decorative words and phrases, generic praise, and the
+sentence- and paragraph-level patterns (the em dash among them).
 
 ### 3.7 Verification after every README edit
 
@@ -1270,15 +1145,6 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 
 ## 5. Known traps (each of these happened; do not repeat them)
 
-- Calling `unset_all` after a helper that already called `error` prints
-  `unset_all: command not found` (Section 2.3).
-- `raise`-style aborts hidden in helpers: in this repo's Python-adjacent
-  tooling (cobaya theory blocks), rejecting a sample must not abort the run —
-  but that code lives in other repositories; here, the analogue is: never
-  let a script `exit`.
-- An active `XXX_GIT_BRANCH` silently overrides `XXX_GIT_TAG` (Section 2.6).
-- pip "upgrading" numpy/scipy into `.local` shadows the conda pins and
-  breaks numba/GPy later (Section 2.8).
 - Compiler symlink names: the conda-forge triplet is
   `x86_64-conda-linux-gnu-*`. The old `x86_64-conda_cos6-linux-gnu-*` names
   are retired; any instruction using them creates dangling symlinks.
@@ -1287,10 +1153,6 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
   creation; grep for the source project's name after any copy.
 - Tags must share the `v` prefix style; a tag named `4.X.Y` (no `v`) will be
   missed by `v*` globs in scripts and searches.
-- NumPy 2.0: any pip command that can resolve numpy without an explicit
-  `numpy==${COCOA_NUMPY_VERSION}` in the same command may pull numpy 2.x
-  into `.local` and break the compiled stack. NumPy stays at 1.26.x maximum,
-  forever (Section 2.11).
 - macOS arm compile failure — mpicxx dies with
   `arm64-apple-darwin20.0.0-clang++: No such file or directory`: conda-forge
   `cxx-compiler` 2.0.0 dropped the `clangxx_osx-arm64` triplet shim that
@@ -1307,15 +1169,11 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 - Emulators fail silently outside their training box: out-of-range inputs
   (for example baccoemu with `omega_baryon` below its box) return -inf/NaN
   with no exception. The theory block must validate the box and reject the
-  sample (Section 7, step 8).
+  sample (`references/theory_block_integration.md`, step 8).
 - A guard copied from the neighboring block: the bfmt symlink blocks in
   `start_cocoa.sh`/`stop_cocoa.sh` shipped guarded by `IGNORE_FASTPT_CODE`,
   copy-pasted from the FAST-PT block above them. After copying any guarded
   block, grep the new block for the donor's key.
-- Git LFS repos: branch operations fail with "This repository is configured
-  for Git LFS but 'git-lfs' was not found on your path" when the cocoa
-  conda environment is not active. Activate it (it provides `git-lfs`)
-  before any git work in project repositories.
 - `~/.condarc` edits: steps that temporarily change conda channel settings
   (the channel allowlist) must save a copy first and restore the file
   byte-for-byte afterwards (verify with `diff`) — never reconstruct it from
@@ -1323,10 +1181,6 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 - Validating cobaya yamls: they may contain the `!defaults` tag, which
   plain `yaml.safe_load` rejects. Use cobaya's own loader (or register a
   tolerant constructor) when checking that a yaml parses.
-- Emulator first-use downloads: some packages fetch their model files at
-  the first evaluation; on an offline compute node the first MCMC step then
-  dies mid-run. Trigger the download in the package's `setup_*.sh`
-  (Section 2.7), never leave it to run time.
 - Notebooks lag interface upgrades: the EXAMPLE_EVALUATE notebooks call the
   compiled cosmolike bindings directly (their own CAMB run, `set_cosmology`,
   `compute_data_vector_masked`), a path the cobaya pipeline never exercises.
@@ -1335,73 +1189,44 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
   run the project's `tests/test_notebook_interface.py`, which rebuilds the
   notebook call sequence against the frozen data.
 - Cosmolike grid validation aborts the process, not the call: a
-  non-monotone grid handed to `set_cosmology` (for example a chi(z) grid
-  concatenated from linspace segments that each include both endpoints,
-  duplicating the junction values) hits `log_fatal` + `exit` in basics.c.
-  Inside Jupyter that is a dead kernel with no traceback; the message
-  ("chi z: not strictly increasing at i=N") only appears on a terminal.
-  Reproduce notebook crashes headlessly (extract the cells into a script
-  and run it in a subprocess) before guessing. Interior linspace segments
-  take `endpoint=False`; the junction value belongs to one segment only.
+  non-monotone grid handed to `set_cosmology` hits `log_fatal` + `exit`
+  in basics.c, a dead Jupyter kernel with no traceback. Reproduce
+  notebook crashes headlessly (the cells as a script in a subprocess)
+  before guessing. Interior linspace segments take `endpoint=False`.
 - Notebook wrapper defaults mirror the project's yaml, not each other:
   before homogenizing a signature default across projects, check that
-  project's `EXAMPLE_EVALUATE*.yaml`. des_y3's `CLIntegrationAccuracy = 1`
-  looked like drift next to roman/lsst's 0, but its EVALUATE1 yaml
-  deliberately sets `integration_accuracy: 1` (same category as its
-  preserved `CAMBAccuracyBoost=1.1` and `k_per_logint=20`). Structure
-  (fold formulas, follower laws such as the shared
-  `init_ntable_lmax(int(<yaml lmax> + 20000*(CLAccuracyBoost-1)))`) is
-  unified across projects; values are anchored per project in its yaml.
-  Each EVALUATE notebook follows its own numbered yaml (EVALUATE2's
-  `integration_accuracy: 0` overrides what EVALUATE1 chose). The
-  notebook's fiducial cell mirrors the yaml's sampler.evaluate
-  OVERRIDE block - the point cobaya actually evaluates - never the
-  ref distributions' locations: porting roman's EVALUATE2 with the
-  ref locs (w -0.99, A1 0.7, the B1 refs) instead of the override
-  (w -1.0, A1 0.6, the override B1 list) inflated the chi2 from 0.07
-  to 20480 before a data-vector comparison exposed it.
+  project's `EXAMPLE_EVALUATE*.yaml`. Structure (fold formulas, follower
+  laws such as `init_ntable_lmax(int(<yaml lmax> + 20000*(CLAccuracyBoost-1)))`)
+  is unified across projects; values follow each numbered EVALUATE yaml.
+  The notebook's fiducial cell mirrors the yaml's sampler.evaluate
+  override block, never the ref distributions' locations (roman
+  EVALUATE2: chi2 0.07 at the override point, 20480 at the ref locations).
 - Notebook compute functions must reset the interface state they run
   under: every def that drives the compiled interface (data vectors,
   derivatives, response functions, the Fisher dv) calls
   `init_ntable_lmax` with the project's unified law AND
   `init_accuracy_boost` (plus `init_binning` for real-space outputs)
-  itself, never inheriting them from an earlier cell. roman_real's
-  response computes ran at whatever table lmax the accuracy scans
-  left behind (up to 180000) versus 70000 after a fresh init. Audit:
-  sweep every code cell containing both `def ` and `ci.` (defs are
-  not always the first statement) and check the presence AND the law
-  string of both init calls. Prove a fix with a pollute-then-repeat
-  run: set a foreign lmax/boost/binning between two identical calls;
-  the outputs must be bit-identical.
+  itself, never inheriting them from an earlier cell. Audit every code
+  cell containing both `def ` and `ci.` for both init calls and the law
+  string. Prove a fix with a pollute-then-repeat run: a foreign
+  lmax/boost/binning set between two identical calls must leave the
+  outputs bit-identical.
 - Check for an MCMC-optimized entry point before wiring an external
-  library. Cocoa exists to run MCMC, so a per-call convenience API
-  that repeats validation and setup on every call is the wrong
-  default: the cost is paid nz times per sample. Scan the library's
-  public API for factory, evaluator, or precompute interfaces
-  (`build_*`, `*Evaluator`, cached constructors) and use them; this
-  is a requirement, not a preference (pyspk's prebuilt
-  `build_sup_model_evaluator` returns the same output as its
-  per-call `sup_model` at 0.065 ms/call instead of 0.42). If the
-  library offers no such split, make one, in this order: first copy
-  the relevant internals into the theory block, so setup runs once
-  in initialize() and the per-sample path does compute only; only
-  when copying does not work, patch the library through Cocoa's
-  patch machinery (cocoa_installation_libraries/<name>_changes
-  applied by the setup script, the mechanism that already patches
-  CAMB, CLASS and cobaya), because a patch means carrying our own
-  version of that file forever. Prove the outputs bit-identical
-  against the plain call, and record the measured per-call cost in
-  the commit message.
-
-- Check-label families must not collide with physics parameter names.
-  The baryonic feedback checks were first labeled B1-B7, and "B2" read
-  as the second-order galaxy bias b2 of the cosmolike bias expansion;
-  they became BF1-BF7. Before coining a label family, grep the
-  parameter namespace (bias b_n, IA amplitudes A_n, shear calibration
-  M_n, photo-z DZ_n) and pick a prefix that cannot be mistaken for a
-  sampled parameter. The same goes for chat and commit prose: name the
-  check with its family ("check BF2, the SP(k) Akino relation"), never
-  a bare letter-digit token.
+  library, and use it; this is a requirement. Scan the public API for
+  factory, evaluator, or precompute interfaces (`build_*`, `*Evaluator`,
+  cached constructors; pyspk's `build_sup_model_evaluator` costs 0.065
+  ms/call against 0.42 for `sup_model`). Without such a split, first copy
+  the relevant internals into the theory block, so setup runs once in
+  initialize(); only when copying does not work, patch the library
+  through `cocoa_installation_libraries/<name>_changes`, because a patch
+  is carried forever. Prove the outputs bit-identical against the plain
+  call, and record the measured per-call cost in the commit message.
+- Check-label families must not collide with physics parameter names
+  (feedback checks B1-B7 read as the galaxy bias b2; they are BF1-BF7).
+  Before coining a label family, grep the parameter namespace (b_n, A_n,
+  M_n, DZ_n). In chat and commit prose, name the check with its family
+  ("check BF2, the SP(k) Akino relation"), never a bare letter-digit
+  token.
 
 ### 5.1 Creating a new accuracy or unit check (the chi2 = 0 doctrine)
 
@@ -1446,53 +1271,18 @@ evaluation point, not only accuracy checks against stored vectors.
 - Raw chi2 values against the shipped data may still be printed,
   labeled as information, never asserted on.
 
-### 5.2 The frozen-test machinery of the cosmolike projects (and how to refreeze)
+### 5.2 The frozen-test machinery of the cosmolike projects
 
 Every cosmolike project carries the same test technology under
 `projects/<name>/tests/`, and a maintenance task that touches data
 vectors, likelihood defaults, or reference values must work through
-it, never around it. The pieces:
+it, never around it. `frozen/` holds the frozen state; its only writer
+is `generate_frozen_reference.py`, and `manifest_sha256.json` pins every
+file in it, so nothing under `frozen/` is edited by hand. A refreeze
+runs only with the maintainer's authorization.
 
-- `cocoa_test_utils.py` - the harness: the `EXAMPLES` table (one
-  entry per frozen configuration, naming the likelihood and the
-  provenance yaml), `load_frozen_info`/`build_point` (rebuild the
-  exact frozen model and evaluation point), `single_model_chi2`, and
-  the manifest/reference readers every test calls first.
-- `generate_frozen_reference.py` - the ONLY writer of the frozen
-  state. It refuses to run without `--overwrite`.
-- `frozen/` - the state itself: `frozen_config_*.py` (the cobaya
-  configuration fully resolved at freeze time, every option and
-  parameter written out, plus the exact evaluation point), `data/`
-  (the tests' own copy of data vectors, covariance, n(z), masks),
-  the example-yaml snapshots (for humans to diff, never loaded),
-  `reference_chi2.json`, and the TATT-generated vector.
-- `manifest_sha256.json` - the SHA-256 pin of every file under
-  `frozen/`; each test verifies it before evaluating anything, so
-  nothing under `frozen/` is ever edited by hand.
-- `tests/data_vector/test_setting_sequences.py` - bound in every
-  project: each sequence changes cosmolike settings in one process,
-  as a notebook does between evaluations, and must match a fresh
-  process at the final settings bit for bit, or stop with the named
-  error. A change to a frozen example's bin counts or probe layout
-  updates this file's sequence arguments in the same piece of work.
-
-Two data designs coexist, and knowing which project has which is the
-first step of any refreeze:
-
-- Real-data projects (des_y3, desy1xplanck): the shipped `data_file`
-  is survey measurements and can never be regenerated. Their freeze
-  GENERATES fiducial model vectors into `frozen/data/` and computes
-  the references against those, so references sit at chi2 ~ 1e-13
-  (the 5.1 doctrine: checks live at their minimum).
-- Simulated projects (lsst_y1, roman_real, roman_fourier, roman_kl):
-  `data/` ships `.modelvector` files that ARE pipeline predictions
-  at the fiducial. NLA references measure current-code-vs-shipped
-  vector (exactly zero right after the vector is regenerated, small
-  drift otherwise); TATT references always evaluate against the
-  freeze-generated TATT vector regardless.
-
-One subtlety governs both designs: the frozen configurations pin
-every option that existed at freeze time, and nothing else. A
+The frozen configurations pin every option that existed at freeze
+time, and nothing else. A
 likelihood yaml key added later resolves from the LIVE defaults when
 a frozen model is built, so a new key (or a changed default) changes
 what the frozen tests evaluate without touching a byte of `frozen/`.
@@ -1501,41 +1291,9 @@ This is the one place where a saved configuration takes today's default
 key or changing a class-yaml default, refreeze, or show that the frozen
 references do not move.
 
-The refreeze procedure (maintainer-authorized, per project, from the
-`Cocoa/` folder with the environment active - the frozen
-configurations carry ROOTDIR-relative paths such as
-`./external_modules/code/CAMB`, and running from anywhere else fails
-there):
-
-1. If a shipped simulated vector must change, regenerate it FIRST:
-   build the model from the frozen configuration, keep the original
-   `data_file` (the printed theory vector does not depend on the
-   loaded data), set `print_datavector`/`print_datavector_file` at
-   the shipped `data/<name>.modelvector`, evaluate once at the
-   frozen point, and check the entry count against the old file.
-2. `python ./projects/<name>/tests/generate_frozen_reference.py
-   --overwrite` - deletes `frozen/`, copies the current `data/`,
-   writes the resolved configurations, regenerates the TATT vector
-   and its per-mask dataset descriptors (the `--mask` sweep
-   variants; `TATT_MASK_VARIANTS` in the generator), computes every
-   reference chi2, and pins the manifest.
-3. The same script with `--baryons` - the per-method baryon drift
-   vectors are NOT rebuilt by `--overwrite`, and the drift tests
-   fail on missing files until this step runs. (`--tatt-masks`
-   exists as the analogous incremental mode for the per-mask
-   descriptors alone: pure text, no evaluations.) `--baryons` is
-   ALSO required, without any `--overwrite`, after every core commit
-   that changes the shear prediction: test_accuracy_baryons
-   regenerates its vectors in place over the frozen drift files, so
-   a shear-model change makes that rewrite differ from the manifest
-   and every later test class errors at verify_frozen until the
-   re-pin.
-4. The full pytest suite.
-5. Reconcile the printed chi2 values old-vs-new BEFORE committing: a
-   refreeze absorbs EVERYTHING that changed since the last one, so
-   every delta must be accounted for by a known, deliberate change
-   (measure the absorbed drift first by running the reference tests
-   against the old frozen state).
+Before a refreeze, or a change to a frozen example, its generator or the
+setting-sequence tests, read `references/project_tests.md`, Section 1.
+New checks follow the chi2 = 0 doctrine of Section 5.1.
 
 ## 6. Bash style guide (observed across all installation_scripts)
 
@@ -1551,9 +1309,7 @@ hold across the ~85 scripts in `installation_scripts/`.
       # SECTION TITLE IN WORDS ------------------------------------------------------
       # ------------------------------------------------------------------------------
 
-- Order inside a script: IGNORE-key guard, ROOTDIR guard, flags_check in a
-  subshell, unset functions, error/helper functions, body, `unset_all`,
-  `return 55`.
+- Order inside a script: the skeleton of Section 2.2.
 
 ### 6.2 Naming
 
@@ -1639,125 +1395,16 @@ Rules for these examples:
 - When a guard or branch exists, show both sides (the case that acts
   and the case that is skipped), as the mv example above does.
 - Explanations and examples state what the code does today and the
-  invariant it satisfies; never write history ("replaces the old X",
-  "as the previous version did") — decision records live in commit
-  messages and the backlog, not in source comments (Section 3.6 has
-  the prose rules).
+  invariant it satisfies, never its history (Section 8.6); decision records
+  live in commit messages and the backlog, not in source comments.
 
 ## 7. Integrating an external code as a Cobaya theory block (the bfmt case)
 
-This is the complete checklist for adding a new theory block, in the order
-the pieces were built for `bfmt` (the baryonic feedback block). A theory
-block has two kinds of ingredients: the theory-block repository (a Python
-`Theory` class for Cobaya) and zero or more external emulator/model codes it
-imports. For each numbered item, the bfmt example is named so you can open
-the real files and copy their shape.
-
-**Step 1 — keys in `set_installation_options.sh`:**
-- One `IGNORE_XXX_CODE` per repository (commented = installed by default).
-  bfmt: `IGNORE_BFMT_CODE`, plus `IGNORE_PYSPK_CODE`, `IGNORE_BCEMU_CODE`,
-  `IGNORE_FBRE_CODE`, `IGNORE_BACCOEMU_CODE` for its emulators.
-- One URL/NAME/pin trio per repository (Section 2.6). Pin third-party codes
-  by COMMIT; pin the team-owned theory repo by TAG.
-  bfmt: `BFMT_THEORY_URL`, `BFMT_NAME="baryon_suppression"`, `BFMT_GIT_TAG`.
-
-**Step 2 — flag bookkeeping:**
-- `flags_impl_unset_keys.sh`: `unset -v` for every new key
-  (URL, NAME, GIT_COMMIT, GIT_TAG, GIT_BRANCH, IGNORE, OVERWRITE).
-- `flags_derived.sh`: add `OVERWRITE_EXISTING_XXX_CODE=1` inside the
-  `OVERWRITE_EXISTING_ALL_PACKAGES` cascade.
-
-**Step 3 — setup scripts (one per repository, Section 2.2 skeleton):**
-- Theory repo: clone at the pin into `external_modules/code/${XXX_NAME}`.
-  bfmt: `setup_bfmt.sh`.
-- Each emulator code: clone at the pin. If the code needs a source patch
-  (for example removing an unwanted import that hijacks another module),
-  apply it in setup with an idempotent `sed`, placed AFTER the clone block
-  so re-runs also patch existing clones.
-  bfmt: `setup_bcemu.sh` comments out BCemu's `from .spectra import ...`
-  (it imported camb at package load, shadowing Cobaya's path-checked CAMB).
-- The internet invariant decides where pip install goes (Section 2.7):
-  if the package downloads model files, BOTH the pip install and a download
-  trigger go in setup (bfmt: `setup_bcemu.sh`, `setup_baccoemu.sh`);
-  if it is fully offline-installable, pip goes in a `compile_XXX.sh`
-  (bfmt: `compile_pyspk.sh`, `compile_fbre.sh`).
-
-**Step 4 — wire the runner lists:**
-- Add each `setup_XXX.sh` to the matching array in `setup_cocoa.sh` and each
-  `compile_XXX.sh` to `compile_cocoa.sh`. A repository whose setup does
-  everything has NO compile script and no compile entry.
-
-**Step 5 — Python runtime dependencies:**
-- Because compile-time pip uses `--no-dependencies`, every runtime import of
-  the new codes must be seeded in `PIPCP`
-  (`setup_pip_core_packages.sh`) with a pinned version, after the dry-run
-  check of Section 2.8. Find the imports with:
-
-      grep -rhE "^(import|from) [a-zA-Z0-9_]+" <pkg>/*.py | sort -u
-
-  bfmt additions: `pydantic` (pyspk), `smt==1.0.0` + `wget` + `msgpack`
-  (BCemu), `swiftemulator` (FBRE), `progressbar2` (baccoemu).
-
-**Step 6 — the symlink into Cobaya (start/stop pair):**
-Cobaya finds a theory class at `cobaya/cobaya/theories/<blockname>/`.
-Cocoa does not copy files there; `start_cocoa.sh` creates a symlink and
-`stop_cocoa.sh` removes it. Add one block to EACH file, guarded by the
-block's OWN IGNORE key (never copy the guard key from the neighboring
-block; Section 5 lists that trap):
-
-```bash
-# in start_cocoa.sh
-if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${BFMT_NAME:-"baryon_suppression"}"
-  TMP2="bfmt"   # the name Cobaya sees: theory block `bfmt`
-  if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}" "${COBTH:?}/${TMP2}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-  unset -v ECODEF COBTH TMP TMP2
-fi
-
-# in stop_cocoa.sh
-if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="bfmt"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-```
-
-The repository must contain `<blockname>.py` defining
-`class <blockname>(Theory)` at its top level for the symlinked folder to
-work as a Cobaya theory package.
-
-**Step 7 — housekeeping:**
-- Add every clone destination (`external_modules/code/<name>`) to
-  `Cocoa/.gitignore` and verify with `git check-ignore` (Section 2.12 —
-  otherwise `git add --all` stages the clone as an accidental submodule).
-- Document the block: keys quote + usage in the theory repository's README,
-  and a short section in the consuming project READMEs pointing to it.
-
-**Step 8 — theory-block code expectations (lives in the theory repo, not
-here, but reviewers should check):**
-- Sample rejection returns `False` from `calculate()` after logging a
-  warning. NEVER `raise LoggedError` for a per-sample rejection: LoggedError
-  is in Cobaya's `always_stop_exceptions` and kills the whole run.
-- Validate sampled parameters and emulator training boxes; out-of-range
-  redshifts degrade to S=1 or a clamped boundary value, never silent
-  extrapolation.
-- Load emulator files ONCE in `initialize()`; per-sample updates go through
-  the emulator's public per-call API.
-- Compute on a small internal grid and 2D-spline onto the grid the
-  likelihood requests (the Cobaya matter-power-interpolator strategy), so
-  cost does not scale with the likelihood's interpolation grid.
-
-**Verification for the whole integration:** `bash -n` every touched script;
-`source setup_XXX.sh` end-to-end in the cocoa environment; run a cobaya
-evaluate with the block enabled and once with it disabled, and compare.
+Before adding a theory block, or an external emulator or model code that a
+theory block imports, read `references/theory_block_integration.md`: the
+eight-step checklist in build order, with the bfmt (baryonic feedback) block
+as the worked example. A theory block rejects a sample by returning `False`
+from `calculate()`, never by raising `LoggedError`.
 
 ## 8. Python scripts: style and documentation contract
 
@@ -1902,15 +1549,14 @@ Concretely:
   Prefer the plainer construct when it reads better in C terms: an
   explicit loop that a comment can narrate beats a nested one-liner
   that needs a paragraph.
-  Corrected failures, kept as calibration: "the same drift condition
-  build_point checks" named neither the condition nor what drifts
-  (say instead: the drawn point and today's model must name the same
-  sampled parameters; a mismatch means the code gained or lost a
-  parameter since the freeze). "the new descriptor is the frozen
-  descriptor text with only its data_file line replaced" assumed the
-  reader knows a descriptor (say instead: the ".dataset" file, the
-  small text file listing which data files the likelihood reads, one
-  `key = filename` line each, rewritten with one line changed).
+  Example: "the same drift condition build_point checks" names
+  neither the condition nor what drifts; say instead that the drawn
+  point and today's model must name the same sampled parameters.
+  Likewise "the new descriptor is the frozen descriptor text with only
+  its data_file line replaced" assumes the reader knows a descriptor; say
+  instead: the ".dataset" file, the small text file listing which data
+  files the likelihood reads, one `key = filename` line each, rewritten
+  with one line changed.
   Repeating a lesson where the concept reappears beats defining it
   once far away.
 - **Every constant** carries a comment with the meaning of the chosen
@@ -1926,7 +1572,7 @@ Concretely:
 
 - A narrow bug gets a narrow fix: no new registry, framework, or
   validation subsystem where a short direct check repairs the named
-  problem.
+  problem ("Do not overengineer" above).
 - Do not turn one task into a repository-wide cleanup; note other
   problem sites and report them instead.
 - Tests may be longer than the code they test (they show valid and
@@ -2056,123 +1702,15 @@ A checkbox without a command or an inspected result is not evidence.
 
 ## 9. Interpreting the project accuracy tests
 
-Every Cosmolike project carries `tests/data_vector/test_accuracy.py`. Its output
-is advisory: no assertion fails on a large delta chi2, because how
-much numerical error an analysis tolerates is a judgment call. This
-section says how to read the numbers and what to change when they
-move.
-
-### 9.1 What the output is
-
-The file runs two kinds of checks on frozen configurations:
-
-- `KNOB` lines — a one-knob-at-a-time scan on the 3x2pt NLA
-  configuration: each accuracy knob is raised alone and the resulting
-  chi2 is compared with the frozen default-settings reference.
-- A1-A6 — all knobs raised at once, one check per probe (cosmic
-  shear, 2x2pt, 3x2pt) and IA model (NLA, TATT). The all-knobs set
-  compares the default cosmolike accuracyboost 1 against 3, the
-  highest value that stays healthy in every project scanned; the
-  KNOB scan keeps 5 as a deliberate stress entry.
-
-For a synthetic reference generated at the frozen parameter point,
-that point is the chi2 minimum. The chi2 responds quadratically to a
-settings change there, so the reported deltas measure the prediction
-distance.
-
-Before launching a numerical comparison or recommending defaults,
-verify the metric, threshold, and probe and point coverage against the
-user's instructions. Check that the code, fixture, and README agree.
-The current prediction target is $E=\delta d^\mathsf{T}C^{-1}\delta d<0.2$
-over all retained rows with the full masked covariance. Report observed
-fit $\Delta\chi^2$ separately as a diagnostic. Use 0.01, 0.05, or another
-stricter prediction target only when the user requests it. Keep FoM
-percent tolerances, emulator bins, and relative integration tolerances
-independent of this criterion.
-
-For total numerical error, compare vectors that change CAMB and native
-settings together. Their covariance-weighted cross term prevents adding
-the separate $E$ values. Choose the cheapest tested settings that meet
-the requested criterion. A lower measured $E$ is diagnostic evidence.
-
-### 9.2 Investigation order when knobs move the chi2
-
-Settle the cheap knobs before blaming the expensive one:
-
-1. cosmolike `accuracyboost` first (cheap at run time);
-2. camb `k_per_logint` second;
-3. camb `AccuracyBoost` last. It is expensive, and an apparent CAMB
-   sensitivity can masquerade as unresolved cheap-knob resolution: in
-   roman_kl an apparent +0.80 from camb `AccuracyBoost` collapsed to
-   +0.002 once `k_per_logint` reached 50.
-
-`kmax_boltzmann` (cosmolike) and camb `kmax` are one physical cutoff
-seen from two sides; move them together, never one alone.
-
-### 9.3 Reading a knob's convergence scan
-
-To decide what a delta means, scan the knob: evaluate the chi2 at
-increasing knob values, always against the vector generated at the
-default settings. Three shapes occur:
-
-- Monotone rise to a plateau — the plateau is the real numerical
-  error of the default. The roman_kl camb `k_per_logint` scan
-  plateaus at 0.255 by 25; raising the default removes exactly that
-  error.
-- Explosion far beyond every other knob — an interface breakdown,
-  not a refinement. The desy1xplanck `accuracyboost` scan is fine
-  through 3.25, then +0.26 at 4 and +27 at 5. Cap the knob and file
-  an interface bug.
-- Oscillation with no plateau — a re-phasing interpolation grid, not
-  a convergence property. The roman_kl `accuracyboost` scan jumped by
-  0.3 to 3 between boosts 1.25 and 6 because the z-node count of the
-  power-spectrum tables grew additively, re-phasing the linear-
-  interpolation sawtooth at every boost. Do not chase such a shape by
-  raising defaults; fix the grid. The cure, in every project's
-  likelihood prototype: the boost refines the z grid dyadically
-  (nested nodes, boost-1 grid unchanged, CAMB's 256-redshift cap
-  respected by a fixed request grid), after which the same scan is
-  monotone below 0.007.
-
-### 9.4 What a measurement changes
-
-- Fix cheap knobs in the example yamls, with a comment stating the
-  measured numbers (the scanned values, the plateau, the resulting
-  delta).
-- Never bake a camb `AccuracyBoost` increase into a yaml without
-  re-measuring at the raised cheap knobs; the roman_kl case in
-  Section 9.2 shows the expensive knob absorbing blame that belonged
-  to a cheap one.
-- Document caps in the likelihood yamls, next to the knob they limit,
-  so a user raising the knob past the cap finds the warning where
-  they type.
-
-### 9.5 Fixing the cosmolike C core
-
-A fix inside external_modules/code/cosmolike_core follows two rules
-at once:
-
-- **Never propose cubic interpolation for the z axis of the
-  cosmolike hot-path tables** (p_lin, p_nonlin, growth): it is too
-  expensive at run time. Interpolation-grid problems are fixed
-  through the node count and node placement handed in by the
-  likelihood prototypes, not by raising the interpolation order.
-- **Smallest possible diff.** Change only the lines the demonstrated
-  failure requires; never restructure around the fix. The FFTLog
-  padding repair is the model: three constants became three scaled
-  expressions, nothing else moved.
-- **Didactic to a physics student.** The comment above the changed
-  lines must let a student who has never seen the file understand the
-  numerical mechanism: what the quantity is, why the old form failed
-  (with the measured number), and why the new form is right. A fix a
-  student cannot learn from is not finished.
-
-Work on a `bugfix` branch of the core repository (check
-`git rev-parse --show-toplevel` and the remote first: the core is a
-separate repository pinned by the COSMOLIKE keys), commit, never
-push, and verify that results at the unboosted defaults are unchanged
-(the frozen project references must not move) before claiming the
-fix.
+`tests/data_vector/test_accuracy.py` is advisory: no assertion fails on a
+large delta chi2. Before reading its output or changing an accuracy default
+from it, read `references/project_tests.md`, Section 2. A fix inside
+`external_modules/code/cosmolike_core` follows the cosmolike-dev skill
+(`external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/`).
+Before comparing two codes (CosmoLike against another code, C against
+Python), adding a numerical runtime option that every likelihood yaml and
+notebook wrapper must declare, or timing cache-keyed code, read that
+skill's `references/general_lessons.md`.
 
 ## 10. The execution backlog (cocoa_installation_libraries/notes/backlog.md)
 
@@ -2196,105 +1734,3 @@ measurements are kept there on purpose).
 - After any backlog edit, verify the file's own invariant: the
   number of `- OPEN` index lines equals the number of
   `<a id="open-...">` anchors, and every index link resolves.
-
-## 11. Lessons that generalize
-
-### 11.1 Cross-code comparisons decompose into layers; test conventions first
-
-- When two codes disagree by FLAT per-bin offsets, suspect input
-  INTERPRETATION before numerics: what a table's z column means (bin
-  left edge vs sample point), normalization windows, bin conventions.
-  A half-cell z-assignment moved cosmic shear by percent; the spline
-  choice moved it by 1e-5.
-- A rigid shift common to lens and source samples has a cross-probe
-  fingerprint: shear moves UP, clustering moves DOWN, gamma_t nearly
-  cancels. Opposite signs from one toggle discriminate a rigid shift
-  from width or shape errors.
-- Per-bin multiplicative layers reveal themselves as
-  residual(i,j) = f_i + f_j across pairs. Fit that structure before
-  interpreting residuals as physics: fiducial shear m-biases
-  (nonzero even at zero sampled nuisances) masqueraded as an n(z)
-  effect until factored out.
-- Mutual-agreement tests (C vs python, code A vs code B) are blind to
-  SHARED conventions and shared upstream typos. Correctness needs an
-  independent derivation: re-deriving Legendre coefficients by hand
-  settled a FAST-PT table typo that both implementations would have
-  agreed on.
-
-### 11.2 Runtime knobs, not compile flags
-
-- A new numerical choice ships as a runtime field (Ntable/struct),
-  set through one init function, declared in every likelihood yaml,
-  and mirrored in the notebook wrappers. Unit tests then flip it in
-  ONE process - no rebuilds - and a compile-time #ifdef would have
-  required two.
-- The knob value must enter the cache-invalidation condition of every
-  table it influences (a packed integer slot compared alongside the
-  existing random works well). The unit test proves it two ways: a
-  dead-flag floor (delta^T C^-1 delta > tiny; a stale cache gives
-  exactly zero) and a bit-identical round trip back to the default
-  (over- and under-invalidation both fail loudly).
-- Defaults are conservative at merge; flipping a default is a
-  separate, measured, documented decision. Never ship an unmeasured
-  default: run the convergence scan first, then bake the number.
-
-### 11.3 The two-grid principle
-
-- Accuracy lives in the OUTPUT table density (what the likelihood
-  interpolates), not in the smooth internal computation. FAST-PT
-  (python), bfmt, and now cfastpt all converged at internal grids far
-  coarser than their outputs (cfastpt: <= 1e-9 in delta chi2 at 298
-  vs 1100 points). When a table build is slow, split compute grid
-  from output grid before buying a faster machine.
-- FFTLog engine facts: the point count must be EVEN, and
-  N_pad/N_extrap are ln-k SPANS in disguise (span = count * dlnk) -
-  scale the counts with the grid so the spans stay fixed, or the
-  circular convolution wraps and the truncation edge rings.
-
-### 11.4 Ntable-keyed persistence (allocation discipline)
-
-- Anything whose SIZE depends only on Ntable (work arrays, spline
-  scratch, FFT configs) is allocated once inside the
-  fdiff2(cache[1], Ntable.random) block and reused across
-  cosmologies - never re-malloc'd per evaluation, and NEVER malloc'd
-  inside an OpenMP region.
-- A shared helper takes caller-owned scratch as an argument: a
-  static inside the helper would be sized by whichever caller ran
-  first and overflow for the other.
-- Watch alias transitions: when a work pointer may alias the output
-  pointer (bypass paths), free the non-aliased one first and guard
-  every free against the aliased case.
-
-### 11.5 Timing cache-keyed code honestly
-
-- To time a cache-keyed rebuild, FORCE it (bump the random the cache
-  watches) every repetition. A timing that shows no dependence on
-  the knob usually means the code path never ran - a null result is
-  a probe bug until proven otherwise.
-- Quote cosmolike speedups excluding CAMB; on the exact-CAMB path
-  everything drowns in the Boltzmann call. Fit cost against the
-  scaling law (N ln N for FFTLog) across several settings instead of
-  differencing two noisy medians. Laptop numbers are proxies;
-  perf stat -r 3 on the Linux benchmark is what a PR may cite.
-
-### 11.6 C review rules the maintainer enforces (in addition to Section 6)
-
-- Function signatures: one argument per line, a short comment per
-  argument.
-- Fenced headers carry a "Cache invalidation:" section; the label sits
-  on its own line and the explanation starts on the next line:
-
-      // Cache invalidation:
-      // recomputes when any of these change:
-      //   cosmology.random, nuisance.random_photoz_shear, ...
-- No single-letter variable names (they defeat grep); name any magic
-  number that appears twice.
-- All statics declared at the top of the function.
-- Every omp for carries schedule(static); use collapse(2) where the
-  loop nest allows - and restructure to allow it (e.g. split a
-  per-row setup into its own serial phase) when the outer loop alone
-  underfills the thread team (5-10 iterations).
-- Local restrict pointers inside collapse(2) bodies, with a comment
-  explaining the aliasing consequence in plain words - didactic
-  comments must avoid jargon ("injective", "FMA-chain body") in
-  favor of what actually happens.
