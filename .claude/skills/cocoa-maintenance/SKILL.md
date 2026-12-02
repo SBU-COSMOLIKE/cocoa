@@ -91,7 +91,7 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 
 ## Required first action for agents and after compaction
 
-- Every worker, including Sol subagents, must first read this skill and
+- Every worker, including every subagent, must first read this skill and
   the applicable project instructions before starting its assigned work.
   A parent agent's summary of the rules does not replace reading them.
 - Immediately after every context compaction, reread the applicable skills
@@ -321,10 +321,20 @@ Fisher engine, plotting script or benchmark framework per project.
 
 ### Cheap FoM convergence is its own numerical test
 
-- Build one full derivative baseline at the project's default accuracy.
-  Marginalize nuisance parameters with the shared Fisher machinery. Preserve
-  the actual baseline settings, including non-Limber tolerances; silently
-  setting a tolerance to zero changes the experiment.
+- The screen (`tests/check_fom_convergence.py`, shared code in
+  `cocoa_testing.py`) runs the stages Default, MCMC (as run), Higher, Highest
+  and Highest+1, or a ladder's rungs after Default. Default and MCMC (as run)
+  are full Fisher matrices; the refined stages follow the selected-column
+  rules below. Each stage reports three targets: (w0, wa); (A_s, Omega_m)
+  with w0 and wa marginalized; (A_s, Omega_m) with w0 and wa fixed (LCDM,
+  only at the fiducial w0 = -1, wa = 0).
+- Every derivative runs with the non-Limber early exit off (golden rule 2).
+  MCMC (as run) alone keeps the configured early exit. It is a
+  demonstration for students of how far a Fisher matrix at MCMC settings
+  is from the converged one, never a Fisher setting. It is skipped for
+  Fourier-space and cosmic-shear-only likelihoods, where the early exit
+  never acts. Marginalize nuisance parameters with the shared Fisher
+  machinery.
 - Reuse the shared nuisance-derivative batching and validated theory-cache
   path. Nuisance-only changes do not require new CAMB spectra. Do not replace
   that path with blanket `cached=False` calls; keep the existing safeguards
@@ -346,8 +356,10 @@ Fisher engine, plotting script or benchmark framework per project.
 
 ### Verify cost and parallel execution before scaling out
 
-- Laptop test runs: one project at a time, two MPI ranks, four native
-  OpenMP threads per rank and BLAS=1. Verify the
+- Laptop test runs: one project at a time and BLAS=1. Guideline: two MPI
+  ranks with four native OpenMP threads per rank; the user adapts it (a
+  thread cap for the session, a run on battery), and the user's choice
+  wins. Verify the
   native thread count after likelihood initialization; environment variables
   alone do not prove that a later likelihood setter kept that value.
 - Time the emulator benchmark and FoM test separately. Record wall time,
@@ -362,7 +374,7 @@ Fisher engine, plotting script or benchmark framework per project.
 
 Project consistency is a requirement. Before introducing a project directory,
 launcher, likelihood, YAML example or notebook workflow, inspect the matching
-LSST Y1 and DES Y3 files and follow their conventions ("Required Cocoa
+lsst_y1 files and follow their conventions ("Required Cocoa
 project layout" above is the checklist; "Do not overengineer" is the
 companion rule). Generated computations and figures belong in ignored
 `chains/`; actual inputs belong in `data/`, and frozen predictions in
@@ -1483,6 +1495,10 @@ every option that existed at freeze time, and nothing else. A
 likelihood yaml key added later resolves from the LIVE defaults when
 a frozen model is built, so a new key (or a changed default) changes
 what the frozen tests evaluate without touching a byte of `frozen/`.
+This is the one place where a saved configuration takes today's default
+(the rule of Section 8.7 holds everywhere else): after adding a likelihood
+key or changing a class-yaml default, refreeze, or show that the frozen
+references do not move.
 
 The refreeze procedure (maintainer-authorized, per project, from the
 `Cocoa/` folder with the environment active - the frozen
@@ -2039,7 +2055,7 @@ A checkbox without a command or an inspected result is not evidence.
 
 ## 9. Interpreting the project accuracy tests
 
-Every Cosmolike project carries `tests/test_accuracy.py`. Its output
+Every Cosmolike project carries `tests/data_vector/test_accuracy.py`. Its output
 is advisory: no assertion fails on a large delta chi2, because how
 much numerical error an analysis tolerates is a judgment call. This
 section says how to read the numbers and what to change when they
@@ -2111,7 +2127,7 @@ default settings. Three shapes occur:
   0.3 to 3 between boosts 1.25 and 6 because the z-node count of the
   power-spectrum tables grew additively, re-phasing the linear-
   interpolation sawtooth at every boost. Do not chase such a shape by
-  raising defaults; fix the grid. The cure, now in every project's
+  raising defaults; fix the grid. The cure, in every project's
   likelihood prototype: the boost refines the z grid dyadically
   (nested nodes, boost-1 grid unchanged, CAMB's 256-redshift cap
   respected by a fixed request grid), after which the same scan is
