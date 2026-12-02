@@ -91,7 +91,8 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 
 ## Required first action for agents and after compaction
 
-- Every worker, including every subagent, must first read this skill and
+- Every worker, whether a Claude subagent (Anthropic) or a Sol subagent
+  (OpenAI), must first read this skill and
   the applicable project instructions before starting its assigned work.
   A parent agent's summary of the rules does not replace reading them.
 - Immediately after every context compaction, reread the applicable skills
