@@ -1463,6 +1463,15 @@ idioms.
           theta_min_arcmin=None,  # smallest bin edge [arcmin]
           omegam=omegam,          # total matter density today
       ):
+- Calls follow the same style: a call with three or more arguments, or
+  one that does not fit on a line, puts one argument per line and the
+  closing parenthesis on its own line; a tuple unpacking with three or
+  more targets puts one target per line. Packed multi-line calls such as
+
+      _set_state(omegam=omegam, omegab=omegab, H0=H0, ns=ns,
+                 w=w, w0pwa=w0pwa, AccuracyBoost=AccuracyBoost, ...)
+
+  are not used on cold paths.
 - A dictionary or list with three or more entries puts one item per
   line.
 - Forbidden when a plainer form exists: the walrus operator `:=`,
