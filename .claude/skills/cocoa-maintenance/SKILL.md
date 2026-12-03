@@ -1472,6 +1472,12 @@ idioms.
                  w=w, w0pwa=w0pwa, AccuracyBoost=AccuracyBoost, ...)
 
   are not used on cold paths.
+- Comparisons with a literal constant put the constant first, as the C
+  code does (`if 1 == limber:`, `elif 0 == IA_model:`). Identity tests
+  stay `x is None`; membership stays `x in (...)`.
+- Cold-path Python reads like the C code it calls: explicit for loops,
+  one operation per line, the layouts above. A reader who knows the C
+  side must recognize the same shapes in the Python.
 - A dictionary or list with three or more entries puts one item per
   line.
 - Forbidden when a plainer form exists: the walrus operator `:=`,
