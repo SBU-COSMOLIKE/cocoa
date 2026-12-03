@@ -938,6 +938,12 @@ in shape, the main README wins.
   ten-line paragraph that chains a mechanism, a report format, a
   cost estimate, and an activation switch is four paragraphs (or a
   numbered list plus two short paragraphs) pretending to be one.
+- In test READMEs, lead with the purpose, settings, measured result and
+  command. When a section is verbose, aim to remove about 10% of its words
+  by cutting repetition and implementation narration. Preserve definitions,
+  essential equations, failed checks and instructions needed to run it.
+  Explain which accepted settings carry forward to the next accuracy check;
+  distinguish those settings from the higher-accuracy reference.
 - Break a dense accuracy explanation by control: interpolation,
   integration, and matter-power sampling. Use short bold labels,
   separate runnable code blocks and compact tables for counts. Keep
@@ -964,6 +970,10 @@ in shape, the main README wins.
   $-1.5\%$" renders as "-0.7 to -1.5" and the reader sees a different
   quantity. Write -0.7% as plain text. Display equations go in a
   ```math block.
+- Avoid `\operatorname` in README math: the reader's renderer rejects it.
+  Use portable notation such as `\mathrm{diag}` and define it in words.
+  Check math separately from Markdown links and tables; a successful
+  Markdown render alone does not verify the equations.
 - Explain formulas for a student. Keep meaningful factors visible and say
   what each does: `100 \times \frac{1}{2}`, not `50`, where 100 converts
   to percent and one-half avoids counting both the loss and the gain.

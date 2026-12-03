@@ -4,6 +4,13 @@ generator or the setting-sequence tests, and before reading or acting on
 
 # Project tests: the frozen state and the accuracy tests
 
+Use LSST Y1's `tests/` layout and data-vector guide section order as the
+reference for subsequent projects. Explain any project-specific difference.
+Accuracy tests of emulator outputs not consumed by CosmoLike, including CMB
+TT/TE/EE, belong in the emulator repository's `test/` directory with their
+own configurations and README. Project tests retain sampler-configuration
+checks and link to that central comparison.
+
 ## 1. The frozen-test machinery of the cosmolike projects (and how to refreeze)
 
 Every cosmolike project carries the same test technology under
@@ -94,6 +101,21 @@ there):
 The A1–A6 scans in project accuracy suites report advisory measurements.
 Use the native comparisons below to choose ordinary chain settings.
 Identify the probe, parameter sample and reference when reporting a pass.
+
+Carry the accepted integration settings into the fiducial accuracy checks,
+then use the accepted complete baseline for the parameter-space comparison.
+Synchronize the ordinary YAMLs and saved test inputs when that baseline
+changes. Higher-accuracy reference settings are not automatically new defaults.
+
+The combined numerical-accuracy comparison retains its 50 saved test points
+and adds 25 focused points with all sampled cosmological and nuisance
+parameters varied together. Use the matching saved Fisher distribution and
+record the joint region, priors and seed used to draw them. Keep fixed model
+parameters fixed; condition a saved Fisher precision when necessary. Do not
+rebuild the Fisher solely for this comparison. Require prediction
+Δχ² < 0.2 for the focused points, report prior-tail failures separately, and
+show all 75 points with distinct group markers. Reuse saved predictions only
+when the points, physical model, numerical controls and covariance match.
 
 ### 2.1 What the output is
 
