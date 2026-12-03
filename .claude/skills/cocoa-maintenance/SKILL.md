@@ -1454,6 +1454,15 @@ idioms.
       training = training.to(device=dev)
 
 - Use named (keyword) arguments whenever the callee accepts names.
+- Function signatures with two or more arguments put one argument per
+  line, each with a short comment on the same line (meaning, unit or
+  shape), as in C:
+
+      def xi(
+          ntheta=None,            # number of angular bins
+          theta_min_arcmin=None,  # smallest bin edge [arcmin]
+          omegam=omegam,          # total matter density today
+      ):
 - A dictionary or list with three or more entries puts one item per
   line.
 - Forbidden when a plainer form exists: the walrus operator `:=`,
