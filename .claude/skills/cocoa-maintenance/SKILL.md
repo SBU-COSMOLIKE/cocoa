@@ -22,6 +22,8 @@ description: >
 2. Fisher: five-point stencil derivatives (never central differences), settings
    above the MCMC ones (CAMB included) taken from a convergence test in tests/,
    and the non-Limber early exit off (`ci.init_nonlimber_tolerance(0, 0)`).
+   Keep the project's ordinary non-Limber multipole cap for every Fisher
+   stencil (225 for LSST Y1), including the least expensive derivative stage.
 3. Fisher settings are for derivatives only. The converged Fisher setting is
    used to compute derivatives of the data vector with respect to parameters
    — Fisher matrices and FoM today, and any future application that depends
@@ -39,7 +41,10 @@ description: >
    diagnostic that separates the matter-power emulator's error from the
    other emulators' errors — never as the accuracy verdict and never in a
    run. Emulator support is enforced by prior-block cuts and the
-   background_caps likelihood, never by narrowing the sampled priors.
+   background_caps likelihood. All projects intersect their own analysis
+   priors with 0.89 ≤ n_s ≤ 1.04 and Ω_m < 0.475. Preserve tighter priors.
+   For a derived Ω_m, enforce the cut on the provider value. Record the
+   bounds of the actual draws with saved comparisons and forecasts.
    Both routes use Cocoa's default nonlinear model, HMCode2020
    (`halofit_version: mead2020`), the hybrid emulator's model and the
    more precise one; Takahashi is not used for new work and remains only
@@ -315,19 +320,16 @@ Fisher engine, plotting script or benchmark framework per project.
 ### Cheap FoM convergence is its own numerical test
 
 - The screen (`tests/check_fom_convergence.py`, shared code in
-  `cocoa_testing.py`) runs the stages Default, MCMC (as run), Higher, Highest
-  and Highest+1, or a ladder's rungs after Default. Default and MCMC (as run)
-  are full Fisher matrices; the refined stages follow the selected-column
-  rules below. Each stage reports three targets: (w0, wa); (A_s, Omega_m)
+  `shared_test_units/`) starts with the full Default Fisher matrix.
+  Higher, Highest and Highest+1, or the configured refinement ladder,
+  reuse the selected derivative columns as described below.
+  Each stage reports three targets: (w0, wa); (A_s, Omega_m)
   with w0 and wa marginalized; (A_s, Omega_m) with w0 and wa fixed (LCDM,
   only at the fiducial w0 = -1, wa = 0).
-- Every derivative runs with the non-Limber early exit off (golden rule 2).
-  MCMC (as run) alone keeps the configured early exit. It is a
-  demonstration for students of how far a Fisher matrix at MCMC settings
-  is from the converged one, never a Fisher setting. It is skipped for
-  Fourier-space and cosmic-shear-only likelihoods, where the early exit
-  never acts. Marginalize nuisance parameters with the shared Fisher
-  machinery.
+- Every derivative uses the ordinary multipole cap with both non-Limber
+  early exits disabled. The ordinary MCMC likelihood and E5 comparisons
+  retain their measured early-exit tolerances. Marginalize nuisance parameters
+  with the shared Fisher machinery.
 - Reuse the shared nuisance-derivative batching and validated theory-cache
   path. Nuisance-only changes do not require new CAMB spectra. Do not replace
   that path with blanket `cached=False` calls; keep the existing safeguards
