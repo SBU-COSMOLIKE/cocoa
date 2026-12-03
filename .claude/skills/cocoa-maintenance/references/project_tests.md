@@ -27,8 +27,9 @@ it, never around it. The pieces:
 - `manifest_sha256.json` - the SHA-256 pin of every file under
   `frozen/`; each test verifies it before evaluating anything, so
   nothing under `frozen/` is ever edited by hand.
-- `tests/data_vector/test_setting_sequences.py` - bound in every
-  project: each sequence changes cosmolike settings in one process,
+- `tests/data_vector/test_cache_consistency.py::TestSettingSequences`
+  in LSST Y1 binds the shared setting-sequence checks. Each sequence
+  changes cosmolike settings in one process,
   as a notebook does between evaluations, and must match a fresh
   process at the final settings bit for bit, or stop with the named
   error. A change to a frozen example's bin counts or probe layout
@@ -90,11 +91,11 @@ there):
 
 ## 2. Interpreting the project accuracy tests
 
-Every Cosmolike project carries `tests/data_vector/test_accuracy.py`. Its output
-is advisory: no assertion fails on a large delta chi2, because how
-much numerical error an analysis tolerates is a judgment call. This
-section says how to read the numbers and what to change when they
-move.
+Every Cosmolike project carries `tests/data_vector/test_accuracy.py`.
+The A1-A6 scans report measured differences as advisory results. The
+native-integration selection check asserts that the adopted settings
+meet the prediction-distance target at every tested point. Identify
+which check ran before describing its result as a pass.
 
 ### 2.1 What the output is
 
@@ -116,18 +117,19 @@ distance.
 
 Before launching a numerical comparison or recommending defaults,
 verify the metric, threshold, and probe and point coverage against the
-user's instructions. Check that the code, fixture, and README agree.
-The current prediction target is $E=\delta d^\mathsf{T}C^{-1}\delta d<0.2$
-over all retained rows with the full masked covariance. Report observed
-fit $\Delta\chi^2$ separately as a diagnostic. Use 0.01, 0.05, or another
+user's instructions. Check that the code, saved test inputs, and README agree.
+The prediction target is $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d<0.2$
+over all retained rows with the full masked covariance. It compares
+predictions at the same physical point, not fits to the measured data.
+Use 0.01, 0.05, or another
 stricter prediction target only when the user requests it. Keep FoM
 percent tolerances, emulator bins, and relative integration tolerances
 independent of this criterion.
 
 For total numerical error, compare vectors that change CAMB and native
 settings together. Their covariance-weighted cross term prevents adding
-the separate $E$ values. Choose the cheapest tested settings that meet
-the requested criterion. A lower measured $E$ is diagnostic evidence.
+the separate $\Delta\chi^2$ values. Choose the cheapest tested settings
+that meet the requested criterion.
 
 ### 2.2 Investigation order when knobs move the chi2
 
