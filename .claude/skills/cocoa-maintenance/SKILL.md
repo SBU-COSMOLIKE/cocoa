@@ -1013,20 +1013,24 @@ in shape, the main README wins.
   and reason not to lower the setting. Moving details out of the project
   README must not erase that rationale or create a second copy.
 
-### 3.2 Quote blocks must match the source files
+### 3.2 "Adapted from" blocks are adapted, not copied
 
-Blocks introduced by `[Adapted from <file>]` quote real files. Rules:
+A block introduced by `[Adapted from <file>]` is adapted from that file: it
+shows the reader which lines to look at and what to change, and it does not
+have to be a byte-for-byte copy. It may drop lines, add comments, reorder
+or elide with `(...)`. It must stay correct about what it teaches:
 
-- The quoted lines must match the current file content byte-for-byte, except
-  where `(...)` marks elided regions.
-- When you edit `set_installation_options.sh` (keys, tags, comments), grep
-  the README(s) for quotes of the changed lines and update them in the same
-  change:
+- key names, file names and the URLs it shows exist and are spelled as in
+  the source;
+- the line the reader is told to change, and the project's own key and
+  pin, show their real meaning (an IGNORE key the reader must comment out
+  is shown as it ships);
+- when a key is renamed or removed, or a pin moves to another repository,
+  update the blocks that show it (`grep -n "KEY_NAME" README.md`).
 
-      grep -n "KEY_NAME" README.md
-
-- When quoting keys, show them in the SHIPPED default state (commented if
-  the default is off), not in your local working state.
+Other lines in the block are illustration: a change to which projects are
+enabled by default, a comment, or a neighboring key does not require a
+README edit.
 
 ### 3.3 Never present text as images
 
@@ -1119,8 +1123,8 @@ Run all that apply and report the results:
 1. Render check (markdown-it, commonmark preset with tables enabled):
    the file must render; tables produce `<table>`, notes produce
    `<blockquote>`; count them if the edit touched one.
-2. Quote sync: every `[Adapted from ...]` block touched by the change
-   matches its source file (Section 3.2).
+2. Adapted blocks: every `[Adapted from ...]` block touched by the change
+   is still correct about what it teaches (Section 3.2).
 3. Link/anchor check: every `#anchor` used in the TOC or cross-references
    has a matching `<a name="anchor">`.
 4. URL check (after tags exist on GitHub):
@@ -1140,8 +1144,8 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 2. Every dependency pinned (no repository cloning a floating branch); each
    pinned tag verified to exist with `git ls-remote --tags`.
 3. Project tags point at the versions containing this release's features.
-4. README pointer versions bumped (Section 3.4); quote blocks synced
-   (Section 3.2); Docker `COCOA_TAG` default matches.
+4. README pointer versions bumped (Section 3.4); adapted blocks still
+   correct (Section 3.2); Docker `COCOA_TAG` default matches.
 5. After the tag is pushed: the `refs/tags/<tag>/cocoapy311-linux.yml` raw
    URL returns 200.
 6. Whenever the organization or repository of Cocoa, the core or a
@@ -1152,9 +1156,9 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
    from SBU-COSMOLIKE into the CosmoLike organization for a release, a move
    between organizations, and a fork of Cocoa or of a project that ships its
    own pins (forks are allowed and exist; a fork's READMEs name the fork):
-   - each `[Adapted from Cocoa/set_installation_options.sh]` block matches
-     the updated file (repository URL, `*_NAME`, and a release `*_GIT_TAG`
-     instead of a development `*_GIT_BRANCH`);
+   - each `[Adapted from Cocoa/set_installation_options.sh]` block shows
+     the new repository URL and pin (a release tag instead of a development
+     branch where that applies);
    - prose that names an organization, repository URL, branch or tag
      ("The shipped file pins each project to a branch.") follows the same
      change;
