@@ -1144,6 +1144,20 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
    (Section 3.2); Docker `COCOA_TAG` default matches.
 5. After the tag is pushed: the `refs/tags/<tag>/cocoapy311-linux.yml` raw
    URL returns 200.
+6. When development code moves from the SBU-COSMOLIKE organization to the
+   CosmoLike organization (a project or the core merged for release), every
+   agent working on the release (Claude, Sol or another) reviews every README
+   (the main README, each project's README.md, tests/, covariance/, data/
+   and notes READMEs) so each one names the organization and repository the
+   code now lives in:
+   - each `[Adapted from Cocoa/set_installation_options.sh]` block matches
+     the updated file (repository URL, `*_NAME`, and a release `*_GIT_TAG`
+     instead of a development `*_GIT_BRANCH`);
+   - prose that names an organization, repository URL, branch or tag
+     ("The shipped file pins each project to a branch.") follows the same
+     change;
+   - grep all READMEs for `SBU-COSMOLIKE`, `lowrank_fftlog` and the old
+     repository names; each remaining hit is justified or fixed.
 
 ## 5. Known traps (each of these happened; do not repeat them)
 
