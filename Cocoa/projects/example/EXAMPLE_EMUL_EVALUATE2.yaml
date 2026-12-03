@@ -25,7 +25,7 @@ likelihood:
      lmax: 2998
      variant: actplanck_baseline
 prior:
-  omegam_cap: "lambda omegam: 0.0 if 0.2 < omegam < 0.5 else -np.inf"
+  omegam_cap: "lambda omegam: 0.0 if 0.2 < omegam < 0.475 else -np.inf"
 
 params:
   logA:
@@ -41,7 +41,7 @@ params:
   ns:
     prior:
       min: 0.92
-      max: 1.05
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605

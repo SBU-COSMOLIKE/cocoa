@@ -181,6 +181,9 @@ likelihood:
   act_dr6_lenslike.ACTDR6LensLike:
     lens_only: True
     variant: actplanck_baseline
+  omegam_cap:
+    external: "lambda _self: 0.0 if _self.provider.get_param('omegam') < 0.475 else -np.inf"
+    requires: {omegam: null}
 params:
   logA:
     prior:
@@ -195,7 +198,7 @@ params:
   ns:
     prior:
       min: 0.92
-      max: 1.05
+      max: 1.04
     ref:
       dist: norm
       loc: 0.96605

@@ -186,6 +186,9 @@ post:
           nnu: 3.046
           accurate_massive_neutrino_transfers: false
     likelihood:
+      analysis_parameter_bounds:
+        external: "lambda _self: 0.0 if _self.provider.get_param('omegam') < 0.475 and 0.89 <= _self.provider.get_param('ns') <= 1.04 else -np.inf"
+        requires: {omegam: null, ns: null}
       pyactlike.ACTPol_lite_DR4:
         components:
           - tt
