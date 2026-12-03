@@ -25,6 +25,8 @@ Use physical descriptions instead of internal check labels in explanations.
 For the MCMC accuracy-cost diagnostic, measure with four OpenMP threads and
 one BLAS thread. Plot percentage runtime changes relative to the reference,
 with the thread counts visible; retain raw seconds in the saved records.
+Put components normalized to different reference times in separate panels,
+and name each denominator on its axis. Those percentages are not durations.
 Label the timed components "CAMB + CosmoLike" and "CosmoLike". Explain that
 each mean uses ten changing cosmological and nuisance points after warm-up.
 Before adopting a guide across projects, have separate didactics and brevity
