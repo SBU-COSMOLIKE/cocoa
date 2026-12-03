@@ -20,6 +20,13 @@ fixed-point diagnostic against a common refined reference, with individual
 controls and measured costs; never promote a slower default automatically.
 Explain how a new physical model supplies its own configuration, points and
 reference. A previous model's accuracy result does not validate it.
+Call the default inference settings the "MCMC baseline", not "ordinary".
+Use physical descriptions instead of internal check labels in explanations.
+For the MCMC accuracy-cost diagnostic, measure with four OpenMP threads and
+one BLAS thread. Plot percentage runtime changes relative to the reference,
+with the thread counts visible; retain raw seconds in the saved records.
+Label the timed components "CAMB + CosmoLike" and "CosmoLike". Explain that
+each mean uses ten changing cosmological and nuisance points after warm-up.
 Before adopting a guide across projects, have separate didactics and brevity
 reviewers agree on the necessary instructions and remove repeated explanation.
 
