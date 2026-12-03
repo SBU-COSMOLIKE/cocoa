@@ -91,11 +91,9 @@ there):
 
 ## 2. Interpreting the project accuracy tests
 
-Every Cosmolike project carries `tests/data_vector/test_accuracy.py`.
-The A1-A6 scans report measured differences as advisory results. The
-native-integration selection check asserts that the adopted settings
-meet the prediction-distance target at every tested point. Identify
-which check ran before describing its result as a pass.
+The A1–A6 scans in project accuracy suites report advisory measurements.
+Use the native comparisons below to choose ordinary chain settings.
+Identify the probe, parameter sample and reference when reporting a pass.
 
 ### 2.1 What the output is
 
@@ -110,10 +108,11 @@ The file runs two kinds of checks on frozen configurations:
   highest value that stays healthy in every project scanned; the
   KNOB scan keeps 5 as a deliberate stress entry.
 
-For a synthetic reference generated at the frozen parameter point,
-that point is the chi2 minimum. The chi2 responds quadratically to a
-settings change there, so the reported deltas measure the prediction
-distance.
+When the synthetic data equal the baseline mean at the frozen parameter
+point, the baseline residual vanishes. At that point the change in the
+Gaussian fit statistic equals the prediction distance. For observed data,
+or a different physical point, evaluate the distance directly from the two
+mean vectors.
 
 Before launching a numerical comparison or recommending defaults,
 verify the metric, threshold, and probe and point coverage against the
@@ -129,13 +128,50 @@ independent of this criterion.
 For total numerical error, compare vectors that change CAMB and native
 settings together. Their covariance-weighted cross term prevents adding
 the separate $\Delta\chi^2$ values. Choose the cheapest tested settings
-that meet the requested criterion.
+that meet the requested criterion on the focused sample.
+
+**Which points determine ordinary settings?** Save two sets per configuration:
+25 focused draws from a representative posterior, or from the bounded Fisher
+approximation, and 25 broad draws from the allowed analysis prior. Vary
+cosmology and nuisance parameters together in both sets. Preserve parameter
+correlations, active priors and emulator training support. Record the seed,
+point source, coordinates and fixed model choices. Reuse the same points when
+comparing candidates. Keep known failures as additional regression points.
+Count reused draws explicitly: evaluating 25 points for each of four
+probe/model combinations gives 100 evaluations. A fixed-nuisance comparison
+isolates the dependence on cosmology and leaves joint coverage untested.
+
+Require $\Delta\chi^2<0.2$ against a stable refined prediction at every
+focused point for ordinary MCMC, evaluate, Nautilus, minimization and profiles.
+Use the full covariance of the retained bins for that configuration. Report
+broad-prior errors separately, including the affected parameters, a higher
+postprocessing setting, its cost and remaining error. If those regions carry
+posterior weight, include representative draws there in the focused check.
+Isolated broad-prior failures outside the focused region do not justify
+raising the ordinary defaults.
+
+**Which setting should ship?** Test the ordinary controls and refine the
+least expensive probe-specific control that can address the observed error
+before raising a global boost. On the same installation, warm each candidate
+once, then time ten changing points with identical inputs in the
+same order. Record the mean, what work the timer includes, actual OpenMP
+threads and one BLAS thread. Choose the cheapest *measured* candidate that
+passes the focused accuracy requirement. Cross-machine timings are descriptive.
+Tests report the recommendation; a reviewed configuration change adopts it.
+
+Use the same ordinary native and CAMB controls as the full Fisher baseline,
+with both galaxy early exits disabled and the ordinary multipole cap. A
+change to the ordinary settings calls for a fresh short global High/Higher/Highest
+ladder from those controls. Evaluate the approximate FoMs with selected refined
+columns only. Reserve the search over local controls and costs for ordinary
+inference. Keep existing contour calibrations as separate inputs.
 
 ### 2.2 Investigation order when knobs move the chi2
 
 Settle the cheap knobs before blaming the expensive one:
 
-1. cosmolike `accuracyboost` first (cheap at run time);
+1. test the relevant local probe control first, then a global CosmoLike
+   `accuracyboost` if the error remains;
 2. camb `k_per_logint` second;
 3. camb `AccuracyBoost` last. It is expensive, and an apparent CAMB
    sensitivity can masquerade as unresolved cheap-knob resolution: in
@@ -172,9 +208,10 @@ default settings. Three shapes occur:
 
 ### 2.4 What a measurement changes
 
-- Fix cheap knobs in the example yamls, with a comment stating the
-  measured numbers (the scanned values, the plateau, the resulting
-  delta).
+- Change ordinary YAML settings when the focused comparison warrants it,
+  and document the tested controls and resulting prediction distance.
+  Broad-prior misses alone belong in the advisory results with measured
+  postprocessing settings.
 - Never bake a camb `AccuracyBoost` increase into a yaml without
   re-measuring at the raised cheap knobs; the roman_kl case in
   Section 2.2 of this file shows the expensive knob absorbing blame that belonged
