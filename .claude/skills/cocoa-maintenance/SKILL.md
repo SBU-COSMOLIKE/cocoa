@@ -267,7 +267,7 @@ an important finding, not a footnote. Inputs to diff:
 ## Emulator accuracy and cheap FoM tests: keep their purposes separate
 
 These rules apply to every project's `tests/` and the shared
-`cocoa_testing.py` machinery. Follow LSST Y1's project structure and the
+`shared_test_units/` machinery. Follow LSST Y1's project structure and the
 shared Fisher implementation used by LSST Y1 x DESI. Do not add a second
 Fisher engine, plotting script or benchmark framework per project.
 
@@ -301,7 +301,8 @@ Fisher engine, plotting script or benchmark framework per project.
   `k_per_logint=50` overrides. The saved Fisher of `tests/fisher_reference`
   only picks the focused points and draws the contours.
 - Compare matched physical prescriptions using
-  `delta_d = d_emulator - d_CAMB` and `E = delta_d.T @ C_inverse @ delta_d`
+  `delta_d = d_emulator - d_CAMB` and
+  `delta_chi2 = delta_d.T @ C_inverse @ delta_d`
   on the same retained entries. The difference of observed-data chi-squareds
   contains a linear residual term and is not this emulator-error statistic.
 - Load a saved approximate, nuisance-marginalized Fisher reference for the
@@ -1670,7 +1671,7 @@ instead:
 - a temporary file or directory;
 - a separate process whose files, arguments or environment are chosen
   before Python imports the code (the worker-subprocess pattern of
-  `cocoa_testing.py`).
+  `shared_test_units/`).
 
 Importing a module or binding an alias is not a monkey patch; replacing
 behavior through that alias is. Replacing a method on even one local
