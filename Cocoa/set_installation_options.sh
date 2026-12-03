@@ -98,13 +98,13 @@ export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 # recompile its interface to enable covariance generation and notebook bindings.
 # Comment its export here to keep covariance generation enabled across sessions.
 # ------------------------------------------------------------------------------
-export IGNORE_COSMOLIKE_DES_3PCF_COVARIANCE=1
-export IGNORE_COSMOLIKE_LSST_Y1_COVARIANCE=1
-export IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE=1
-export IGNORE_COSMOLIKE_ROMAN_FOURIER_COVARIANCE=1
-export IGNORE_COSMOLIKE_DES_Y3_COVARIANCE=1
-export IGNORE_COSMOLIKE_DES_Y6_COVARIANCE=1
-export IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE=1
+#export IGNORE_COSMOLIKE_DES_3PCF_COVARIANCE=1
+#export IGNORE_COSMOLIKE_LSST_Y1_COVARIANCE=1
+#export IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE=1
+#export IGNORE_COSMOLIKE_ROMAN_FOURIER_COVARIANCE=1
+#export IGNORE_COSMOLIKE_DES_Y3_COVARIANCE=1
+#export IGNORE_COSMOLIKE_DES_Y6_COVARIANCE=1
+#export IGNORE_COSMOLIKE_DESXPLANCK_COVARIANCE=1
 
 # ------------------------------------------------------------------------------
 # The keys below control which private projects (may not be public repo)
@@ -122,9 +122,9 @@ export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
 export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 
 # Optional covariance generation for private CosmoLike projects
-export IGNORE_COSMOLIKE_LSSTY1XDESI_COVARIANCE=1
-export IGNORE_COSMOLIKE_ROMAN_KL_COVARIANCE=1
-export IGNORE_COSMOLIKE_DES_CLUSTER_COVARIANCE=1
+#export IGNORE_COSMOLIKE_LSSTY1XDESI_COVARIANCE=1
+#export IGNORE_COSMOLIKE_ROMAN_KL_COVARIANCE=1
+#export IGNORE_COSMOLIKE_DES_CLUSTER_COVARIANCE=1
 
 # ------------------------------------------------------------------------------
 # If not set, pip_core_packages.sh will install several ML packages ------------
