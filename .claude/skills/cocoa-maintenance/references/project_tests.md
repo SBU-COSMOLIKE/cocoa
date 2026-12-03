@@ -11,6 +11,18 @@ TT/TE/EE, belong in the emulator repository's `test/` directory with their
 own configurations and README. Project tests retain sampler-configuration
 checks and link to that central comparison.
 
+Write the guide for a student running the tests, not for another developer.
+For each check, give a standalone command, explain its terminal output and
+state what a pass establishes. For each figure, give the command to recompute
+it and, when saved inputs exist, to redraw it without models. Link to the
+common environment setup instead of repeating it. Accuracy failures need a
+fixed-point diagnostic against a common refined reference, with individual
+controls and measured costs; never promote a slower default automatically.
+Explain how a new physical model supplies its own configuration, points and
+reference. A previous model's accuracy result does not validate it.
+Before adopting a guide across projects, have separate didactics and brevity
+reviewers agree on the necessary instructions and remove repeated explanation.
+
 ## 1. The frozen-test machinery of the cosmolike projects (and how to refreeze)
 
 Every cosmolike project carries the same test technology under
