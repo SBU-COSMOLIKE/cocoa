@@ -1715,6 +1715,13 @@ release.`
 
 ### 8.8 Plotting functions and notebooks
 
+A notebook writes its numerical settings (accuracy boosts, integration
+levels, lmax, nonlinear model, CAMB extra_args, Fisher stencil settings) in
+its own cells, as literals with a comment. It never reads them from an
+example yaml: a yaml edit must not silently change, or break, a notebook.
+A Fisher cell uses the project's converged Fisher setting (golden rule 2),
+never the MCMC settings of the example.
+
 Figure style lives in one place: the `figures` skill
 (`.claude/skills/figures/SKILL.md`). It fixes the house rcParams
 block, the colorblind-safe palette with redundant encodings, legends
