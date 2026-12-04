@@ -84,6 +84,14 @@ description: >
    calculations and their differing settings from the saved records. Have
    an independent agent check cross-project wording and plot consistency;
    preserve documented differences in physics and measured results.
+   Before declaring a project consistent, compare every corresponding section
+   in both `tests/README.md` and `tests/data_vector/README.md` against LSST Y1,
+   including figure explanations and reproduction commands. Normalize project
+   names, paths and measured quantities for the comparison; inspect every
+   remaining wording difference. Keep only differences required by actual
+   physics, available tests or plotted groups, and record those exceptions in
+   the review receipt. Checking section order or a few selected sections is
+   insufficient. The independent reviewer must check this complete comparison.
 7. Fable writes every README, doc, docstring, comment block and notebook
    markdown cell. Code agents change code and keep only minimal comments next to
    it. Every code change gets a review pass, repeated until clean.
