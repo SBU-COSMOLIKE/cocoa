@@ -144,6 +144,9 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 - Delegation does not transfer final-review responsibility: the parent
   reviews the returned changes against the applicable instructions before
   reporting completion.
+- When the maintainer asks for Sol subworkers, use GPT-6 Sol exactly. Do not
+  substitute GPT-6.1 Sol or GPT-6.2 Sol. Keep scientific decisions and final
+  review with the parent agent.
 
 ## 0. Absolute rules (read first)
 
