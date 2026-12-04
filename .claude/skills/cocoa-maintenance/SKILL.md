@@ -71,6 +71,19 @@ description: >
    states what it did not compare.
 6. Projects stay consistent. lsst_y1 is the reference for layout, physics choices
    and defaults; any difference carries its project-specific reason next to it.
+   Test READMEs reuse its wording as well as its section order: copy shared
+   mechanisms, instructions, output explanations, table headers and timing
+   conventions verbatim wherever they apply. Change only project paths,
+   measured values, settings and genuine differences in physics or available
+   checks. Do not paraphrase a shared explanation for variety. In particular,
+   keep the EE2, frozen-emulator and scale-cut sections parallel. Check the
+   actual test selectors and saved outputs before adapting an example; never
+   imply that an unavailable check or unmeasured result exists.
+   Corresponding plots reuse the same layout, axis labels, markers, color
+   scale and Fisher-contour conventions. Comparison titles name both
+   calculations and their differing settings from the saved records. Have
+   an independent agent check cross-project wording and plot consistency;
+   preserve documented differences in physics and measured results.
 7. Fable writes every README, doc, docstring, comment block and notebook
    markdown cell. Code agents change code and keep only minimal comments next to
    it. Every code change gets a review pass, repeated until clean.
