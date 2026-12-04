@@ -21,15 +21,22 @@ description: >
    and nuisance parameters varied together**. Use a fixed seed and reuse the
    exact rows across candidates. Use posterior draws or a bounded Fisher
    approximation for the focused sample. Preserve known failures separately.
-   At each focused point require $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d
+   The focused sample sets the minimum acceptable MCMC accuracy. At each
+   focused point require $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d
    <0.2$ against a stable refined prediction with the same parameters, mask
    and full retained-bin covariance. Report broad-prior errors and a measured
    higher setting for postprocessing. Isolated broad-prior failures outside the
-   focused region do not justify raising the ordinary defaults. Fixed-nuisance
+   focused region do not, by themselves, require a slower MCMC default. When a
+   stricter setting improves robustness and has negligible measured runtime
+   cost on a paired representative workload, prefer it for MCMC even if the
+   focused sample does not require the extra accuracy. Save the paired timings,
+   match all other controls and thread counts, and report the relative cost;
+   never call a stricter setting free without a measurement. Fixed-nuisance
    tests isolate mechanisms.
    Try local probe controls before global boosts. Among accuracy-qualified
-   candidates choose the cheapest measured on the same machine: one warm-up,
-   then ten changing points, recording mean time, actual OpenMP
+   candidates choose the cheapest measured on the same machine, subject to the
+   negligible-cost robustness rule: one warm-up, then ten changing points,
+   recording mean time, actual OpenMP
    threads and one BLAS thread. Keep cross-machine timings descriptive and
    configuration changes explicit; the test must not rewrite YAMLs. Check
    bitwise equality when expected and determinism across calls and threads.
