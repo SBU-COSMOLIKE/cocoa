@@ -150,7 +150,11 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
   not a substitute, even if it says those instructions were read earlier.
 - Delegation does not transfer final-review responsibility: the parent
   reviews the returned changes against the applicable instructions before
-  reporting completion.
+  reporting completion. Review means evidence, not the agent's report.
+  Read the git diff of every file the agent touched and confirm that no
+  other file changed. Rerun the agent's key check yourself (the test, the
+  render check, the comparison script) when it takes minutes. For a run
+  of hours, inspect its output files and record instead.
 - When the maintainer asks for Sol subworkers, use GPT-6 Sol exactly. Do not
   substitute GPT-6.1 Sol or GPT-6.2 Sol. Keep scientific decisions and final
   review with the parent agent.
@@ -173,7 +177,9 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
    `Cocoa/cobaya/` may be separate git repositories.
 5. **Verify before claiming.** After editing a script run `bash -n <file>`.
    After editing a README run the render check (Section 3.7). Report the
-   actual output; if a check fails, say so.
+   actual output; if a check fails, say so. A regression test proves a
+   fix only if it fails without the fix. Revert the fix, run the test and
+   see it fail, then restore the fix and see it pass; report both runs.
 
 ## Required Cocoa likelihood pattern
 
