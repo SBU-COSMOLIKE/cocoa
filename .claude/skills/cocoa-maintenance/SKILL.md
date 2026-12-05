@@ -1176,8 +1176,10 @@ and may know little Git.
   dictionary.** Keep exact physics, numerical and code terms; simplify
   only the connecting words.
   - One idea per sentence: split a sentence that joins two facts.
-  - At most 20 words in an instruction or a code comment, 25 in an
-    explanation. Commands, paths and equations do not count as words.
+  - Aim for about 20 words in an instruction or a code comment and 25
+    in an explanation. This is a soft goal, not a hard limit: a longer
+    sentence is fine when splitting it would separate a definition from
+    its term. Commands, paths and equations do not count as words.
   - Name the actor in active voice: "The test compares the two data
     vectors", not "The data vectors are compared".
   - Write instructions in the imperative: "Run the scan", not "The scan
