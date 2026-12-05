@@ -1263,6 +1263,22 @@ Run all that apply and report the results:
    complete. Documentation or path-only changes do not require rerunning
    numerical studies; preserve saved results and update their readers.
 
+### 3.8 LaTeX notes: check every build (every project)
+
+Every project, with or without its own skill (des_y6 has none), checks
+a note's build before installing its PDF (`notes/<note>/`):
+- The log has no errors and no undefined references or citations, and
+  it reports `Output written on <note>.pdf (N pages ...)`.
+- The PDF text has no `??`. This command prints nothing:
+  `gs -q -dNOPAUSE -dBATCH -sDEVICE=txtwrite -o - <note>.pdf | grep -n '??'`
+  (`pdftotext <note>.pdf -` works too where poppler is installed).
+- Render every page and look at them:
+  `gs -q -dNOPAUSE -dBATCH -sDEVICE=png16m -r60 -o page-%03d.png <note>.pdf`.
+  No page holds only a figure and white space, and each float sits near
+  its first reference.
+- The file starts with `%PDF` and ends with `%%EOF`; a build cut short
+  leaves a truncated PDF.
+
 ## 4. Release checklist
 
 Before a Cocoa tag is created, verify in `set_installation_options.sh`:
