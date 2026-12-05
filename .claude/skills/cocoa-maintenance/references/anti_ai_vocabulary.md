@@ -165,7 +165,12 @@ enables the identification of the availability of the route" hides
 every actor; write "The watcher checks the configuration and reports
 whether the route is available." Four or more nearby nouns ending in
 `-tion`, `-ment`, `-ity`, `-ance`, `-ence`, `-ness`, or `-ization`
-require review. Check hedge stacking: two or more of `may`, `might`,
+require review. Plain noun chains hide the actor too: write "the
+setting that refines the radial integral", not "the non-Limber radial
+integration boost setting". As a soft goal, avoid an -ing opener whose
+actor is unclear ("This routine rebuilds the table", not "Calling this
+routine triggers table recalculation"); a clear one ("Running the scan
+takes two hours") is fine. Check hedge stacking: two or more of `may`, `might`,
 `could`, `appears`, `potentially`, `somewhat` in one sentence usually
 mean the actual condition is unstated; prefer "This happens only when
 X" or "This case is not tested." Check causal words: `therefore`,

@@ -1053,7 +1053,9 @@ in shape, the main README wins.
   "accuracy parameter" or "setting" instead of "knob".
 - Counts name their members: "cosmic shear, 3x2pt, and 2x2pt", never
   "the three probes"; "NLA and TATT", never "both IA models".
-- Sentences lead with the subject and action; fronted contrast
+- Sentences lead with the subject and action, in active voice with
+  the actor named ("The test compares...", not "... are compared");
+  fronted contrast
   openers ("Instead of the one frozen fiducial point, this
   check...") are rewritten as direct statements with the contrast at
   the end or dropped.
@@ -1173,24 +1175,15 @@ and may know little Git.
   rotate synonyms (script/tool/utility for the same file); never write
   "X (called Y in the code)" before the difference is explained.
 - **Sentences follow the ASD-STE100 structure rules, not its
-  dictionary.** Keep exact physics, numerical and code terms; simplify
-  only the connecting words.
-  - One idea per sentence: split a sentence that joins two facts.
-  - Aim for about 20 words in an instruction or a code comment and 25
-    in an explanation. This is a soft goal, not a hard limit: a longer
-    sentence is fine when splitting it would separate a definition from
-    its term. Commands, paths and equations do not count as words.
-  - Name the actor in active voice: "The test compares the two data
-    vectors", not "The data vectors are compared".
+  dictionary.** Keep exact physics, numerical and code terms.
+  - One idea per sentence: split a sentence that joins two facts, but
+    keep the "because" that ties a reason to its result.
+  - Soft goal: about 20 words in an instruction or a code comment, 25
+    in an explanation. Commands, paths and equations do not count.
   - Write instructions in the imperative: "Run the scan", not "The scan
     should be run".
-  - Break noun chains: "the setting that refines the radial integral",
-    not "the non-Limber radial integration boost setting".
-  - As a soft goal, avoid opening a sentence with an -ing phrase,
-    above all when its actor is unclear: "This routine rebuilds the
-    table", not "Calling this routine triggers table recalculation".
-    A clear opener ("Running the scan takes two hours") is fine.
-  - At most six sentences in a paragraph.
+  - The anti-AI rules below take precedence: a run of short,
+    same-shaped sentences is worse than one clear long sentence.
 
 Before writing or reviewing any prose, read
 `references/anti_ai_vocabulary.md` and check every changed passage against
