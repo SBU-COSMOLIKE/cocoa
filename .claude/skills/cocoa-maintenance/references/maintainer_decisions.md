@@ -5,9 +5,16 @@ or a review finding that contradicts one goes to the maintainer (SKILL.md,
 "Reviews: writing and receiving"). The golden rules at the top of SKILL.md
 are decisions too and are not repeated here.
 
-Decisions can change. When a decision seems to stand in the way of a new
-development, ask the maintainer: do not follow it blindly, and do not work
-around it.
+Decisions can change, but not lightly and never silently. Reopening one
+usually means hours of work: every project made consistent again, tests,
+references and FoM ladders rerun, READMEs and notebooks updated. When a
+decision seems to stand in the way of a new development, bring the
+maintainer a full analysis:
+- the evidence for the change;
+- the evidence against it;
+- the cost of the change, project by project.
+Without that analysis the decision stands. Do not follow it blindly, and
+do not work around it.
 
 ## Physics and models
 
