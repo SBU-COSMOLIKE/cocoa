@@ -1172,6 +1172,22 @@ and may know little Git.
 - **Define terms where first used, keep one name per object.** Never
   rotate synonyms (script/tool/utility for the same file); never write
   "X (called Y in the code)" before the difference is explained.
+- **Sentences follow the ASD-STE100 structure rules, not its
+  dictionary.** Keep exact physics, numerical and code terms; simplify
+  only the connecting words.
+  - One idea per sentence: split a sentence that joins two facts.
+  - At most 20 words in an instruction or a code comment, 25 in an
+    explanation. Commands, paths and equations do not count as words.
+  - Name the actor in active voice: "The test compares the two data
+    vectors", not "The data vectors are compared".
+  - Write instructions in the imperative: "Run the scan", not "The scan
+    should be run".
+  - Break noun chains: "the setting that refines the radial integral",
+    not "the non-Limber radial integration boost setting".
+  - Do not open a sentence with an -ing phrase whose actor is unclear:
+    "This routine rebuilds the table", not "Calling this routine
+    triggers table recalculation".
+  - At most six sentences in a paragraph.
 
 Before writing or reviewing any prose, read
 `references/anti_ai_vocabulary.md` and check every changed passage against
