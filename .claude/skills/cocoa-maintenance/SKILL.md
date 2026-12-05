@@ -1186,9 +1186,10 @@ and may know little Git.
     should be run".
   - Break noun chains: "the setting that refines the radial integral",
     not "the non-Limber radial integration boost setting".
-  - Do not open a sentence with an -ing phrase whose actor is unclear:
-    "This routine rebuilds the table", not "Calling this routine
-    triggers table recalculation".
+  - As a soft goal, avoid opening a sentence with an -ing phrase,
+    above all when its actor is unclear: "This routine rebuilds the
+    table", not "Calling this routine triggers table recalculation".
+    A clear opener ("Running the scan takes two hours") is fine.
   - At most six sentences in a paragraph.
 
 Before writing or reviewing any prose, read
