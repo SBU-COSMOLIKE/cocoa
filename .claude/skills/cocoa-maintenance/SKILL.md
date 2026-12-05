@@ -1054,7 +1054,10 @@ in shape, the main README wins.
 - Counts name their members: "cosmic shear, 3x2pt, and 2x2pt", never
   "the three probes"; "NLA and TATT", never "both IA models".
 - Sentences lead with the subject and action, in active voice with
-  the actor named ("The test compares...", not "... are compared");
+  the actor named ("The test compares...", not "... are compared").
+  Keep a clear passive when the data or value is the topic: never
+  name a container ("the figure", "the table") as the actor just to
+  avoid it;
   fronted contrast
   openers ("Instead of the one frozen fiducial point, this
   check...") are rewritten as direct statements with the contrast at
