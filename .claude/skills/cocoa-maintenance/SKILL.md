@@ -155,6 +155,15 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
   other file changed. Rerun the agent's key check yourself (the test, the
   render check, the comparison script) when it takes minutes. For a run
   of hours, inspect its output files and record instead.
+- Put a long brief in a file and give the worker its path; a pasted
+  brief stays in the parent's context and can be cut off. Name the
+  worker's model explicitly. A worker never spawns its own subagents.
+- A reviewer gets the diff and the rules, not the parent's conclusion.
+  Never write "do not flag X" or "at most minor" in a review brief:
+  severity is the reviewer's call.
+- The worker ends with a status: done, done with concerns, or blocked.
+  It lists every judgment call it made. On a scientific choice or an
+  unclear rule it stops and asks; bad work costs more than no work.
 - When the maintainer asks for Sol subworkers, use GPT-6 Sol exactly. Do not
   substitute GPT-6.1 Sol or GPT-6.2 Sol. Keep scientific decisions and final
   review with the parent agent.
