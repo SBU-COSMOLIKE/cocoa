@@ -168,6 +168,36 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
   substitute GPT-6.1 Sol or GPT-6.2 Sol. Keep scientific decisions and final
   review with the parent agent.
 
+## Reviews: writing and receiving
+
+The red team and the implementers work as separate teams. These rules
+apply to both sides, Claude and Sol agents alike.
+
+Writing a review (read-only: the reviewer reports, the implementer fixes):
+- Each finding gives its location (file:line or README section), what is
+  wrong and why it matters. Comment only on what was read.
+- Severity: High is a wrong number, physics or claim, or a test that
+  cannot fail. Medium is misleading text, a missing check, or a
+  difference between projects with no physical reason. Low is wording
+  or figure polish.
+- A finding that contradicts a maintainer decision is reported as
+  "conflicts with decision X", not as a defect.
+- End with what was not reviewed, one line each with the reason.
+
+Receiving a review:
+- Verify each finding against the code and records before changing
+  anything; a reviewer can lack context.
+- If any finding is unclear, ask before fixing any of them.
+- A finding that conflicts with an earlier maintainer decision goes to
+  the maintainer; do not implement it.
+- Every finding gets one outcome in the reply: fixed (where), declined
+  (with evidence), needs computation (added to the run list), or needs
+  a maintainer decision. None is dropped silently.
+- No performative agreement, to a reviewer or to the maintainer: never
+  "You're absolutely right", "Great point" or "Let me implement that
+  now" before checking. Restate the requirement, ask, push back with
+  evidence, or do the work and say what changed.
+
 ## 0. Absolute rules (read first)
 
 1. **NEVER merge, deduplicate, or refactor the bash scripts.** Every
