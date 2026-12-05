@@ -164,6 +164,10 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 - The worker ends with a status: done, done with concerns, or blocked.
   It lists every judgment call it made. On a scientific choice or an
   unclear rule it stops and asks; bad work costs more than no work.
+- Before acting on a maintainer directive that changes a rule, deletes
+  or moves a file, or starts a run of hours, restate it in one line
+  ("Removing every CMB mention from the five READMEs, adding no
+  pointer") and then act. A misreading shows before it lands.
 - When the maintainer asks for Sol subworkers, use GPT-6 Sol exactly. Do not
   substitute GPT-6.1 Sol or GPT-6.2 Sol. Keep scientific decisions and final
   review with the parent agent.
@@ -171,7 +175,9 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
 ## Reviews: writing and receiving
 
 The red team and the implementers work as separate teams. These rules
-apply to both sides, Claude and Sol agents alike.
+apply to both sides, Claude and Sol agents alike. The settled maintainer
+decisions are listed in `references/maintainer_decisions.md`; read it
+before writing or answering a review.
 
 Writing a review (read-only: the reviewer reports, the implementer fixes):
 - Each finding gives its location (file:line or README section), what is

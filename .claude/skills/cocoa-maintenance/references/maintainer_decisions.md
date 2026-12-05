@@ -1,0 +1,63 @@
+# Maintainer decisions
+
+Settled decisions that implementers and reviewers check against. A change
+or a review finding that contradicts one goes to the maintainer (SKILL.md,
+"Reviews: writing and receiving"). The golden rules at the top of SKILL.md
+are decisions too and are not repeated here.
+
+Decisions can change. When a decision seems to stand in the way of a new
+development, ask the maintainer: do not follow it blindly, and do not work
+around it.
+
+## Physics and models
+
+- No CMB or Plik comparison in any project. That check lives in the
+  emulators_code repository; project READMEs neither describe it nor
+  point to it.
+- Intrinsic alignment: DES Y3 and DES Y6 use TATT (the official DES
+  choice); every other project uses NLA.
+- `IA_code` is 0 (the C FAST-PT) everywhere. The Python FAST-PT (1)
+  appears only in accuracy tests.
+- The sampled amplitude is `As_1e9`; `sigma8` is derived. Nuisance names
+  carry the survey prefix (`<SURVEY>_...`), and every EXAMPLE yaml of a
+  data project lists every nuisance.
+- The baryon PCA amplitude Q1 is sampled in [-6, 20] everywhere; Fisher
+  fixes Q1 at 0.
+- ΛCDM EMUL2 runs use the w0wa networks at w0 = -1, wa = 0. There is no
+  separate ΛCDM training.
+- All sampler runs of one example (MCMC, Nautilus, minimizer, profile,
+  post-processing) use the same model.
+- New core physics enters only through a likelihood yaml key, off by
+  default, so every other project stays bitwise unchanged.
+
+## Accuracy settings
+
+- The tests decide accuracy defaults: the fastest setting with
+  |Δχ²| ≤ 0.2 on the N-models points against the high-accuracy
+  reference. Nobody picks a setting by hand.
+- The non-Limber early exit stays on in MCMC unless that test requires
+  turning it off. Fisher derivatives always run with it off.
+- Tests test the settings an MCMC run uses. Only the high-accuracy
+  reference is frozen at the highest settings.
+- Notebooks write numerical and Fisher settings as literals. They never
+  read them from a yaml.
+
+## Repository
+
+- Projects stay independent: each repeats the common core of yamls,
+  tests and README structure, by design. Do not refactor shared pieces
+  out of the projects.
+- Every Cosmolike project uses the des_y6 folder layout: EVALUATE
+  examples at the root, then `mcmc/` (MCMC, NAUTILUS, EMCEE), `min/`,
+  `prof/` (PROFILE, SCAN), `poly/` and `post/`.
+- `interface/` holds two files, as in lsst_y1: the compiled-module stub
+  and one notebook-wrapper module.
+- No file moves, renames or restructuring without the maintainer's
+  agreement. Old files that no code reads are deleted; search for
+  readers first.
+- `des_3pcf/chains/rafael` stays: it holds an external collaborator's
+  chains.
+- des_3pcf never imports or runs fastnc or other external originals; it
+  reads only saved JSON fixtures.
+- Red-team reports (`notes/review_redeye_team/`) and design
+  conversations with AI agents never enter git.
