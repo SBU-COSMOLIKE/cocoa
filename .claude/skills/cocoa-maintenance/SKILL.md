@@ -1340,6 +1340,10 @@ The doctrine governs every check that compares two computations (two
 implementations, two accuracy settings, two code versions) at any
 evaluation point, not only accuracy checks against stored vectors.
 
+- Each test's docstring names the realistic bug that makes it fail (a
+  wrong cache reset, a missing provider, a wrong setting). An assertion
+  that can fail only on a crash or a NaN is a smoke check: label it so,
+  and pair it with a comparison that a wrong number would fail.
 - Before writing an assertion on any chi2-derived quantity, name the
   Taylor order it measures. Away from its minimum a chi2 responds
   linearly (2 r^T C^-1 delta: the residual to the loaded data times
