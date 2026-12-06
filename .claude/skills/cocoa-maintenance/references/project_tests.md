@@ -190,8 +190,10 @@ Use the full covariance of the retained bins for that configuration. Report
 broad-prior errors separately, including the affected parameters, a higher
 postprocessing setting, its cost and remaining error. If those regions carry
 posterior weight, include representative draws there in the focused check.
-Isolated broad-prior failures outside the focused region do not justify
-raising the ordinary defaults.
+Broad-prior failures, however many, do not by themselves justify raising
+the ordinary defaults. The test reports and plots them with the count of
+failing points, and the user decides whether to request more precision or to
+correct the broad points in postprocessing.
 
 **Which setting should ship?** Test the ordinary controls and refine the
 least expensive probe-specific control that can address the observed error
