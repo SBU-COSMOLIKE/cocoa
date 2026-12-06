@@ -39,6 +39,11 @@ do not work around it.
 
 ## Accuracy settings
 
+- One CAMB accuracy set for every project, taken from des_y6:
+  AccuracyBoost 1.05, k_per_logint 10, kmax 10, in the MCMC and EVALUATE
+  examples and in the Fisher benchmarks. Covariance examples keep their
+  higher set. A project differs only with a strong physics reason,
+  written next to the setting.
 - The tests decide accuracy defaults: the fastest setting with
   |Δχ²| ≤ 0.2 on the N-models points against the high-accuracy
   reference. Nobody picks a setting by hand.
