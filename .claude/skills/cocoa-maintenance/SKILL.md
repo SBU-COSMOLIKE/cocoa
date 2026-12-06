@@ -25,8 +25,11 @@ description: >
    focused point require $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d
    <0.2$ against a stable refined prediction with the same parameters, mask
    and full retained-bin covariance. Report broad-prior errors and a measured
-   higher setting for postprocessing. Isolated broad-prior failures outside the
-   focused region do not, by themselves, require a slower MCMC default. When a
+   higher setting for postprocessing. Broad-prior failures, however many, do
+   not by themselves require a slower MCMC default: the test reports and plots
+   them with the number of failing points, and the user decides whether to
+   request more precision or to correct the broad points in postprocessing.
+   When a
    stricter setting improves robustness and has negligible measured runtime
    cost on a paired representative workload, prefer it for MCMC even if the
    focused sample does not require the extra accuracy. Save the paired timings,

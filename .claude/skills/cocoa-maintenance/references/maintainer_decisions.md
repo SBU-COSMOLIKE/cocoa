@@ -44,9 +44,14 @@ do not work around it.
   examples and in the Fisher benchmarks. Covariance examples keep their
   higher set. A project differs only with a strong physics reason,
   written next to the setting.
-- The tests decide accuracy defaults: the fastest setting with
-  |Δχ²| ≤ 0.2 on the N-models points against the high-accuracy
-  reference. Nobody picks a setting by hand.
+- The tests decide accuracy defaults: the MCMC default is the fastest
+  setting with Δχ² < 0.2 at every focused point against the refined
+  reference. The maintainer does not pick defaults by hand.
+- The broad-prior (N-models) points do not set the MCMC default. Their
+  test reports and plots every failure with the count of failing points.
+  The user decides whether that count is acceptable: request more
+  precision, or correct the broad points in postprocessing with the
+  measured higher setting.
 - The non-Limber early exit stays on in MCMC unless that test requires
   turning it off. Fisher derivatives always run with it off.
 - Tests test the settings an MCMC run uses. Only the high-accuracy
