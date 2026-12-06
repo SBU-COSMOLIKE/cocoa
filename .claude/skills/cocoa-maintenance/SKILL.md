@@ -29,8 +29,10 @@ description: >
    not by themselves require a slower MCMC default: the test reports and plots
    them with the number of failing points, and the user decides whether to
    request more precision or to correct the broad points in postprocessing.
-   When a
-   stricter setting improves robustness and has negligible measured runtime
+   The accuracy figure shows the broad draws and the focused points
+   together, as lsst_y1's accuracy_nmodels75 figure does: Δχ² against Ωm
+   with the 0.2 line, and the (Ωm, A_s) plane with the Fisher contours.
+   When a stricter setting improves robustness and has negligible measured runtime
    cost on a paired representative workload, prefer it for MCMC even if the
    focused sample does not require the extra accuracy. Save the paired timings,
    match all other controls and thread counts, and report the relative cost;
