@@ -419,8 +419,10 @@ an important finding, not a footnote. Inputs to diff:
 
 These rules apply to every project's `tests/` and the shared
 `shared_test_units/` machinery. Follow LSST Y1's project structure and the
-shared Fisher implementation. Do not add a second
-Fisher engine, plotting script or benchmark framework per project.
+shared Fisher implementation. The method is explained in
+`projects/lssty1xdesi/notes/fisher_machinery` (an exception: lsst_y1 has no
+Fisher note). Do not add a second Fisher engine, plotting script or benchmark
+framework per project.
 
 ### EMUL2 must never calculate with CAMB
 
@@ -495,8 +497,8 @@ Fisher engine, plotting script or benchmark framework per project.
   and report necessary step adjustments. Do not run an automatic half-step
   ladder to obtain a perfectly stable absolute FoM for this approximate test.
 - Apply the shared noise formula (`get_stencil_noise` and
-  `get_fom_noise_weights` in `cosmolike_notebook_utils/fisher.py`) using its
-  required stencil
+  `get_fom_noise_weights` in `cosmolike_notebook_utils/fisher.py`, derived in
+  `projects/lssty1xdesi/notes/fisher_machinery`) using its required stencil
   and weights. Compute only the selected sensitive columns at higher
   accuracy. Never append the remaining columns afterward: that turns the
   cheap estimate back into an expensive full refined Fisher calculation.
