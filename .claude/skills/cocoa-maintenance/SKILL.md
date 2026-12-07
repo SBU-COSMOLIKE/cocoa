@@ -19,8 +19,10 @@ description: >
 1. Runtime is critical for MCMC, evaluate, Nautilus, minimization and profiles.
    Per configuration, save 25 focused and 25 broad-prior draws with **cosmology
    and nuisance parameters varied together**. Use a fixed seed and reuse the
-   exact rows across candidates. Use posterior draws or a bounded Fisher
-   approximation for the focused sample. Preserve known failures separately.
+   exact rows across candidates. Take the focused sample from posterior draws
+   or a Fisher approximation. Keep every point, focused or broad, inside the
+   emulator-friendly region (cocoa-maintenance skill, section "The
+   emulator-friendly region for tests"). Preserve known failures separately.
    The focused sample sets the minimum acceptable MCMC accuracy. At each
    focused point require $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d
    <0.2$ against a stable refined prediction with the same parameters, mask
@@ -499,6 +501,54 @@ framework per project.
   focused points because a FoM tolerance was missed. Report failed model
   evaluations separately from finite large errors. Use the shared plotting
   function and the project's plain-text name, with the agreed cuts and bins.
+
+### The emulator-friendly region for tests
+
+A test bank is a saved set of parameter points that a test evaluates. Every
+point of a bank lies inside the box below and inside the project's analysis
+priors. The banks are:
+
+- the focused points (posterior or Fisher draws) and the broad points (prior
+  draws) of golden rule 1, for ΛCDM and w0wa;
+- the N-models points, the random-model stress points of each project's
+  accuracy test;
+- the points of the emulator comparison (E5).
+
+Fixed points, such as frozen single-point references and covariance
+examples, are not banks, and this box does not apply to them.
+
+When a test builds a bank, it rejects a draw outside the box and uses the
+next draw in its place. It never moves a draw to the edge. When the
+calculation fails at a point inside the box, the bank keeps the point. The
+test reports it as a failed evaluation and never redraws it.
+
+| Parameter | CAMB examples | EMUL2 examples and E5 |
+| --- | --- | --- |
+| Ωm | 0.2 < Ωm < 0.475 | same |
+| 10⁹A_s | 1.0 < 10⁹A_s ≤ 3.5 | same |
+| H0 | H0 < 85 | same |
+| n_s | 0.89 ≤ n_s ≤ 1.04 | same |
+| Ω_b h² | Ω_b h² < 0.035 | same |
+| m_ν | fixed at 0.06 eV | same |
+| w0 | −2 < w0 ≤ −0.01 | −1.35 ≤ w0 ≤ −0.01 |
+| w0 + wa | −3 ≤ w0 + wa < −0.4 | −3 ≤ w0 + wa ≤ −0.7 |
+
+The CAMB column is the box of the CAMB example yamls. The EMUL2 column adds
+tighter w0 and w0 + wa limits for the H(z) distance network of the hybrid
+emulator. The m_ν row is Cocoa's standard neutrino mass. E5 draws its points
+in the EMUL2 column and evaluates both routes at each point. E5 also keeps
+only points whose CAMB σ8 lies in 0.6 ≤ σ8 ≤ 1.0 (`SIGMA8_WINDOW` in each
+project's `tests/compare_emulator_camb.py`).
+
+Every example with a test bank must keep its priors inside its column. The
+golden rule 1 and N-models banks read the limits from the example yaml's
+priors. CAMB examples carry the Ω_b h² limit as the `emulator_omegabh2_cap`
+prior. EMUL2 examples also carry the w0 and w0 + wa limits as the
+`emulator_w_cap` and `emulator_w0pwa_cap` priors (`EMULATOR_BOX_CAPS` in
+`shared_test_units/emulator.py`). E5 reads its benchmark yaml in
+`tests/fisher_reference/`, cuts it to this box in code
+(`_matter_emulator_configuration`) and applies every `emulator_*` prior of
+the matched EMUL2 example. Changing a value falls under golden rule 16.
 
 ### Cheap FoM convergence is its own numerical test
 

@@ -63,6 +63,10 @@ do not work around it.
   reference is frozen at the highest settings.
 - Notebooks write numerical and Fisher settings as literals. They never
   read them from a yaml.
+- The EMUL2 w0 and w0 + wa caps of the emulator-friendly region (SKILL.md)
+  keep their `EMULATOR_BOX_CAPS` values until the H(z) emulator is
+  retrained. The maintainer then revisits them, and every EMUL2 yaml and
+  test bank changes with them.
 
 ## Repository
 

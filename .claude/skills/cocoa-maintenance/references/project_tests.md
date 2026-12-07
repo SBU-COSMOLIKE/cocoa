@@ -174,10 +174,11 @@ the separate $\Delta\chi^2$ values. Select by golden rule 1 on the focused
 sample.
 
 **Which points determine ordinary settings?** Save two sets per configuration:
-25 focused draws from a representative posterior, or from the bounded Fisher
-approximation, and 25 broad draws from the allowed analysis prior. Vary
-cosmology and nuisance parameters together in both sets. Preserve parameter
-correlations, active priors and emulator training support. Record the seed,
+25 focused draws from a representative posterior, or from the Fisher
+approximation, and 25 broad draws from the allowed analysis prior, all inside
+the emulator-friendly region (SKILL.md, section "The emulator-friendly region
+for tests"). Vary cosmology and nuisance parameters together in both sets.
+Preserve parameter correlations and active priors. Record the seed,
 point source, coordinates and fixed model choices. Reuse the same points when
 comparing candidates. Keep known failures as additional regression points.
 Count reused draws explicitly: evaluating 25 points for each of four
