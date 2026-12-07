@@ -183,6 +183,15 @@ description: >
     Apply the text to every copy of the rule. Only the parent applies these
     edits; workers, Fable included, return proposals. Show the maintainer
     the final diff, never a summary.
+16. Changes that feed expensive runs are gated. Before any change
+    (tests/, shared_test_units/, a yaml, a likelihood or core code) that a
+    run longer than a few minutes (rule 13) will use, write the change and
+    the run, with its rough cost, in a brief quoting its reason (the
+    maintainer's words, or a finding that passed the triple check in
+    "Reviews: writing and receiving"). Rule 15's rounds follow; each fresh
+    adversary also checks every configuration the run reads. These rounds
+    are the change's rule 7 review, and a code agent applies the change.
+    The run never starts before the last round or while a finding is open.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
