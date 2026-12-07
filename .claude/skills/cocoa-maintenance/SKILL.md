@@ -32,8 +32,9 @@ description: >
    The accuracy figure shows the broad draws and the focused points
    together, as lsst_y1's accuracy_nmodels75 figure does: Δχ² against Ωm
    with the 0.2 line, and the (Ωm, A_s) plane with the Fisher contours.
-   As in lsst_y1, the focused points are joint w0wa draws from the w0wa
-   Fisher, and the contours are that Fisher's, centered on the fiducial.
+   The focused bank uses the model of the example the test runs (ΛCDM
+   when that example fixes w and wa, as lsst_y1's example 2 does), and the
+   contours are that model's Fisher contours, centered on the fiducial.
    When a stricter setting improves robustness and has negligible measured runtime
    cost on a paired representative workload, prefer it for MCMC even if the
    focused sample does not require the extra accuracy. Save the paired timings,
