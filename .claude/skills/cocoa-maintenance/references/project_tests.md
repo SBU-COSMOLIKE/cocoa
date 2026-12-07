@@ -170,8 +170,8 @@ independent of this criterion.
 
 For total numerical error, compare vectors that change CAMB and native
 settings together. Their covariance-weighted cross term prevents adding
-the separate $\Delta\chi^2$ values. Choose the cheapest tested settings
-that meet the requested criterion on the focused sample.
+the separate $\Delta\chi^2$ values. Select by golden rule 1 on the focused
+sample.
 
 **Which points determine ordinary settings?** Save two sets per configuration:
 25 focused draws from a representative posterior, or from the bounded Fisher
@@ -195,14 +195,11 @@ the ordinary defaults. The test reports and plots them with the count of
 failing points, and the user decides whether to request more precision or to
 correct the broad points in postprocessing.
 
-**Which setting should ship?** Test the ordinary controls and refine the
-least expensive probe-specific control that can address the observed error
-before raising a global boost. On the same installation, warm each candidate
-once, then time ten changing points with identical inputs in the
-same order. Record the mean, what work the timer includes, actual OpenMP
-threads and one BLAS thread. Choose the cheapest *measured* candidate that
-passes the focused accuracy requirement. Cross-machine timings are descriptive.
-Tests report the recommendation; a reviewed configuration change adopts it.
+**Which setting should ship?** The script selects by golden rule 1:
+ordinary controls first, probe-specific controls before global boosts, the
+first passing candidate as base, then the 10% rule on committed CosmoLike
+times. Tests report the recommendation; a reviewed configuration change
+adopts it.
 
 Use the same ordinary native and CAMB controls as the full Fisher baseline,
 with both galaxy early exits disabled and the ordinary multipole cap. A

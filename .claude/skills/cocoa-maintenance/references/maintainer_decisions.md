@@ -44,19 +44,19 @@ do not work around it.
   examples and in the Fisher benchmarks. Covariance examples keep their
   higher set. A project differs only with a strong physics reason,
   written next to the setting.
-- The tests decide accuracy defaults: the MCMC default is the fastest
-  setting with Δχ² < 0.2 at every focused point against the refined
-  reference. The maintainer does not pick defaults by hand.
+- The tests decide accuracy defaults by golden rule 1 (fixed scripted
+  order, first passing candidate as base, then the 10% rule); the
+  maintainer does not pick defaults by hand.
 - The broad-prior (N-models) points do not set the MCMC default. Their
   test reports and plots every failure with the count of failing points.
   The user decides whether that count is acceptable: request more
   precision, or correct the broad points in postprocessing with the
-  measured higher setting.
+  higher setting written in the test script.
 - The non-Limber early exit stays on in MCMC unless that test requires
   turning it off. Fisher derivatives always run with it off.
-- w0wa examples get their own MCMC setting when the w0wa focused points
-  fail the ΛCDM one; ΛCDM examples keep theirs. The tests guide reports how
-  much slower ΛCDM would run with the w0wa setting.
+- Each example's MCMC setting comes from a scripted selection on its own
+  focused bank (ΛCDM or w0wa) by golden rule 1; w0wa examples keep the
+  ΛCDM setting when it passes on the w0wa bank.
 - Tests test the settings an MCMC run uses. Only the high-accuracy
   reference is frozen at the highest settings.
 - Notebooks write numerical and Fisher settings as literals. They never
