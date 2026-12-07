@@ -47,7 +47,7 @@ do not work around it.
 - The tests decide accuracy defaults by golden rule 1 (fixed scripted
   order, first passing candidate as base, then the 10% rule); the
   maintainer does not pick defaults by hand.
-- The broad-prior (N-models) points do not set the MCMC default. Their
+- The broad-prior (N-models) points do not raise the MCMC default. Their
   test reports and plots every failure with the count of failing points.
   The user decides whether that count is acceptable: request more
   precision, or correct the broad points in postprocessing with the
@@ -55,10 +55,11 @@ do not work around it.
 - The non-Limber early exit stays on in MCMC unless that test requires
   turning it off. Fisher derivatives always run with it off.
 - Each example's MCMC setting comes from a scripted selection on its own
-  focused bank (ΛCDM or w0wa) by golden rule 1; w0wa examples keep the
-  ΛCDM setting when it passes on the w0wa bank. An example of a combination
-  with no selection of its own takes the CosmoLike options its class yaml
-  inherits and the CAMB set of the same selection (golden rule 11).
+  focused sample (ΛCDM or w0wa) by golden rule 1; w0wa examples keep the
+  ΛCDM setting when it passes on the w0wa focused sample. An example of a
+  combination with no selection of its own takes the CosmoLike options its
+  class yaml inherits and the CAMB set of the same selection
+  (golden rule 11).
 - Tests test the settings an MCMC run uses. Only the high-accuracy
   reference is frozen at the highest settings.
 - Notebooks write numerical and Fisher settings as literals. They never
@@ -66,7 +67,7 @@ do not work around it.
 - The EMUL2 w0 and w0 + wa caps of the emulator-friendly region (SKILL.md)
   keep their `EMULATOR_BOX_CAPS` values until the H(z) emulator is
   retrained. The maintainer then revisits them, and every EMUL2 yaml and
-  test bank changes with them.
+  test sample changes with them.
 
 ## Repository
 

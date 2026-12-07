@@ -172,8 +172,11 @@ actor is unclear ("This routine rebuilds the table", not "Calling this
 routine triggers table recalculation"); a clear one ("Running the scan
 takes two hours") is fine. Check hedge stacking: two or more of `may`, `might`,
 `could`, `appears`, `potentially`, `somewhat` in one sentence usually
-mean the actual condition is unstated; prefer "This happens only when
-X" or "This case is not tested." Check causal words: `therefore`,
+mean the actual condition is unstated; state the condition itself:
+"The scan fails only when X" or "No test covers X." Delete fillers
+that carry no fact: `basically`, `essentially`, `arguably`,
+`honestly`. One adjective per noun is usually enough: "a thin bin",
+not "a thin, narrow, sharp bin". Check causal words: `therefore`,
 `thus`, `hence`, `consequently` must connect facts that actually
 prove the conclusion.
 

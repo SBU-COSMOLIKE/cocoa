@@ -35,7 +35,7 @@ description: >
    The accuracy figure shows the broad draws and the focused points
    together, as lsst_y1's accuracy_nmodels75 figure does: Δχ² against Ωm
    with the 0.2 line, and the (Ωm, A_s) plane with the Fisher contours.
-   The focused bank uses the model of the example the test runs (ΛCDM
+   The focused sample uses the model of the example the test runs (ΛCDM
    when that example fixes w and wa, as lsst_y1's example 2 does), and the
    contours are that model's Fisher contours, centered on the fiducial.
    Fixed-nuisance tests isolate mechanisms.
@@ -48,10 +48,10 @@ description: >
    base (every control at least the base's, one higher) and adds, in CosmoLike
    time and in CAMB time each, under 10% of the base or under 0.01 s per
    evaluation. The added time is measured against the base, never chained. For
-   a w0wa example, the ΛCDM setting is tried first on the w0wa bank and kept
-   if it passes; otherwise the base is the first passing candidate at least as
-   strict as the ΛCDM setting. The guide reports how much slower ΛCDM would
-   run with the w0wa setting.
+   a w0wa example, the ΛCDM setting is tried first on the w0wa focused
+   sample and kept if it passes; otherwise the base is the first passing
+   candidate at least as strict as the ΛCDM setting. The guide reports how
+   much slower ΛCDM would run with the w0wa setting.
    CosmoLike and CAMB are timed separately (one warm-up, ten changing
    points, same workload, actual OpenMP threads, one BLAS thread; EMUL2
    examples have no CAMB time), committed in the
@@ -115,11 +115,12 @@ description: >
    Before declaring a project consistent, compare every corresponding section
    in both `tests/README.md` and `tests/data_vector/README.md` against LSST Y1,
    including figure explanations and reproduction commands. Normalize project
-   names, paths and measured quantities for the comparison; inspect every
-   remaining wording difference. Keep only differences required by actual
-   physics, available tests or plotted groups, and record those exceptions in
-   the review receipt. Checking section order or a few selected sections is
-   insufficient. The independent reviewer must check this complete comparison.
+   names, paths, measured quantities, and figure and table numbers for the
+   comparison; inspect every remaining wording difference. Keep only
+   differences required by actual physics, available tests or plotted
+   groups, and record those exceptions in the review receipt. Checking
+   section order or a few selected sections is insufficient. The
+   independent reviewer must check this complete comparison.
 7. Fable writes every README, doc, docstring, comment block and notebook
    markdown cell. Code agents change code and keep only minimal comments next to
    it. Every code change gets a review pass, repeated until clean.
@@ -172,7 +173,7 @@ description: >
     started, and results from a configuration that fails the check are not
     reported.
 14. Tests are reproducible end to end by running the committed scripts:
-    seeds, point banks, candidate orders and thresholds are fixed in them,
+    seeds, test samples, candidate orders and thresholds are fixed in them,
     and no step of a run waits for a decision by a person or an agent ("if
     it fails, investigate" is not a step; a script that scans and selects
     is). Timings never choose, except rule 1's committed times. The tests
@@ -507,9 +508,9 @@ framework per project.
 
 ### The emulator-friendly region for tests
 
-A test bank is a saved set of parameter points that a test evaluates. Every
-point of a bank lies inside the box below and inside the project's analysis
-priors. The banks are:
+A test sample is a saved set of parameter points that a test evaluates.
+Every point of a sample lies inside the box below and inside the project's
+analysis priors. The samples are:
 
 - the focused points (posterior or Fisher draws) and the broad points (prior
   draws) of golden rule 1, for ΛCDM and w0wa;
@@ -518,11 +519,11 @@ priors. The banks are:
 - the points of the emulator comparison (E5).
 
 Fixed points, such as frozen single-point references and covariance
-examples, are not banks, and this box does not apply to them.
+examples, are not samples, and this box does not apply to them.
 
-When a test builds a bank, it rejects a draw outside the box and uses the
+When a test builds a sample, it rejects a draw outside the box and uses the
 next draw in its place. It never moves a draw to the edge. When the
-calculation fails at a point inside the box, the bank keeps the point. The
+calculation fails at a point inside the box, the sample keeps the point. The
 test reports it as a failed evaluation and never redraws it.
 
 | Parameter | CAMB examples | EMUL2 examples and E5 |
@@ -543,8 +544,8 @@ in the EMUL2 column and evaluates both routes at each point. E5 also keeps
 only points whose CAMB σ8 lies in 0.6 ≤ σ8 ≤ 1.0 (`SIGMA8_WINDOW` in each
 project's `tests/compare_emulator_camb.py`).
 
-Every example with a test bank must keep its priors inside its column. The
-golden rule 1 and N-models banks read the limits from the example yaml's
+Every example with a test sample must keep its priors inside its column. The
+golden rule 1 and N-models samples read the limits from the example yaml's
 priors. CAMB examples carry the Ω_b h² limit as the `emulator_omegabh2_cap`
 prior. EMUL2 examples also carry the w0 and w0 + wa limits as the
 `emulator_w_cap` and `emulator_w0pwa_cap` priors (`EMULATOR_BOX_CAPS` in
@@ -1185,6 +1186,14 @@ in shape, the main README wins.
   LSST-Y1"), not only in the sentence above the table: a reader who lands
   on the table must know what the numbers are, and ranges say over what
   they run ("lowest to highest lens bin").
+- Quote measured and computed values with two significant digits
+  ("from 0.024 s to 0.025 s, +5.9%", 44), but a $`\Delta\chi^2`$
+  between 0.01 and 10 with two decimals (0.11, 3.50). Write values below
+  0.01 in size in scientific notation ($`1.1\times10^{-11}`$). Keep a
+  third digit only when rounding would hide which side of a limit a
+  value lies on (0.199), and never round a maximum down. Settings,
+  parameter values and counts keep their digits; records, logs and test
+  output are outside this rule.
 - GitHub math: write inline math as $`...`$ (dollar-backtick) whenever
   it touches a bracket or punctuation; a plain $w(\theta)$) does not
   render. Keep percent signs outside math: GitHub passes \% to the
@@ -1241,7 +1250,10 @@ in shape, the main README wins.
   `frozen/` path stays literal, with one sentence at first mention
   saying what the snapshot is); "the fiducial evaluated on its own
   vs after nine other cosmologies" instead of "fresh vs 10th-of-10";
-  "accuracy parameter" or "setting" instead of "knob".
+  "accuracy parameter" or "setting" instead of "knob". Headings and
+  column titles follow the same rule ("MCMC setting against the
+  high-accuracy result", not "selected → finer"); when a title keeps
+  a term such as "focused", define the term next to the table.
 - Counts name their members: "cosmic shear, 3x2pt, and 2x2pt", never
   "the three probes"; "NLA and TATT", never "both IA models".
 - Sentences lead with the subject and action, in active voice with
@@ -1257,6 +1269,19 @@ in shape, the main README wins.
   vector at the point itself, so the $\Delta\chi^2$ is zero by
   construction"), never point at another step or section ("the
   vector of step 2").
+- Number every figure and table of a markdown page and refer to them by
+  number, never "the figure below". The caption "**Figure 3.**" goes
+  below the image and "**Table 2.**" above the table, in the same list
+  item or callout as the image or table. Side-by-side images share one
+  number; a FIGURES.md heading repeats its guide's number. LaTeX notes,
+  notebooks and agent-instruction files are outside this rule.
+- Never name a test point by its seed alone. List, in a numbered table,
+  the parameters that make the point a stress point, and link to the
+  record that holds all its coordinates. Write "the 3×2pt prior-tail
+  point of Table 4, with $`A_1=-3.99`$ (seed 191)"; alt text and any
+  plot title give the description without table number or seed. Describe
+  a sample by what it holds ("50 draws inside the analysis priors"), not
+  how it was redrawn. Seeds stay in commands and file names.
 - No ALL-CAPS emphasis in body text ("GENERATED WITH TATT", "the
   DEFAULT settings"); the sentence's contrast carries the stress.
 - No commentary about other projects or past incidents ("which in
@@ -1368,6 +1393,13 @@ and may know little Git.
 - **Define terms where first used, keep one name per object.** Never
   rotate synonyms (script/tool/utility for the same file); never write
   "X (called Y in the code)" before the difference is explained.
+- **Prefer naming the thing to pointing at it.** If a reader could ask
+  "which one?", write the noun instead of a stand-alone "this", "that"
+  or "In this case": "When users skip the syren-Halofit correction, the
+  overhead is…". "This" and "that" read well when only one thing fits:
+  the page, project or function the text belongs to, the code a comment
+  sits on, or a noun just named.
+- **When cutting text, keep every number, condition and tradeoff.**
 - **Sentences follow the ASD-STE100 structure rules, not its
   dictionary.** Keep exact physics, numerical and code terms.
   - One idea per sentence: split a sentence that joins two facts, but
@@ -1402,6 +1434,10 @@ Run all that apply and report the results:
    rendered tables, code blocks, links and anchors before reporting it
    complete. Documentation or path-only changes do not require rerunning
    numerical studies; preserve saved results and update their readers.
+7. Figure and table numbers run 1, 2, 3 with no gaps. Every "Figure N"
+   or "Table N" points to an existing caption, unless it cites a paper.
+   After renumbering a page, find the references to it on other pages:
+   `command grep -rnE --include='*.md' '(Figure|Table)s? [0-9]+' README.md Cocoa/projects`
 
 ### 3.8 LaTeX notes: check every build (every project)
 
@@ -1476,7 +1512,7 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
 - Emulators fail silently outside their training box: out-of-range inputs
   (for example baccoemu with `omega_baryon` below its box) return -inf/NaN
   with no exception. The theory block must validate the box and reject the
-  sample (`references/theory_block_integration.md`, step 8).
+  point (`references/theory_block_integration.md`, step 8).
 - A guard copied from the neighboring block: the bfmt symlink blocks in
   `start_cocoa.sh`/`stop_cocoa.sh` shipped guarded by `IGNORE_FASTPT_CODE`,
   copy-pasted from the FAST-PT block above them. After copying any guarded
@@ -1572,7 +1608,7 @@ evaluation point, not only accuracy checks against stored vectors.
   tests the fallback, not the method. Scan for NaN/fallback log
   lines across the grid before freezing a parameter point.
 - Rejections belong to samplers, never to checks. A check that
-  reports "the sample was rejected" as its result is a failed check
+  reports "the point was rejected" as its result is a failed check
   design; reconfigure until the quantity is measurable.
 - Ship the one-knob-at-a-time scan alongside the all-knobs
   comparison (the K-scan pattern), so a large delta names the knob
@@ -1714,7 +1750,7 @@ Rules for these examples:
 Before adding a theory block, or an external emulator or model code that a
 theory block imports, read `references/theory_block_integration.md`: the
 eight-step checklist in build order, with the bfmt (baryonic feedback) block
-as the worked example. A theory block rejects a sample by returning `False`
+as the worked example. A theory block rejects a point by returning `False`
 from `calculate()`, never by raising `LoggedError`.
 
 ## 8. Python scripts: style and documentation contract
@@ -1786,7 +1822,7 @@ idioms.
 ### 8.2 Documentation density (the activations.py standard)
 
 Roughly half of every file is explanation, written for someone who
-knows the physics but not this code. This sample shows the expected
+knows the physics but not this code. This example shows the expected
 density; imitate its shape (a constant with the meaning of its value,
 a docstring teaching the mechanism and the reason, an Arguments block
 in `name = description` form, and inline comments that state

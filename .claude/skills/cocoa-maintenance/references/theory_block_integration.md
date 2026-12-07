@@ -100,13 +100,13 @@ work as a Cobaya theory package.
 
 **Step 8 — theory-block code expectations (lives in the theory repo, not
 here, but reviewers should check):**
-- Sample rejection returns `False` from `calculate()` after logging a
-  warning. NEVER `raise LoggedError` for a per-sample rejection: LoggedError
+- Point rejection returns `False` from `calculate()` after logging a
+  warning. NEVER `raise LoggedError` for a per-point rejection: LoggedError
   is in Cobaya's `always_stop_exceptions` and kills the whole run.
 - Validate sampled parameters and emulator training boxes; out-of-range
   redshifts degrade to S=1 or a clamped boundary value, never silent
   extrapolation.
-- Load emulator files ONCE in `initialize()`; per-sample updates go through
+- Load emulator files ONCE in `initialize()`; per-point updates go through
   the emulator's public per-call API.
 - Compute on a small internal grid and 2D-spline onto the grid the
   likelihood requests (the Cobaya matter-power-interpolator strategy), so
