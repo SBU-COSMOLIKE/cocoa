@@ -197,6 +197,18 @@ Writing a review (read-only: the reviewer reports, the implementer fixes):
 - A finding that contradicts a maintainer decision is reported as
   "conflicts with decision X", not as a defect.
 - End with what was not reviewed, one line each with the reason.
+- A claim about what a test or figure uses cites the file the code
+  loads, found by tracing the loader in the test code, never by file
+  name; quote that file. A "project X does Y" comparison needs the same
+  evidence for both projects, whoever states it.
+- Triple check before release. Every High finding, and every finding
+  whose fix triggers computation, passes three checks: the reviewer's
+  quoted evidence; an adversarial subagent that sees only the claim and
+  the code and records, and tries to prove the finding wrong; and the
+  parent re-reading the quoted files. A finding that does not survive is
+  dropped or rewritten. Changing a finding's severity or direction makes
+  it a new finding, checked the same way. A finding that triggers
+  computation states the runs and their rough cost.
 
 Receiving a review:
 - Verify each finding against the code and records before changing
