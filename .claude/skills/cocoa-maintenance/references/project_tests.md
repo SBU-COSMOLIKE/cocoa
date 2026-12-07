@@ -188,7 +188,7 @@ isolates the dependence on cosmology and leaves joint coverage untested.
 Require $\Delta\chi^2<0.2$ against a stable refined prediction at every
 focused point for ordinary MCMC, evaluate, Nautilus, minimization and profiles.
 Use the full covariance of the retained bins for that configuration. Report
-broad-prior errors separately, including the affected parameters, a higher
+broad-prior errors separately, including the affected parameters, the chosen
 postprocessing setting, its cost and remaining error. If those regions carry
 posterior weight, include representative draws there in the focused check.
 Broad-prior failures, however many, do not by themselves justify raising

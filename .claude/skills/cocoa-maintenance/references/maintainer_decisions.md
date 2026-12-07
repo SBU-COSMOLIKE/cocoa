@@ -50,8 +50,8 @@ do not work around it.
 - The broad-prior (N-models) points never force a slower MCMC default. Their
   test reports and plots every failure with the count of failing points.
   The user decides whether that count is acceptable: request more
-  precision, or correct the broad points in postprocessing with the
-  higher setting written in the test script.
+  precision, or correct the broad points in postprocessing at the
+  setting the test script chooses.
 - The non-Limber early exit stays on in MCMC unless that test requires
   turning it off. Fisher derivatives always run with it off.
 - Each example's MCMC setting comes from a scripted selection on its own
