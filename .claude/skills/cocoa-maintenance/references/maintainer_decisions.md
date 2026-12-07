@@ -67,7 +67,7 @@ do not work around it.
 - Projects stay independent: each repeats the common core of yamls,
   tests and README structure, by design. Do not refactor shared pieces
   out of the projects.
-- Every Cosmolike project uses the des_y6 folder layout: EVALUATE
+- Every Cosmolike project uses lsst_y1's folder layout: EVALUATE
   examples at the root, then `mcmc/` (MCMC, NAUTILUS, EMCEE), `min/`,
   `prof/` (PROFILE, SCAN), `poly/` and `post/`.
 - `interface/` holds two files, as in lsst_y1: the compiled-module stub

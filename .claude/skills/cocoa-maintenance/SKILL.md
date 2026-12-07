@@ -419,7 +419,7 @@ an important finding, not a footnote. Inputs to diff:
 
 These rules apply to every project's `tests/` and the shared
 `shared_test_units/` machinery. Follow LSST Y1's project structure and the
-shared Fisher implementation used by LSST Y1 x DESI. Do not add a second
+shared Fisher implementation. Do not add a second
 Fisher engine, plotting script or benchmark framework per project.
 
 ### EMUL2 must never calculate with CAMB
@@ -494,7 +494,9 @@ Fisher engine, plotting script or benchmark framework per project.
   documented absolute steps for zero fiducials. Respect parameter boundaries
   and report necessary step adjustments. Do not run an automatic half-step
   ladder to obtain a perfectly stable absolute FoM for this approximate test.
-- Apply the shared LSST Y1 x DESI noise formula using its required stencil
+- Apply the shared noise formula (`get_stencil_noise` and
+  `get_fom_noise_weights` in `cosmolike_notebook_utils/fisher.py`) using its
+  required stencil
   and weights. Compute only the selected sensitive columns at higher
   accuracy. Never append the remaining columns afterward: that turns the
   cheap estimate back into an expensive full refined Fisher calculation.
@@ -1320,8 +1322,8 @@ Run all that apply and report the results:
 
 ### 3.8 LaTeX notes: check every build (every project)
 
-Every project, with or without its own skill (des_y6 has none), checks
-a note's build before installing its PDF (`notes/<note>/`):
+Every project, with or without its own skill, checks a note's build before
+installing its PDF (`notes/<note>/`):
 - The log has no errors and no undefined references or citations, and
   it reports `Output written on <note>.pdf (N pages ...)`.
 - The PDF text has no `??`. This command prints nothing:
