@@ -41,11 +41,14 @@ description: >
    match all other controls and thread counts, and report the relative cost;
    never call a stricter setting free without a measurement. Fixed-nuisance
    tests isolate mechanisms.
-   Try local probe controls before global boosts. Among accuracy-qualified
-   candidates choose the cheapest measured on the same machine, subject to the
-   negligible-cost robustness rule: one warm-up, then ten changing points,
-   recording mean time, actual OpenMP
-   threads and one BLAS thread. Keep cross-machine timings descriptive and
+   Try local probe controls before global boosts. The script tests the
+   candidates in a fixed order written in it (ordered by expected cost,
+   local probe controls first) and selects the first that passes; the
+   negligible-cost robustness choice is made when that order is written,
+   never during a run. Timings are measured and reported (one warm-up, then
+   ten changing points, recording mean time, actual OpenMP threads and one
+   BLAS thread) but never used to select, so the selection is the same on
+   every machine. Keep cross-machine timings descriptive and
    configuration changes explicit; the test must not rewrite YAMLs. Check
    bitwise equality when expected and determinism across calls and threads.
 2. Fisher convergence starts at the actual ordinary MCMC settings (native
@@ -143,6 +146,14 @@ description: >
     records (its `numerical_settings` output from a short first stage, or a
     dry run). A run whose configurations were not checked is not started, and
     results from a configuration that fails the check are not reported.
+14. Tests are reproducible end to end by running the committed scripts.
+    Every result, selected setting, record and figure in tests/ comes from a
+    script, by rules written in it: fixed seeds, fixed point banks, fixed
+    candidate orders, fixed pass thresholds. No step of a run waits for a
+    decision by a person or an agent ("if it fails, investigate" is not a
+    step; a script that scans and selects is). Machine-dependent numbers
+    (timings) are reported, never used to choose. Every proposal for a new
+    test or study states how it meets this rule.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
