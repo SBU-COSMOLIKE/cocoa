@@ -172,12 +172,16 @@ description: >
     copy or restatement of the rule, and tries to show that the edit
     misreads the request, contradicts or duplicates another rule, changes
     an earlier ruling, leaves a loophole or is unclear, giving file, line
-    and a replacement. If it raises any problem, fix or answer each and run
-    a second round with a fresh adversary. Never more than two rounds:
+    and a replacement. Removing text is a change too: the adversary checks
+    what the removed text was for (an exception, a pointer) before it goes.
+    If the adversary raises any problem, fix or answer each and run a
+    second round with a fresh adversary. Never more than two rounds:
     anything still open goes to the maintainer, and the reply lists every
-    problem with its fix or answer. Apply the text to every copy of the
-    rule. Only the parent applies these edits; workers, Fable included,
-    return proposals. Show the maintainer the final diff, never a summary.
+    problem with its fix or answer. A point the adversary leaves to the
+    maintainer goes to the maintainer; the parent never settles it. Apply
+    the text to every copy of the rule. Only the parent applies these
+    edits; workers, Fable included, return proposals. Show the maintainer
+    the final diff, never a summary.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
