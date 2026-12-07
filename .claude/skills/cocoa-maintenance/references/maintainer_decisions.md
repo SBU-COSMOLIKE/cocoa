@@ -45,9 +45,9 @@ do not work around it.
   final set from there; the yaml comment names the selecting test.
   Covariance examples keep their own set.
 - The tests decide accuracy defaults by golden rule 1 (fixed scripted
-  order, first passing candidate as base, then the 10% rule); the
+  order, first passing candidate as base, then the gain and 10% rules); the
   maintainer does not pick defaults by hand.
-- The broad-prior (N-models) points do not raise the MCMC default. Their
+- The broad-prior (N-models) points never force a slower MCMC default. Their
   test reports and plots every failure with the count of failing points.
   The user decides whether that count is acceptable: request more
   precision, or correct the broad points in postprocessing with the
