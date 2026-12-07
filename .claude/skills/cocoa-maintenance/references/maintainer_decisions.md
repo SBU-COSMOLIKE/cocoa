@@ -39,11 +39,11 @@ do not work around it.
 
 ## Accuracy settings
 
-- One CAMB accuracy set for every project, taken from des_y6:
-  AccuracyBoost 1.05, k_per_logint 10, kmax 10, in the MCMC and EVALUATE
-  examples and in the Fisher benchmarks. Covariance examples keep their
-  higher set. A project differs only with a strong physics reason,
-  written next to the setting.
+- Every project's tests start from one CAMB set, consistent with lsst_y1
+  (AccuracyBoost 1.05, k_per_logint 10, kmax 10), in the MCMC and EVALUATE
+  examples and the Fisher benchmarks. Golden rule 1 selects each example's
+  final set from there; the yaml comment names the selecting test.
+  Covariance examples keep their own set.
 - The tests decide accuracy defaults by golden rule 1 (fixed scripted
   order, first passing candidate as base, then the 10% rule); the
   maintainer does not pick defaults by hand.

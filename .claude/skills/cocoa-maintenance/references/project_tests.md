@@ -195,11 +195,10 @@ the ordinary defaults. The test reports and plots them with the count of
 failing points, and the user decides whether to request more precision or to
 correct the broad points in postprocessing.
 
-**Which setting should ship?** The script selects by golden rule 1:
-ordinary controls first, probe-specific controls before global boosts, the
-first passing candidate as base, then the 10% rule on committed CosmoLike
-times. Tests report the recommendation; a reviewed configuration change
-adopts it.
+**Which setting should ship?** The script selects by golden rule 1: ordinary
+controls first, probe-specific controls before global boosts, the first
+passing candidate as base, then the 10% rule on committed times. Tests report
+the recommendation; a reviewed configuration change adopts it.
 
 Use the same ordinary native and CAMB controls as the full Fisher baseline,
 with both galaxy early exits disabled and the ordinary multipole cap. A
