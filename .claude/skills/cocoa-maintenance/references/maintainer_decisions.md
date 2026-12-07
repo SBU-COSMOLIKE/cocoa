@@ -54,6 +54,9 @@ do not work around it.
   measured higher setting.
 - The non-Limber early exit stays on in MCMC unless that test requires
   turning it off. Fisher derivatives always run with it off.
+- w0wa examples get their own MCMC setting when the w0wa focused points
+  fail the ΛCDM one; ΛCDM examples keep theirs. The tests guide reports how
+  much slower ΛCDM would run with the w0wa setting.
 - Tests test the settings an MCMC run uses. Only the high-accuracy
   reference is frozen at the highest settings.
 - Notebooks write numerical and Fisher settings as literals. They never
