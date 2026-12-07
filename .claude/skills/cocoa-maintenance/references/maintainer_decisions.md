@@ -56,7 +56,9 @@ do not work around it.
   turning it off. Fisher derivatives always run with it off.
 - Each example's MCMC setting comes from a scripted selection on its own
   focused bank (ΛCDM or w0wa) by golden rule 1; w0wa examples keep the
-  ΛCDM setting when it passes on the w0wa bank.
+  ΛCDM setting when it passes on the w0wa bank. An example of a combination
+  with no selection of its own takes the CosmoLike options its class yaml
+  inherits and the CAMB set of the same selection (golden rule 11).
 - Tests test the settings an MCMC run uses. Only the high-accuracy
   reference is frozen at the highest settings.
 - Notebooks write numerical and Fisher settings as literals. They never
