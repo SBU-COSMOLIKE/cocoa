@@ -76,7 +76,7 @@ if [ -n "${INT_INCL_PY_SP_NP}" ]; then
 fi
 
 if [ -n "${INT_INCL_PY_SP}" ]; then
-  export PYTHONPATH="${INT_INCL_PY_SP:?}/":$PYTHONPATH
+  export PYTHONPATH="${INT_INCL_PY_SP:?}/${PYTHONPATH:+:$PYTHONPATH}"
   
   export LD_RUN_PATH="${INT_INCL_PY_SP}/":$LD_RUN_PATH
   
@@ -86,7 +86,7 @@ if [ -n "${INT_INCL_PY_SP}" ]; then
 fi
 
 if [ -n "${INT_LIB}" ]; then
-  export PYTHONPATH="${INT_LIB:?}/":$PYTHONPATH
+  export PYTHONPATH="${INT_LIB:?}/${PYTHONPATH:+:$PYTHONPATH}"
   
   export LD_RUN_PATH="${INT_LIB:?}/":$LD_RUN_PATH
   
