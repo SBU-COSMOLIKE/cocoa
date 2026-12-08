@@ -61,13 +61,6 @@ export PATH=${ROOTDIR:?}/.local/bin:$PATH
 export PYTHONPATH=${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONPATH=${ROOTDIR:?}/.local/lib${PYTHONPATH:+:$PYTHONPATH}
 export PYTHONPATH=${ROOTDIR:?}/.local/lib/python/site-packages${PYTHONPATH:+:$PYTHONPATH}
-# Cobaya is installed in editable mode from ${ROOTDIR}/cobaya (setup_cobaya.sh).
-# Its import finder runs only when nothing named "cobaya" is found on sys.path
-# first, and Python started from Cocoa/ (python -c, python -m pytest) finds the
-# repository folder Cocoa/cobaya there. A package with __init__.py anywhere on
-# sys.path wins over a folder without one, so adding the folder that holds the
-# package makes "import cobaya" always load the package.
-export PYTHONPATH=${ROOTDIR:?}/cobaya${PYTHONPATH:+:$PYTHONPATH}
 
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
