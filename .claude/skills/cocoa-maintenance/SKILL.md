@@ -229,6 +229,15 @@ description: >
     adversary also checks every configuration the run reads. These rounds
     are the change's rule 7 review, and a code agent applies the change.
     The run never starts before the last round or while a finding is open.
+17. Bash scripts (installation scripts, test drivers, sbatch files) use
+    bash 3.2 syntax, which every system runs (no associative arrays,
+    `mapfile`, `${v,,}`, or `"${a[@]}"` of an empty array under
+    `set -u`). They call only bash, `sh`, bash builtins, `conda`, GNU sed,
+    what the cocoa conda environment holds on every platform (coreutils,
+    python, pip and the tools pip installs, `mpirun`, git, git-lfs, wget,
+    curl, make, cmake, compilers, `xz`), and `find`, `tar`, `unzip`,
+    `patch`, `awk` and `grep`, each with options all common versions
+    share. Never add a command outside these, such as `flock`.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
@@ -1692,10 +1701,8 @@ hold across the ~85 scripts in `installation_scripts/`.
 - Defaults with fallback: `"${XXX_URL:-"https://github.com/..."}"`.
 - Optional test: `[ -n "${KEY:-}" ]` / `[ -z "${KEY:-}" ]` — always with
   the `:-` so `set -u` (debug mode) does not break.
-- Case conversion via expansion, not `tr`: `${VAR,,}` (lower), `${VAR^^}`.
-  Exception: a script that must run under macOS `/bin/bash` (bash 3.2,
-  which lacks these expansions) precomputes the case variants with `tr`
-  once at the top — `projects/copy_and_rename_project.sh` is the model.
+- Case conversion: precompute the case variants with `tr` once at the
+  top (golden rule 17); `projects/copy_and_rename_project.sh` is the model.
 
 ### 6.4 Output and error text
 
