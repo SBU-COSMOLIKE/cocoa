@@ -58,9 +58,9 @@ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${ROOTDIR:?}/external_modules/code/${POL
 
 export PATH=${ROOTDIR:?}/.local/bin:$PATH
 
-export PYTHONPATH=${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages${PYTHONPATH:+:$PYTHONPATH}
-export PYTHONPATH=${ROOTDIR:?}/.local/lib${PYTHONPATH:+:$PYTHONPATH}
-export PYTHONPATH=${ROOTDIR:?}/.local/lib/python/site-packages${PYTHONPATH:+:$PYTHONPATH}
+export PYTHONPATH=${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages:$PYTHONPATH
+export PYTHONPATH=${ROOTDIR:?}/.local/lib:$PYTHONPATH
+export PYTHONPATH=${ROOTDIR:?}/.local/lib/python/site-packages:$PYTHONPATH
 
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
