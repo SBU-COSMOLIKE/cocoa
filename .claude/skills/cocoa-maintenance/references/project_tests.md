@@ -14,8 +14,8 @@ checks and link to that central comparison.
 Write the guide for a student running the tests, not for another developer.
 For each check, give a standalone command, explain its terminal output and
 state what a pass establishes. For each figure, give the command to recompute
-it and, when saved inputs exist, to redraw it without models. Link to the
-common environment setup instead of repeating it. Accuracy failures need a
+it and, when saved inputs exist, to redraw it without models. Each "Running" section
+writes its commands out, thread exports included. Accuracy failures need a
 fixed-point diagnostic against a common refined reference, with individual
 controls and measured costs; never promote a slower default automatically.
 Explain how a new physical model supplies its own configuration, points and
@@ -28,7 +28,8 @@ with the thread counts visible; retain raw seconds in the saved records.
 Put components normalized to different reference times in separate panels,
 and name each denominator on its axis. Those percentages are not durations.
 Label the timed components "CAMB + CosmoLike" and "CosmoLike". Explain that
-each mean uses ten changing cosmological and nuisance points after warm-up.
+each configuration is timed by one call at one point fixed in the script,
+after an untimed warm-up.
 Before adopting a guide across projects, have separate didactics and brevity
 reviewers agree on the necessary instructions and remove repeated explanation.
 
@@ -181,6 +182,8 @@ for tests"). Vary cosmology and nuisance parameters together in both sets.
 Preserve parameter correlations and active priors. Record the seed,
 point source, coordinates and fixed model choices. Reuse the same points when
 comparing candidates. Keep known failures as additional regression points.
+Prefer these samples to a check's own: points far from the fiducial
+usually belong to the N-models check.
 Count reused draws explicitly: evaluating 25 points for each of four
 probe/model combinations gives 100 evaluations. A fixed-nuisance comparison
 isolates the dependence on cosmology and leaves joint coverage untested.

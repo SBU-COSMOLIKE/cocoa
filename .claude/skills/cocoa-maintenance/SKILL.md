@@ -23,6 +23,9 @@ description: >
    or a Fisher approximation. Keep every point, focused or broad, inside the
    emulator-friendly region (cocoa-maintenance skill, section "The
    emulator-friendly region for tests"). Preserve known failures separately.
+   Prefer these samples (and the N-models and E5 points that section
+   lists) to a sample of a check's own: points far from the fiducial
+   usually belong to the N-models check.
    The focused sample sets the minimum acceptable MCMC accuracy. At each
    focused point require $\Delta\chi^2=\delta d^\mathsf{T}C^{-1}\delta d
    <0.2$ against a stable refined prediction with the same parameters, mask
@@ -271,7 +274,11 @@ Follow these rules exactly. When a rule below conflicts with your own idea of
   worker's model explicitly. A worker never spawns its own subagents.
 - A reviewer gets the diff and the rules, not the parent's conclusion.
   Never write "do not flag X" or "at most minor" in a review brief:
-  severity is the reviewer's call.
+  severity is the reviewer's call. Present a guide's current layout
+  as open to critique, not settled: a brief for a test guide gives the
+  reviewer the facts (what each check computes, on which points, in which
+  cosmology, which settings it chooses) and asks for structural findings
+  and missing motivation as well as wording.
 - The worker ends with a status: done, done with concerns, or blocked.
   It lists every judgment call it made. On a scientific choice or an
   unclear rule it stops and asks; bad work costs more than no work.
@@ -1118,6 +1125,47 @@ in shape, the main README wins.
 - Apply shared layout corrections across the project family, preserving
   each project's actual capabilities. Do not insert another project's
   caveat into a local study merely to make the pages identical.
+
+### 3.0b The layout of a data-vector test guide
+
+Guidance for `tests/data_vector/README.md` (cosmolike-dev skill,
+"Designing a data-vector check"); a guide departs from it where a check
+needs to.
+
+- Group the numerical-accuracy checks by cosmology, then by question
+  ("Numerical accuracy in ΛCDM", "Numerical accuracy in w0waCDM"), and
+  give twin sections in the two groups the same layout and wording.
+- A check's section in these groups usually has, in order: an
+  introduction saying what it tests and why; its settings table;
+  "Cosmologies and nuisance parameters", with a triangle plot of the
+  points it evaluates or a link to the section that shows them; its
+  results and, when it chooses a setting, the selection rule;
+  "Running ...". Checks grouped under one question (the non-Limber
+  checks) share the group's introduction, summary table and
+  "Running ..." section, and each keeps its own introduction, points and
+  results. A group introduction lists its checks as numbered steps, each
+  with its link and one line saying what it tests; results first appear
+  in the guide's summary table and the check's own section.
+- Name and describe a test by what it measures, in the words of the
+  guide's summary and first sections (the same name for the same point
+  or setting throughout). State a check's genuine limits with the check
+  that covers each; leave out sentences that only state the obvious, and
+  say what a test measures rather than what it "asks".
+- Explain before use, for an advanced undergraduate: define each term
+  and each setting a test varies (what it is, what it does, which way is
+  more accurate) at its first use rather than "below", and give the
+  reason a test varies something before describing the test. In rows and
+  captions, name each setting with its value rather than "those three"
+  or a tuple the section has not defined.
+- Prefer names that say what is tested over the engine or code path
+  that computes it, except when the check compares named
+  implementations; keep completeness words ("complete", "remaining") for
+  sections that cover every setting.
+- A results table's caption says what each row and column is and the
+  settings of both sides of a comparison; copy values from the record
+  (numbering and placement: Section 3.1).
+- Each "Running" section writes its commands out, thread exports
+  included, rather than sending the reader to another section.
 
 ### 3.1 Writing style (mandatory)
 
