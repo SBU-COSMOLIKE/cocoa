@@ -1166,6 +1166,12 @@ needs to.
   (numbering and placement: Section 3.1).
 - Each "Running" section writes its commands out, thread exports
   included, rather than sending the reader to another section.
+- Keep the prose maintainable by hand: say what a check does, why, and
+  how it chooses its setting. Prefer the rule to its current value ("the
+  broad point with the largest MCMC distance", not its seed and
+  coordinates), and leave out details that change at every rerun (point
+  counts, seeds, script internals, timings); the numbers a reader needs
+  go in the tables, copied from the records.
 
 ### 3.1 Writing style (mandatory)
 
