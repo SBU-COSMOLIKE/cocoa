@@ -59,10 +59,11 @@ gitfetch() {
 # rmhalfclones: a setup run stopped mid-clone (Ctrl-C, a dropped session,
 # a killed job) leaves the temporary sibling of gitclone behind. Remove the
 # half clones of one project (in the current folder) before it is cloned
-# or fetched again; nothing else is touched.
+# or fetched again: the hidden .<name>.clone.XXXXXX, and <name>.clone.XXXXXX
+# left by older versions of this script. Nothing else is touched.
 rmhalfclones() {
   local HALF=""
-  for HALF in "${1:?}".clone.??????; do
+  for HALF in ".${1:?}".clone.?????? "${1:?}".clone.??????; do
     if [ -d "${HALF}" ]; then
       echo "GIT CLONE removes the interrupted clone ${HALF}" >&2
       rm -rf "${HALF:?}"
@@ -93,7 +94,10 @@ gitclone() {
     return 1
   fi
   while [ "${ATTEMPT}" -le "${GIT_NETWORK_MAX_ATTEMPTS:-10}" ]; do
-    TEMP=$(mktemp -d "${DESTINATION}.clone.XXXXXX") || return 1
+    # a hidden sibling (.<name>.clone.XXXXXX), so a half clone never shows
+    # up next to the projects
+    TEMP=$(mktemp -d "$(dirname "${DESTINATION}")/.$(basename "${DESTINATION}").clone.XXXXXX") \
+      || return 1
     # "$@" passes the remaining clone options without changing their quoting.
     if "${GIT:?}" clone "${URL}" "$@" "${TEMP}/repo"; then
       mv "${TEMP}/repo" "${DESTINATION}" || return 1
