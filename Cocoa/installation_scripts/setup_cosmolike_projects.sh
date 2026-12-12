@@ -56,10 +56,25 @@ gitfetch() {
   return 1
 }
 
+# rmhalfclones: a setup run stopped mid-clone (Ctrl-C, a dropped session,
+# a killed job) leaves the temporary sibling of gitclone behind. Remove the
+# half clones of one project (in the current folder) before it is cloned
+# or fetched again; nothing else is touched.
+rmhalfclones() {
+  local HALF=""
+  for HALF in "${1:?}".clone.??????; do
+    if [ -d "${HALF}" ]; then
+      echo "GIT CLONE removes the interrupted clone ${HALF}" >&2
+      rm -rf "${HALF:?}"
+    fi
+  done
+}
+
 # Arguments: destination, URL, then the ordinary git clone options.
 # Clone into a temporary sibling directory. A failed recursive clone can
 # leave files behind; only publish the destination after the clone succeeds.
-# We remove only the temporary directory created by this call.
+# We remove only temporary directories of this destination: the one this
+# call creates, and the ones an interrupted earlier run left behind.
 gitclone() {
   local DESTINATION="${1:?}"
   # Accept folder names written with a trailing slash as well.
@@ -104,7 +119,7 @@ unset_env_vars () {
 # unset_env_funcs: forget every helper function defined below (functions leak
 # into the user's shell exactly like variables).
 unset_env_funcs () {
-  unset -f gitclone gitfetch
+  unset -f gitclone gitfetch rmhalfclones
   unset -f cdfolder cpfolder cpfile error gitact0 gitact1 gitact2 gitact3 devurl
   unset -f unset_env_funcs
   cdroot || return 1;
@@ -152,6 +167,7 @@ gitact0() {
   local URL="${2:?}"
   local PACKDIR="${PROJECT:?}/${NAME}"
   cdfolder "${PROJECT:?}" || return 1;
+  rmhalfclones "${NAME:?}"
 
   # ---------------------------------------------------------------------------
   # In case this script runs twice --------------------------------------------
@@ -177,6 +193,7 @@ gitact1() {
   local URL="${2:?}"
   local TAG="${3:?}"
   cdfolder "${PROJECT:?}" || return 1;
+  rmhalfclones "${NAME:?}"
   
   # ---------------------------------------------------------------------------
   # In case this script runs twice --------------------------------------------
