@@ -9,8 +9,11 @@
 # the matching compile step never does, so anything that must be downloaded
 # happens here.
 #
-# Skipped (return 99) when IGNORE_BCEMU_CODE is set. Reruns are safe: existing
-# results are kept unless OVERWRITE_EXISTING_BCEMU_CODE is set. On failure
+# To repair a cached installation on a node with internet access, run
+# source installation_scripts/setup_bcemu.sh --models-only
+# from the activated Cocoa/ folder. This leaves the code and present files
+# in place and checks the same models as a new installation.
+# Skipped (return 99) when IGNORE_BCEMU_CODE is set. On failure
 # error() names the failing step and unsets everything defined here; on
 # success the script returns 55, the value the runner caches so a finished
 # step is not repeated.
@@ -110,8 +113,8 @@ unset_env_vars () {
 # into the user's shell exactly like variables).
 unset_env_funcs () {
   unset -f gitclone gitfetch
-  unset -f cdfolder cpfolder error cpfile
-  unset -f unset_env_funcs
+  unset -f cdfolder cpfolder error cpfile bcemu_models
+  unset -f unset_env_vars unset_env_funcs
   cdroot || return 1;
 }
 
@@ -145,11 +148,61 @@ cpfolder() {
     2>"/dev/null" || { error "CP FOLDER ${1} on ${2}"; return 1; }
 }
 
+# BCemu reports some failed transfers without raising an exception. Load
+# both models as bfmt does before setup can mark this package complete.
+# A retry downloads only missing files, including individual 2025 transforms.
+bcemu_models () {
+  (
+    env PYTHONPATH="${PLIB:?}:${PYTHONPATH:-}" "${PYTHON3:?}" \
+      - "${PLIB:?}/BCemu" <<'PY'
+from pathlib import Path
+import sys
+import time
+
+import BCemu
+from BCemu.download import download_emulators
+
+package = Path(sys.argv[1]).resolve()
+if Path(BCemu.__file__).resolve().parent != package:
+    raise ImportError(f"Expected the Cocoa installation at {package}")
+
+for attempt in range(3):
+    download_emulators(model_name="BCemu2021")
+    download_emulators(model_name="BCemu2025")
+    try:
+        BCemu.BCM_7param(verbose=False)
+        BCemu.BCemu2025(backend="numpy", model_dir=str(package / "input_data"))
+        break
+    except FileNotFoundError as missing:
+        if attempt == 2:
+            raise
+        print(f"Retrying missing BCemu data in 5 seconds. {missing}", flush=True)
+        time.sleep(5)
+PY
+  ) >>${OUT1:?} 2>>${OUT2:?} || { error "BCEMU MODEL FILES"; return 1; }
+}
+
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 
 unset_env_vars || return 1
+
+PLIB="${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages"
+
+# A cached setup can have the package and metadata but only some of the
+# trained models. Reinstalling the code would discard the working files.
+if [ "${1:-}" = "--models-only" ]; then
+  if [ ! -f "${PLIB:?}/BCemu/__init__.py" ]; then
+    error "BCEMU NOT INSTALLED: source installation_scripts/setup_bcemu.sh"
+    return 1
+  fi
+  ptop "CHECKING BCEMU MODEL FILES" || { unset_all; return 1; }
+  bcemu_models || return 1
+  pbottom "CHECKING BCEMU MODEL FILES" || { unset_all; return 1; }
+  unset_all || return 1
+  return 55
+fi
 
 CCIL="${ROOTDIR:?}/../cocoa_installation_libraries"
 
@@ -226,7 +279,6 @@ sed --in-place --regexp-extended \
 # scripts must stay offline-safe (they may run on compute nodes)
 # ------------------------------------------------------------------------------
 
-PLIB="${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages"
 rm -rf "${PLIB:?}/BCemu"
 rm -rf "${PLIB:?}"/BCemu-*
 rm -rf "${PLIB:?}"/bcemu-*
@@ -240,14 +292,7 @@ rm -rf "${PLIB:?}"/bcemu-*
       --no-build-isolation
 ) >>${OUT1:?} 2>>${OUT2:?} || { error "${EC3:?}"; return 1; }
 
-# Existing emulator files are skipped; without this step, BCemu would download
-# them at the FIRST MCMC evaluation, which fails on offline compute nodes
-(
-  env PYTHONPATH="${PLIB:?}:${PYTHONPATH:-}" ${PYTHON3:?} -c \
-    "from BCemu.download import download_emulators; \
-     download_emulators(model_name='BCemu2021'); \
-     download_emulators(model_name='BCemu2025')"
-) >>${OUT1:?} 2>>${OUT2:?} || { error "BCEMU EMULATOR FILES DOWNLOAD"; return 1; }
+bcemu_models || return 1
 
 cdfolder "${ROOTDIR:?}" || return 1;
 
