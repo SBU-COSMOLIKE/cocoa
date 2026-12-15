@@ -21,13 +21,19 @@ echo Slurm job ID is $SLURM_JOBID
 echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
-sleep $(( 5+SLURM_ARRAY_TASK_ID*10 )) # avoid different scripts running start_cocoa.sh 
-                                      # at the same time
-                                      
-cd $SLURM_SUBMIT_DIR
-source ~/.bashrc
-conda activate cocoa
-source start_cocoa.sh
+cd "${SLURM_SUBMIT_DIR:?}" || exit 1
+if [ -z "${ROOTDIR:-}" ]; then
+  sleep "$((5 + ${SLURM_ARRAY_TASK_ID:-0} * 10))" || exit 1
+  source ~/.bashrc || exit 1
+  if [ -z "${ROOTDIR:-}" ]; then
+    conda activate cocoa || exit 1
+  fi
+fi
+if [ -n "${ROOTDIR:-}" ]; then
+  source "${ROOTDIR:?}/installation_scripts/flags_derived.sh" --functions-only || exit 1
+else
+  source start_cocoa.sh || exit 1
+fi
 
 export OMP_PROC_BIND=close
 if [ -n "$SLURM_CPUS_PER_TASK" ]; then

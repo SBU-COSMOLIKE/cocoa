@@ -4,15 +4,60 @@
 # OVERWRITE_EXISTING_ALL_PACKAGES cascade, PYTHON3/PIP3, the EC<N> error-
 # message catalog, and similar bookkeeping.
 #
-# Sourced, never executed: use `return`, not `exit`, and unset everything
-# defined here before returning.
-#
-# Skipped (return 99) when IGNORE_CPP_INSTALLATION is set. Reruns are safe:
-# existing results are kept unless OVERWRITE_EXISTING_ALL_PACKAGES is set.
+# Slurm jobs inherit the exported variables. Source this file with
+# --functions-only to load the Bash helpers without changing those values.
 # ------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
+# ---------------------------- GLOBAL FUNCTIONS ------------------------------
 # ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
+
+ptop() {
+  echo -e "\033[1;34m  ${1} \033[0m"
+}
+
+pbottom() {
+  echo -e "\033[1;34m  \033[4m${1} DONE\033[0m"
+}
+
+ptop2() {
+  echo -e "\033[1;44m${1} \033[0m"
+}
+
+pbottom2() {
+  echo -e "\033[1;44m\033[4m${1} DONE\033[0m"
+}
+
+pfail() {
+  echo -e \
+  "\033[0;31m       ERROR ENV VARIABLE ${1:-"empty arg"} NOT DEFINED \033[0m"
+}
+
+pwarning() {
+  echo -e \
+  "\033[0;33m       WARNING: ${1:-"empty arg"} \033[0m"
+}
+
+cdroot() {
+  cd "${ROOTDIR:?}" 2>"/dev/null" || { echo -e \
+    "\033[0;31m\t\t CD ROOTDIR (${ROOTDIR}) FAILED \033[0m"; return 1; }
+}
+
+fail_script_msg () {
+  local MSG="\033[0;31m        (${1:-"empty arg"}) we cannot run \033[3m"
+  local MSG2="\033[0m"
+  echo -e "${MSG} ${2:-"empty arg"} ${MSG2}"
+}
+
+warning_script_msg () {
+  local MSG="\033[0;31m        (${1:-"empty arg"}) warning: \033[3m"
+  local MSG2="\033[0m"
+  echo -e "${MSG} ${2:-"empty arg"} ${MSG2}"
+}
+
+if [ "${1:-}" = "--functions-only" ]; then
+  return 0
+fi
+
 # ------------------------------------------------------------------------------
 # If OVERWRITE_EXISTING_XXX_CODE=1, the setup_cocoa overwrites existing PACKAGES
 # overwrite means: delete existing PACKAGE folder and install it again ---------
@@ -154,41 +199,6 @@ else
     export SPDLOG_LEVEL=info
 fi
 
-# ----------------------------------------------------------------------------
-# ---------------------------- GLOBAL FUNCTIONS ------------------------------
-# ----------------------------------------------------------------------------
-
-ptop() {
-  echo -e "\033[1;34m  ${1} \033[0m"
-}
-
-pbottom() {
-  echo -e "\033[1;34m  \033[4m${1} DONE\033[0m"
-}
-
-ptop2() {
-  echo -e "\033[1;44m${1} \033[0m"
-}
-
-pbottom2() {
-  echo -e "\033[1;44m\033[4m${1} DONE\033[0m"
-}
-
-pfail() {
-  echo -e \
-  "\033[0;31m       ERROR ENV VARIABLE ${1:-"empty arg"} NOT DEFINED \033[0m"
-}
-
-pwarning() {
-  echo -e \
-  "\033[0;33m       WARNING: ${1:-"empty arg"} \033[0m"
-}
-
-cdroot() {
-  cd "${ROOTDIR:?}" 2>"/dev/null" || { echo -e \
-    "\033[0;31m\t\t CD ROOTDIR (${ROOTDIR}) FAILED \033[0m"; return 1; }
-}
-
 if [ -z "${COCOA_OUTPUT_VERBOSE}" ]; then
   export OUT1="/dev/null"; export OUT2="/dev/null"
   #export MNT="${MAKE_NUM_THREADS:-1}"; 
@@ -206,18 +216,6 @@ else
   fi
   export MNT=1
 fi
-
-fail_script_msg () {
-  local MSG="\033[0;31m        (${1:-"empty arg"}) we cannot run \033[3m"
-  local MSG2="\033[0m"
-  echo -e "${MSG} ${2:-"empty arg"} ${MSG2}"
-}
-
-warning_script_msg () {
-  local MSG="\033[0;31m        (${1:-"empty arg"}) warning: \033[3m"
-  local MSG2="\033[0m"
-  echo -e "${MSG} ${2:-"empty arg"} ${MSG2}"
-}
 
 # ----------------------------------------------------------------------------
 # ------------------------------- ERROR CODES --------------------------------
