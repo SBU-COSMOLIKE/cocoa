@@ -547,6 +547,10 @@ or every other integration/interpolation setting.
 2. Add selected-cluster transfers and preserve joint transformations.
 3. Measure 1/2/4/8-thread scaling across the intended survey sizes.
 4. Validate multiple cosmologies, IA choices and full covariance/Fisher accuracy.
+5. Revisit the real-space non-Limber cutoff study (deferred 2026-12-16).
+   Check whether extending the LSST Y1 scan to higher multipoles changes
+   the projected correlations after angular binning and scale cuts.
+   Keep the LSST Y1 procedure for all real-space projects until then.
 
 The partial gg/gs hybrid has negative low-ell noiseless field modes for
 some Roman inputs. Their actual catalog noise restores positive observed
