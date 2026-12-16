@@ -784,10 +784,23 @@ physics. Its boost is not a converged inference setting.
 Existing likelihood covariances must not be replaced before their survey
 model, conventions and accuracy are validated.
 
+- [ ] LSST Y1 (deferred 2026-12-15). Identify which survey and physics
+  assumptions explain the gap between the supplied covariance and the
+  current forecast. Compare them with the same mask, derivatives and priors.
+  Keep the supplied matrix and production defaults unchanged pending review.
+
 ### Technical record
 
 <details>
 <summary>Constraints and first measured kernel</summary>
+
+LSST Y1 covariance run `25065066` used 959 retained rows and 29 derivatives.
+With those derivatives and priors, replacing `projects/lsst_y1/data/lsst_y1_cov`
+(Takahashi) in memory with the test's MCMC covariance (HMCode2020) reduced
+the three FoMs by 26.7–34.6%. The current production example and MCMC
+profile differed by at most 0.022%. The supplied and forecast models
+differ in several inputs, so the comparison does not isolate the effect of
+the nonlinear power prescription.
 
 Owner request: 2026-10-03. The detailed plan is external
 `test/cosmocov_port_study/PLAN.md`; the durable core record is
