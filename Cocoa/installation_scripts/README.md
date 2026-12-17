@@ -210,7 +210,7 @@ unset_env_vars || return 1
 
 CCIL="${ROOTDIR:?}/../cocoa_installation_libraries"
 
-# E = EXTERNAL, CODE, F=FODLER
+# E = EXTERNAL, CODE, F=FOLDER
 ECODEF="${ROOTDIR:?}/external_modules/code"
 
 URL="${PYSPK_URL:-"https://github.com/jemme07/pyspk.git"}"

@@ -1838,7 +1838,7 @@ hold across the ~85 scripts in `installation_scripts/`.
 - Functions: lowercase (`cdfolder`, `cpfolder`, `cpfile`, `gitact0`,
   `wgetact`, `devurl`, `error`, `unset_all`).
 - Abbreviation comments are welcome where a name is dense:
-  `# E = EXTERNAL, CODE, F=FODLER`.
+  `# E = EXTERNAL, CODE, F=FOLDER`.
 
 ### 6.3 Quoting and parameter expansion
 
