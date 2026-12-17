@@ -643,9 +643,9 @@ terminal session (or kills the batch job) instead of stopping the script.
 `return` stops only the sourced file and hands a status code to the
 caller.
 
-The one `exit` in this codebase proves the rule: the runners and
-`start_cocoa.sh` begin with a guard that detects being executed rather than
-sourced, and only in that case, in a child process where `exit` is
+The one `exit` in this codebase proves the rule: the runners,
+`start_cocoa.sh` and `stop_cocoa.sh` begin with a guard that detects being
+executed rather than sourced, and only in that case, in a child process where `exit` is
 harmless, do they call it:
 
 [Adapted from start_cocoa.sh]
