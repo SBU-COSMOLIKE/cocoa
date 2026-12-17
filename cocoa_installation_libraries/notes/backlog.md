@@ -948,19 +948,15 @@ at most six workers. No push is authorized.
 <details>
 <summary>Technical record</summary>
 
-The local [execution plan](../../to_reproduce/zmax_per_project_refreeze_20261118/PLAN.md)
-and [report](../../to_reproduce/zmax_per_project_refreeze_20261118/REPORT.md)
-retain the ordered A/C/D/E queue, hashes, logs and exceptions. Durable
+The execution plan and report (local `to_reproduce/zmax_per_project_refreeze_20261118/`,
+not in git) retain the ordered A/C/D/E queue, hashes, logs and exceptions. Durable
 project commits retain their tests and reference records. The shared
 derivative context is core `87195ee`; the test thread override and DESI
 vector handling are core `7a3ae44`.
-The [DESI resume record](../../to_reproduce/zmax_per_project_refreeze_20261118/projects/lssty1xdesi/RESUME.md)
-identifies the 98 remaining quick cases and the completed comparisons.
-The [follow-up source review](../../to_reproduce/zmax_per_project_refreeze_20261118/notebooks/D_SOURCE_REVIEW.md)
-records the different wrapper boost paths, derivkit's near-zero sampling
+The local DESI resume record identifies the 98 remaining quick cases and the completed comparisons.
+The local follow-up source review records the different wrapper boost paths, derivkit's near-zero sampling
 scale and plotting side effect, and the interpretation of response plots.
-The [timing source audit](../../to_reproduce/zmax_per_project_refreeze_20261118/notebooks/E_TIMING_REVIEW.md)
-identifies the older LSST settings, unsupported newer source/physics choices,
+The local timing source audit identifies the older LSST settings, unsupported newer source/physics choices,
 input-pinning gaps and worker-count assumptions to correct before E.
 
 </details>
@@ -1074,8 +1070,8 @@ consolidations require their own derivative-accuracy and runtime checks.
   scientific change that must pass those checks.
   The source review also separates scale-dependent growth from amplitude
   normalization and an inconsistent Gaussian-tail derivative. The
-  [variance reuse record](../../to_reproduce/threepcf_supplied_baseline_20261119/VARIANCE_REUSE_REVIEW.md)
-  identifies the immutable-array boundary and existing comparison inputs;
+  local variance reuse record (`to_reproduce/threepcf_supplied_baseline_20261119/`,
+  not in git) identifies the immutable-array boundary and existing comparison inputs;
   it contains no numerical acceptance result. The physical model still
   uses its local irregular builder and natural-spline solve; feedback's
   uniform preparation does not complete those separate interpolation stages.
@@ -1092,9 +1088,7 @@ consolidations require their own derivative-accuracy and runtime checks.
 <details>
 <summary>Technical record</summary>
 
-The copied [integration handoff](../../to_reproduce/threepcf_supplied_baseline_20261119/FOLLOWUPS_HANDOFF.txt)
-retains the original item numbers, ownership constraints and sequencing.
-The [NFW plan](../../to_reproduce/nfw_sharing_review_20261118/IMPLEMENTATION_PLAN.md)
+The local NFW plan (`to_reproduce/nfw_sharing_review_20261118/`, not in git)
 separates correctness checks from performance experiments. This ticket does
 not authorize a default change, push, or the separately gated DESI stage.
 

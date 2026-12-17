@@ -6,3 +6,4 @@
 *.dSYM
 *.mod
 .DS_Store
+to_reproduce/
