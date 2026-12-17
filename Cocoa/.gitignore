@@ -217,5 +217,8 @@ projects/roman_fourier/
 projects/roman_real/
 projects/axi*/
 projects/InPCReiPC/
+# gitclone's temporary folder (<name>.clone.XXXXXX) left by an interrupted clone
+projects/*.clone.*/
+external_modules/code/*.clone.*/
 # TreeCorr source and its offline build dependencies.
 /external_modules/code/treecorr/

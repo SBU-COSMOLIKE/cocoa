@@ -22,8 +22,9 @@ They check three kinds of things:
   anything: no `exit` in a sourced script, `return 55` at the end, the skip
   key tested first, every `rm` path guarded with `${VAR:?}`, compile scripts
   that never download, sorted and complete unset lists, one active revision
-  key per repository, every clone folder in `.gitignore`, and exact `==`
-  versions in the pip lists.
+  key per repository, every clone folder (and the folder an interrupted
+  clone leaves) in `.gitignore`, exact `==` versions in the pip lists, and
+  the core pip list pinning the same versions as `cocoapy311.yml`.
 - **Drift between the copies**: every copy of a repeated helper (cdfolder,
   error, gitclone, ...) and of the revision block is compared with the
   others, and each setup/compile pair must name the same folder. Bash

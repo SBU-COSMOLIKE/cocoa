@@ -544,3 +544,72 @@ def test_pip_pins_are_exact():
         "Pin these packages to one exact version (name==x.y.z):\n  "
         + "\n  ".join(problems)
     )
+
+
+def test_pip_pins_match_the_conda_environment():
+    """Check that the core pip list and cocoapy311.yml pin the same versions.
+
+    PIPCP installs into .local, which shadows the conda environment, so a
+    package pinned in both places must have one version: otherwise the
+    .local copy silently replaces the version the environment was solved
+    and tested with. PIPCP is the list that matters, because the ML step
+    reinstalls it last. Entries whose version is a shell
+    variable (numpy) are left out.
+
+    Raises:
+      AssertionError listing each package with two different versions.
+    """
+    environment = COCOA.parent / "cocoapy311.yml"
+    if not environment.exists():
+        pytest.skip("cocoapy311.yml is not next to the Cocoa folder")
+    conda_pins = {}
+    for line in environment.read_text().split("\n"):
+        match = re.match(r"^\s*-\s*([A-Za-z0-9_.\[\]-]+)==([0-9][^\s#]*)", line)
+        if match:
+            # pip treats -, _ and . in names alike, and ignores case
+            name = re.sub(r"[-_.]+", "-", match.group(1).lower())
+            conda_pins[name] = match.group(2)
+    script = (SCRIPTS / "setup_pip_core_packages.sh").read_text()
+    core = re.search(r"^PIPCP=\(\n(.*?)^\s*\)", script, flags=re.MULTILINE | re.DOTALL)
+    problems = []
+    for line in core.group(1).split("\n"):
+        stripped = line.strip()
+        if "" == stripped or stripped.startswith("#"):
+            continue
+        entry = re.match(r"""["']([^"']+)["']""", stripped).group(1)
+        # numpy's version is a variable with two values (COCOA_FORCE_NUMPY_1_23)
+        if "${" in entry:
+            continue
+        name, version = entry.split("==")
+        key = re.sub(r"[-_.]+", "-", name.lower())
+        if key in conda_pins and conda_pins[key] != version:
+            problems.append(f"{name}: PIPCP {version}, cocoapy311.yml {conda_pins[key]}")
+    assert [] == problems, (
+        "Give these packages one version in setup_pip_core_packages.sh and "
+        "cocoapy311.yml:\n  " + "\n  ".join(problems)
+    )
+
+
+def test_interrupted_clone_folders_are_ignored():
+    """Check that git ignores the folder an interrupted clone leaves behind.
+
+    gitclone clones into <name>.clone.XXXXXX (setup_cosmolike_projects.sh:
+    .<name>.clone.XXXXXX) and renames it when the clone finishes. A clone
+    killed half-way leaves that folder, with a repository inside; without
+    a .gitignore rule, `git add --all` would record it as a broken
+    submodule.
+
+    Raises:
+      AssertionError listing the leftover paths no rule ignores.
+    """
+    if not (COCOA.parent / ".git").exists() and not (COCOA / ".git").exists():
+        pytest.skip("not a git checkout: .gitignore rules cannot be asked")
+    problems = []
+    for parent in ("projects", "external_modules/code"):
+        for name in ("package.clone.Ab12Cd", ".package.clone.Ab12Cd"):
+            path = f"{parent}/{name}/repo/file"
+            if not is_ignored(path=path):
+                problems.append(path)
+    assert [] == problems, (
+        "Add a .gitignore rule for interrupted clones:\n  " + "\n  ".join(problems)
+    )

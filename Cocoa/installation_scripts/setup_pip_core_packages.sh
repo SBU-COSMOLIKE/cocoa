@@ -181,8 +181,8 @@ PIPCP=(
     'msgpack==1.1.0'
     'swiftemulator==1.3.1'
     'progressbar2==4.5.0'
-    'jax==0.4.18'
-    'jaxlib==0.4.18'
+    'jax==0.4.30'
+    'jaxlib==0.4.30'
   )
 
 PIPCP_HASH=$(
@@ -266,8 +266,8 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
       'mkdocstrings==0.29.1'
       'pytest==8.3.5'
       "cuda-toolkit[all]==11.8.0"
-      'jax==0.4.18'
-      'jaxlib==0.4.18'
+      'jax==0.4.30'
+      'jaxlib==0.4.30'
     )
   else
     PYTORCH_EXTRA_INDEX=""
@@ -287,8 +287,8 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
         'mkdocstrings==0.29.1'
         'pytest==8.3.5'
         'tf-keras==2.17.0'
-        'jax==0.4.18'
-        'jaxlib==0.4.18'
+        'jax==0.4.30'
+        'jaxlib==0.4.30'
       )
   fi
 
