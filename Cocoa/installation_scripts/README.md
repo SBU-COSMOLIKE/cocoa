@@ -25,6 +25,9 @@ The file names follow five families:
   `start_all_projects.sh` / `stop_all_projects.sh` run every project's own
   start and stop script.
 
+The `test/` folder holds offline tests that read or run every script here
+([test/README.md](test/README.md)).
+
 Every script here is SOURCED, never executed. `source script.sh` runs the
 file's commands inside the current shell, so the script can create, change,
 and delete variables in that shell. `bash script.sh` runs the commands in a
