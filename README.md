@@ -159,7 +159,7 @@ When rerunning `setup_cocoa.sh`, Cocoa will not redownload previously installed 
 
 > [!NOTE]
 When rerunning `compile_cocoa.sh`, Cocoa will not recompile previously compiled packages, except for cosmolike projects. 
-> To force this behavior, use `--soft`, `--hard`, `--aggressive`, `--extreme` flags. 
+> To force this behavior, use `--soft`, `--hard` or `--aggressive` flags. 
 >
 > - --soft: recompile `THEORY`, `ML` script blocks and all `Cosmolike Projects`. 
 > - --hard: recompile `THEORY`, `ML` and `LIKELIHOOD` script blocks and all `Cosmolike Projects`.
