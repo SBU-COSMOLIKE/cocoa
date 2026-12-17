@@ -73,7 +73,11 @@ do not work around it.
 
 - Projects stay independent: each repeats the common core of yamls,
   tests and README structure, by design. Do not refactor shared pieces
-  out of the projects.
+  out of the projects. README text is the exception: generic test
+  method and commands that differ only by the project name are written
+  once in the shared test units README of Cosmolike Core (SKILL.md
+  Section 3.0b); each guide keeps its results, survey facts and a short
+  explanation of each check.
 - Every Cosmolike project uses lsst_y1's folder layout: EVALUATE
   examples at the root, then `mcmc/` (MCMC, NAUTILUS, EMCEE), `min/`,
   `prof/` (PROFILE, SCAN), `poly/` and `post/`.

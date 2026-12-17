@@ -148,9 +148,9 @@ description: >
 9. No untraceable numbers: every number in a README, note or skill is printed by
    code in the repository or held in a committed record. Where a project has
    `tests/data_vector/update_readme_results.py`, write the result tables of
-   its `tests/data_vector/README.md` with that script's `--install`; the
-   README's update section names each table still copied from a record by
-   hand. Keep the values a run measures or selects out of the prose. Fable
+   its `tests/data_vector/README.md` with that script's `--install`
+   (rule 18); `references/publishing_test_results.md` names each table
+   still copied from a record by hand. Keep the values a run measures or selects out of the prose. Fable
    writes the prose (rule 7); the script writes only the table rows. Before
    committing regenerated tables, have a fresh agent check their numbers
    against the records, the formatter code and the notation of Section 3.1.
@@ -256,6 +256,21 @@ description: >
     `${GLOBALPYTHON3} -m venv` in setup_cocoa.sh, which creates .local.
     On an import error, fix the interpreter, never PYTHONPATH or the
     Cobaya install.
+18. Project READMEs, and the shared test units README they send readers
+    to, are written for an advanced undergraduate who runs the code, not
+    for its maintainer. Every script of a project, the covariance build
+    and the shared cosmolike_core scripts a project runs included, writes
+    below the project's `chains/` folder by default; only an option or
+    script whose job is to write into the repository (`--install`,
+    `--write-yamls`, `publish_run.sh`, `generate_frozen_reference.py`)
+    writes there (`tests/`, `data/`, a README, a yaml). A README gives the
+    full path of `chains/` once, near the top, then starts output paths
+    in prose at `chains/` (`chains/native_integration/`); commands keep
+    the full path. It never explains those options or scripts, nor lists
+    them in its file tables or rule 14's order: they stay for the
+    maintainer's agent (Cocoa maintenance skill,
+    `references/publishing_test_results.md`). A reader copies a result
+    from `chains/` into the repository.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
@@ -1115,8 +1130,8 @@ Rules:
 The main README shows the house shape: the numbered Contents list with
 `<a name>` anchors, the assumption paragraph followed by `**Step :one:**:`
 blocks, NOTE/TIP callouts for asides, appendix FAQs for detail beyond the
-main flow, tables and indented `key: value` blocks for anything
-enumerable, LaTeX for math. Before writing or editing ANY README in this
+main flow, tables for enumerable facts and settings (preferred to
+indented `key: value` blocks), LaTeX for math. Before writing or editing ANY README in this
 tree, open the main README and the closest existing page of the same kind,
 and build the new page by imitating their shapes section by section. Never
 compose a page fresh from prose. When a page and the main README disagree
@@ -1126,6 +1141,7 @@ in shape, the main README wins.
 
 | Page | What belongs there |
 |---|---|
+| Cosmolike Core READMEs | The physics, the code, the generic method and the shared Running section of each shared check, and one sentence that each project tests it in its own tests guide. No per-project results (Δχ², point counts, timings) in tables or sentences. |
 | Project `README.md` | Short summaries of tests and covariance capabilities, linking to their guides. No repeated test commands, accuracy discussion or covariance compilation steps. |
 | `tests/README.md` | Opening bullets for data-vector checks, covariance checks and optional studies, followed by the test entry points. |
 | `tests/data_vector/README.md` | Likelihood checks, commands, reference inputs and the reasons for numerical defaults. |
@@ -1137,9 +1153,10 @@ in shape, the main README wins.
   measures and how to run it; omit explanations of pytest filename
   discovery and other implementation bookkeeping.
 - Keep ordinary figures and their generators in `tests/data_vector/`.
-  Keep study generators in `tests/studies/` and their figures and saved
-  JSON/NPZ records in `tests/studies/results/`. Shared test infrastructure
-  can stay in `tests/`. Moves include links, script imports and output paths.
+  Keep study generators in `tests/studies/` and their published figures
+  and records in `tests/studies/results/`. Shared test infrastructure
+  can stay in `tests/`. Moves update links, script imports and the paths
+  results are published to.
 - Published runtime tables live in Cocoa's main README. Other pages name
   it (in words when they are in another repository); do not copy timing
   numbers or speedup factors into every project.
@@ -1203,8 +1220,19 @@ needs to.
   generated table's caption. Write a new table's formatter in
   `shared_test_units/readme_tables_*.py`, not in the project's driver. In
   a project without the driver, copy values from the record.
+- Results and recommended or selected settings go into the generated
+  tables (rule 9), not into prose or a code block. Add a column or row
+  to the generated table that already holds the key, or a formatter that
+  reads the value from the code constant, yaml or record that sets it.
+  A list or block that explains how a test runs (an order of
+  candidates, a fixed configuration) may stay.
 - Each "Running" section writes its commands out, thread exports
-  included, rather than sending the reader to another section.
+  included. Prefer writing a command that differs across projects only
+  by the project name once, in the shared test units README of
+  Cosmolike Core, as `projects/${COCOA_PROJECT:?}/...`; that Running
+  section sets `export COCOA_PROJECT=<project>` next to its thread
+  exports, and the project guide names the section and the value and
+  keeps rule 14's order of scripts.
 - Keep the prose true when a new run changes the tables: prefer the rule
   that picks a point or setting to what it picks today ("the broad point
   with the largest MCMC distance"; naming points: Section 3.1), and leave
@@ -1277,15 +1305,15 @@ needs to.
   (the main README pattern).
 - One topic = one TIP (a tip may contain two numbered solutions; do not
   split into two tips).
-- A paragraph must not carry what a display shows better. Settings
-  with values, parameter lists, and commands go into indented blocks
-  (the main README's mpirun blocks are the model), enumerable facts
-  and measured numbers into tables, sequences of actions into
-  numbered lists. NO-GO: "(cosmolike accuracyboost 2,
+- A paragraph must not carry what a display shows better. Commands go
+  into code blocks (the main README's mpirun blocks are the model);
+  settings with values, enumerable facts and measured numbers into
+  tables, preferred to indented `key: value` blocks; sequences of
+  actions into numbered lists. In a test guide, results and selected
+  settings follow Section 3.0b. NO-GO: "(cosmolike accuracyboost 2,
   integration_accuracy 10, lmax 200000, kmax_boltzmann 40; CAMB
   AccuracyBoost 2, k_per_logint 50)" buried inside a sentence. GO: a
-  short sentence, then an indented block with one `key: value` per
-  line.
+  short sentence that names the table.
 - Paragraph size: about six rendered lines is the ceiling. A
   ten-line paragraph that chains a mechanism, a report format, a
   cost estimate, and an activation switch is four paragraphs (or a
@@ -1366,9 +1394,11 @@ needs to.
   project the tests page is "Unit tests for the likelihoods", never
   "Unit tests for the lsst_y1 likelihoods". The repository already
   scopes its pages.
-- On a project tests page the appendix heading is exactly
-  `# Appendix <a name="appendix"></a>`; never a descriptive tail
-  ("Appendices about the frozen state").
+- The Contents list explains the appendix, as in the main README: group
+  the appendix sections under headings that name their topic, such as
+  `# Appendices about <topic> <a name="appendix_<topic>"></a>`, and list
+  each group with its sections as a nested numbered list. A bare
+  "Appendix" heading or Contents line does not explain them.
 - FAQ titles are short, simple questions ("FAQ: Do the tests keep
   their own data?"); a compound question ("How do the tests keep
   their own copy of configurations and data?") is cut down and the

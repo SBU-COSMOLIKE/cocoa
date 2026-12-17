@@ -12,9 +12,10 @@ own configurations and README. Project tests retain sampler-configuration
 checks and link to that central comparison.
 
 Write the guide for a student running the tests, not for another developer.
-For each check, give a standalone command, explain its terminal output and
+For each check, give a standalone command, or the shared Running section that
+holds it (SKILL.md Section 3.0b), explain its terminal output and
 state what a pass establishes. For each figure, give the command to recompute
-it and, when saved inputs exist, to redraw it without models. Each "Running" section
+it into `chains/` and, when saved inputs exist, to redraw it there without models. Each "Running" section
 writes its commands out, thread exports included. Accuracy failures need a
 fixed-point diagnostic against a common refined reference, with individual
 controls and measured costs; never promote a slower default automatically.
@@ -113,8 +114,15 @@ there):
    a shear-model change makes that rewrite differ from the manifest
    and every later test class errors at verify_frozen until the
    re-pin.
-4. The full pytest suite.
-5. Reconcile the printed chi2 values old-vs-new BEFORE committing: a
+4. The same script with `--nmodels` (the reference predictions of the
+   N-random-models check at its saved points) and `--nmodels-focused
+   EXAMPLE` (the 25 focused inputs; example2 in lsst_y1), only when
+   their settings or input coordinates change; neither draws new
+   points. A refreeze leaves `tests/fisher_reference/` alone. The
+   docstring of `generate_frozen_reference.py` lists `--refreeze
+   EXAMPLE` and the other modes.
+5. The full pytest suite.
+6. Reconcile the printed chi2 values old-vs-new BEFORE committing: a
    refreeze absorbs EVERYTHING that changed since the last one, so
    every delta must be accounted for by a known, deliberate change
    (measure the absorbed drift first by running the reference tests
