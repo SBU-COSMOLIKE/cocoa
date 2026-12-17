@@ -1,5 +1,19 @@
 # The installation scripts
 
+# Table of contents
+
+1. [Anatomy of one script: setup_pyspk.sh](#anatomy)
+2. [The compile side: compile_pyspk.sh](#compile_side)
+3. [How a full installation runs](#full_installation)
+4. [Environment hygiene](#hygiene)
+5. [Adding a new package](#new_package)
+6. [Appendices about the installation scripts](#appendix)
+   1. [FAQ: How do I install or redo a single package?](#faq-single-package)
+   2. [FAQ: Why do compile scripts never use the internet?](#faq-compile-offline)
+   3. [FAQ: Why did my second run skip a package?](#faq-cache-skip)
+   4. [FAQ: Why must these scripts never call exit?](#faq-no-exit)
+   5. [FAQ: What does `unset_all: command not found` mean?](#faq-unset-all-twice)
+
 This folder holds the scripts that download, build, and register every
 external package Cocoa uses. Two runners one folder up, `setup_cocoa.sh` and
 `compile_cocoa.sh`, source them in a fixed order during a full installation;
@@ -7,18 +21,24 @@ each script can also be sourced on its own to redo one package.
 
 The file names follow five families:
 
-- `setup_*.sh` — download one package (git clone, wget). Setup scripts MAY
+- `setup_*.sh` — download one package (git clone, wget). Setup scripts may
   use the internet.
 - `compile_*.sh` — build and install what the matching setup script
-  downloaded. Compile scripts NEVER use the internet, because they may run
+  downloaded. Compile scripts never use the internet, because they may run
   on compute nodes without network access.
-- `unxv_*.sh` — unpack one dataset archive into `external_modules/data`
-  (the body runs `tar xf`).
+- `unxv_*.sh` — fetch one dataset into `external_modules/data`: most unpack
+  an archive with `tar`, some download it first (`wget`, then `tar` or
+  `unzip`), and some clone a data repository with git.
+  `unxv_core_packages.sh` unpacks the source archives of the core libraries
+  into `cocoa_installation_libraries/`.
 - `flags_*.sh` — bookkeeping: `flags_check.sh` confirms the required
   variables exist, `flags_derived.sh` computes derived keys and the error
   catalog, `flags_save_old.sh` / `flags_recover_old.sh` save and restore
-  the system variables Cocoa modifies, and `flags_impl_unset_keys.sh`
-  unsets every key Cocoa invents.
+  the system variables Cocoa modifies, `flags_set_new.sh` exports Cocoa's
+  versions of them, `flags_impl_unset_keys.sh` unsets every key Cocoa
+  invents, and `flags_miniconda_installation.sh` /
+  `flags_manual_installation.sh` set the compiler and library flags of a
+  conda or a manual installation.
 - project helpers — `create_link_all_projects.sh` /
   `delete_link_all_projects.sh` create and remove the symlinks (filesystem
   entries that point at another path) exposing each project inside cobaya;
@@ -28,7 +48,7 @@ The file names follow five families:
 The `test/` folder holds offline tests that read or run every script here
 ([test/README.md](test/README.md)).
 
-Every script here is SOURCED, never executed. `source script.sh` runs the
+Every script here is sourced, never executed. `source script.sh` runs the
 file's commands inside the current shell, so the script can create, change,
 and delete variables in that shell. `bash script.sh` runs the commands in a
 child process instead; every variable it sets vanishes when the child ends.
@@ -43,7 +63,7 @@ user-facing keys live in `set_installation_options.sh` (one folder up).
 > Because the scripts run inside the user's shell, they end with `return`,
 > never `exit`. See [FAQ: Why must these scripts never call exit?](#faq-no-exit).
 
-## Anatomy of one script: setup_pyspk.sh
+## Anatomy of one script: setup_pyspk.sh <a name="anatomy"></a>
 
 `setup_pyspk.sh` downloads pyspk, a baryonic feedback model. It is one of
 the shortest scripts in the folder, and every other `setup_*.sh` repeats its
@@ -68,10 +88,14 @@ fi
 
 `[ -n "..." ]` tests "is this string non-empty". The suffix `:-` inside
 `${IGNORE_PYSPK_CODE:-}` means "expand to empty when the variable is unset",
-so the test also works under bash's strict mode, where reading an unset
-variable is an error. When the user has set the IGNORE key, the script
-returns 99, the agreed code for "skipped on purpose". The runner treats 99
-as neither success nor failure.
+so the test also works in a shell where the user has turned on `set -u`
+(reading an unset variable is then an error). Cocoa's own debug mode,
+`COCOA_OUTPUT_DEBUG=1`, runs the scripts with `set -exo pipefail`, which
+does not include `set -u`.
+
+When the user has set the IGNORE key, the script returns 99, the agreed
+code for "skipped on purpose". The runner treats 99 as neither success nor
+failure.
 
 ### The ROOTDIR guard and flags_check
 
@@ -133,8 +157,10 @@ unset_all () {
 This is the price of sourcing: every variable (`unset -v`) and every
 function (`unset -f`) the script defines stays in the user's shell unless
 the script removes it before returning. Each script therefore carries its
-own list of names to forget. If a new variable or function is added to the
-body, its name must be added to the matching list. `unset_all` runs both
+own list of names to forget.
+
+If a new variable or function is added to the body, its name must be
+added to the matching list. `unset_all` runs both
 lists and then deletes itself, so after cleanup no trace of the script
 remains.
 
@@ -327,7 +353,7 @@ script that stops early (a closed terminal in the middle of a git clone
 leaves `PACKDIR` present but corrupted) is run again next time. Any return
 value reaching the runner other than 55 or 99 counts as failure.
 
-## The compile side: compile_pyspk.sh
+## The compile side: compile_pyspk.sh <a name="compile_side"></a>
 
 `compile_pyspk.sh` repeats the same skeleton (IGNORE guard, ROOTDIR guard,
 flags_check, cleanup trio, `error()`, `return 55`) and differs only in its
@@ -378,7 +404,7 @@ Each pip flag closes one door to the network or to version drift:
 > For the reasoning behind the offline rule, see
 > [FAQ: Why do compile scripts never use the internet?](#faq-compile-offline).
 
-## How a full installation runs
+## How a full installation runs <a name="full_installation"></a>
 
 `setup_cocoa.sh` and `compile_cocoa.sh` each hold bash arrays listing the
 scripts to run, grouped as `CORE`, `THEORY`, `ML`, `LIKELIHOOD`, and (for
@@ -402,7 +428,9 @@ The groups are concatenated into one `SCRIPTS` array, and a loop sources
 each entry in a subshell, recording the outcome in a cache: a text file
 with one line per script, `1` for finished and `0` for pending
 (`.setup_local_packages.txt` in `Cocoa/` for setup,
-`.local/compile_local_packages.txt` for compile). The runner rebuilds the
+`.local/compile_local_packages.txt` for compile).
+
+The runner rebuilds the
 cache from zeros whenever its length stops matching the script list, so
 adding or removing a list entry is safe.
 
@@ -433,19 +461,13 @@ and for setup `--extreme` and `--purge`) that resets the cache entries of
 whole groups to force a redo.
 
 To redo a single package, skip the runner and source its scripts directly
-from the `Cocoa/` folder:
-
-```bash
-cd Cocoa
-source installation_scripts/setup_pyspk.sh
-source installation_scripts/compile_pyspk.sh
-```
+([FAQ: How do I install or redo a single package?](#faq-single-package)).
 
 > [!TIP]
 > If a rerun of the runner skips a package you expected it to redo, see
 > [FAQ: Why did my second run skip a package?](#faq-cache-skip).
 
-## Environment hygiene
+## Environment hygiene <a name="hygiene"></a>
 
 Cocoa's goal: after `source stop_cocoa.sh`, the shell is indistinguishable
 from the shell before `source start_cocoa.sh`. Three mechanisms divide the
@@ -511,7 +533,7 @@ fi
 The two files mirror each other block for block: a variable added to one
 must be added to the other.
 
-## Adding a new package
+## Adding a new package <a name="new_package"></a>
 
 New scripts are created by copying an existing one (`setup_pyspk.sh` and
 `compile_pyspk.sh` are clean models) and renaming the package-specific
@@ -533,16 +555,61 @@ helper files. The checklist, with pointers:
 5. `Cocoa/.gitignore`: an entry for the clone destination
    (`external_modules/code/<name>`), so `git add --all` never stages the
    cloned repository.
+6. `setup_pip_core_packages.sh`: each runtime Python dependency of the
+   package in the `PIPCP` list, with an exact `==` version; a
+   `pip install --dry-run` of the whole list must not upgrade a package
+   that is already pinned.
+7. `start_cocoa.sh` / `stop_cocoa.sh`: a block that links the package's
+   Cobaya likelihood or theory folder into `cobaya/` and one that removes
+   the link, when the package provides one.
+8. The [tests](test/README.md) pick up the new scripts by themselves; run
+   them before committing.
 
-## Common questions
+## Appendices about the installation scripts <a name="appendix"></a>
+
+<a name="faq-single-package"></a>
+### FAQ: How do I install or redo a single package?
+
+Source the package's two scripts by hand instead of running the whole
+installation. The example redoes pyspk.
+
+**Step :one:**: Activate the Cocoa Conda environment, go to the `Cocoa`
+folder and load Cocoa's settings.
+
+```bash
+conda activate cocoapy311
+source start_cocoa.sh
+```
+
+**Step :two:**: (optional) A setup script keeps an existing download. To
+download the package again, set its overwrite key for this shell.
+
+```bash
+export OVERWRITE_EXISTING_PYSPK_CODE=1
+```
+
+**Step :three:**: Source the setup script, then the compile script.
+
+```bash
+source installation_scripts/setup_pyspk.sh
+source installation_scripts/compile_pyspk.sh
+```
+
+**Step :four:**: Leave Cocoa; this also clears the overwrite key.
+
+```bash
+source stop_cocoa.sh
+```
 
 <a name="faq-compile-offline"></a>
-### Why do compile scripts never use the internet?
+### FAQ: Why do compile scripts never use the internet?
 
 Compilation often happens on the compute nodes of a cluster, and compute
 nodes frequently have no outbound network access. A compile script that
 downloaded anything would work on a laptop and die on the cluster, in the
-middle of a long installation. The split is therefore strict: every
+middle of a long installation.
+
+The split is therefore strict: every
 download (git clone, wget, pip index access, and emulator model files that
 a package would otherwise fetch on first use) happens in `setup_*.sh` or
 `unxv_*.sh`, and `compile_*.sh` only builds what is already on disk. The
@@ -550,7 +617,7 @@ pip flags `--no-dependencies --no-index --no-build-isolation` enforce the
 rule mechanically: with them, pip cannot contact an index even by accident.
 
 <a name="faq-cache-skip"></a>
-### Why did my second run skip a package?
+### FAQ: Why did my second run skip a package?
 
 The first run finished that package's script, the script returned 55, and
 the runner wrote a `1` on its line in the cache file
@@ -558,21 +625,25 @@ the runner wrote a `1` on its line in the cache file
 `.local/compile_local_packages.txt` for compile). On the next run the loop
 sees the `1` and moves on. That is the intended behavior: it lets an
 interrupted installation resume where it stopped instead of repeating hours
-of finished work. A script that was interrupted keeps its `0`, because only
+of finished work.
+
+A script that was interrupted keeps its `0`, because only
 the `return 55` on the script's last line reports completion; a half-made
 clone or build is redone on the rerun. To force a redo of a finished
-package, source its scripts directly (see the single-package commands
-above), or pass a mode option such as `--soft` to the runner to reset a
-whole group.
+package, source its scripts directly
+([FAQ: How do I install or redo a single package?](#faq-single-package)),
+or pass a mode option such as `--soft` to the runner to reset a whole group.
 
 <a name="faq-no-exit"></a>
-### Why must these scripts never call exit?
+### FAQ: Why must these scripts never call exit?
 
 A sourced script runs inside the user's shell. `exit` terminates the
 current shell process, so an `exit` in a sourced script closes the user's
 terminal session (or kills the batch job) instead of stopping the script.
 `return` stops only the sourced file and hands a status code to the
-caller. The one `exit` in this codebase proves the rule: the runners and
+caller.
+
+The one `exit` in this codebase proves the rule: the runners and
 `start_cocoa.sh` begin with a guard that detects being executed rather than
 sourced, and only in that case, in a child process where `exit` is
 harmless, do they call it:
@@ -598,13 +669,15 @@ commands and change nothing in the user's shell, a silent no-op that is
 harder to debug than this refusal.
 
 <a name="faq-unset-all-twice"></a>
-### What does `unset_all: command not found` mean?
+### FAQ: What does `unset_all: command not found` mean?
 
 The cleanup ran twice. `error()` already calls `unset_all`, and `unset_all`
 ends by deleting itself (`unset -f unset_all`). A call site written as
 `cdfolder "${PACKDIR:?}" || { unset_all; return 1; }` therefore fails a
 second time inside the failure path: `cdfolder` routed through `error()`,
 the cleanup ran and erased the function, and the explicit `unset_all` finds
-nothing to call. The fix is the contract from the anatomy section: helpers
+nothing to call.
+
+The fix is the contract from the anatomy section: helpers
 that route through `error()` get plain `|| return 1`; only direct commands
 and `ptop`/`pbottom` name the cleanup themselves.
