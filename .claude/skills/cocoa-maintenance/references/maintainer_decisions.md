@@ -92,3 +92,7 @@ do not work around it.
   reads only saved JSON fixtures.
 - Red-team reports (`notes/review_redeye_team/`) and design
   conversations with AI agents never enter git.
+- `to_reproduce/` is local only: the repository-root `.gitignore` keeps
+  it out of every repository, the SBU-COSMOLIKE fork included. No
+  tracked file of Cocoa, Cosmolike Core or a project reads it or sends
+  readers to it; committed records that name it as provenance stay.

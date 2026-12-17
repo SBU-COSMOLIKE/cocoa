@@ -484,6 +484,11 @@ physics a different way.
 - **Design conversations stay out of git.** Briefs and replies exchanged
   between agents (Claude, Fable, Sol) live in a scratch folder; if one lands in a
   commit, remove it with a new commit.
+- **`to_reproduce/` stays local.** The repository-root `.gitignore` keeps
+  the maintainer's local `to_reproduce/` folder out of every repository,
+  the SBU-COSMOLIKE fork included; never force-add it. No tracked file of
+  Cocoa, Cosmolike Core or a project reads it or sends readers to it;
+  committed records that name it as provenance stay unchanged.
 
 ### Physics consistency (a required step in every project review)
 
