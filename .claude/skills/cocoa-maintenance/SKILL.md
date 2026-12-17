@@ -269,8 +269,9 @@ description: >
     the full path. It never explains those options or scripts, nor lists
     them in its file tables or rule 14's order: they stay for the
     maintainer's agent (Cocoa maintenance skill,
-    `references/publishing_test_results.md`). A reader copies a result
-    from `chains/` into the repository.
+    `references/publishing_test_results.md`). A mode of such a script that
+    writes nothing outside `chains/` (a redraw, a replay check) is exempt.
+    A reader copies a result from `chains/` into the repository.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
