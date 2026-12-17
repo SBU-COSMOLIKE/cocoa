@@ -50,6 +50,9 @@ it, never around it. The pieces:
   the manifest/reference readers every test calls first.
 - `generate_frozen_reference.py` - the ONLY writer of the frozen
   state. It refuses to run without `--overwrite`.
+- `check_frozen_inputs.py` and `data_vector/plot_nmodels_accuracy.py`
+  (where a project has them: replay, baseline-yaml check, N-models
+  redraw) write only below `chains/` (golden rule 18).
 - `frozen/` - the state itself: `frozen_config_*.py` (the cobaya
   configuration fully resolved at freeze time, every option and
   parameter written out, plus the exact evaluation point), `data/`

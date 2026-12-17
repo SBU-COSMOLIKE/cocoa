@@ -149,8 +149,8 @@ description: >
    code in the repository or held in a committed record. Where a project has
    `tests/data_vector/update_readme_results.py`, write the result tables of
    its `tests/data_vector/README.md` with that script's `--install`
-   (rule 18); `references/publishing_test_results.md` names each table
-   still copied from a record by hand. Keep the values a run measures or selects out of the prose. Fable
+   (rule 18); `shared_test_units/MAINTAINERS.md` of Cosmolike Core names
+   each table still copied from a record by hand. Keep the values a run measures or selects out of the prose. Fable
    writes the prose (rule 7); the script writes only the table rows. Before
    committing regenerated tables, have a fresh agent check their numbers
    against the records, the formatter code and the notation of Section 3.1.
@@ -268,10 +268,9 @@ description: >
     in prose at `chains/` (`chains/native_integration/`); commands keep
     the full path. It never explains those options or scripts, nor lists
     them in its file tables or rule 14's order: they stay for the
-    maintainer's agent (Cocoa maintenance skill,
-    `references/publishing_test_results.md`). A mode of such a script that
-    writes nothing outside `chains/` (a redraw, a replay check) is exempt.
-    A reader copies a result from `chains/` into the repository.
+    maintainer's agent (`shared_test_units/MAINTAINERS.md` of Cosmolike
+    Core, which no README links). A reader copies a result from `chains/`
+    into the repository.
 
 Follow these rules exactly. When a rule below conflicts with your own idea of
 "better code", the rule wins. Do not improvise improvements.
