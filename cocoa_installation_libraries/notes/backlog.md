@@ -49,6 +49,7 @@ features, Low bugs, Low features.
 - OPEN **MEDIUM** **NEW FUNCTIONALITY** — [DES Y6 comparison and PPD studies](#open-des-y6-studies)
 - OPEN **MEDIUM** **NEW FUNCTIONALITY** — [Rewrite analytic covariances in an isolated module](#open-covariance-rewrite)
 - OPEN **MEDIUM** **NEW FUNCTIONALITY** — [Project endpoint refreezes, notebooks and numerical follow-ups](#open-project-endpoint-refreeze)
+- OPEN **MEDIUM** **NEW FUNCTIONALITY** — [Restore optical point-mass coverage in DES numerical tests](#open-des-optical-point-masses)
 - OPEN **MEDIUM** **NEW FUNCTIONALITY** — [Remaining 3PCF integration follow-ups](#open-threepcf-integration-followups)
 
 
@@ -961,6 +962,53 @@ scale and plotting side effect, and the interpretation of response plots.
 The [timing source audit](../../to_reproduce/zmax_per_project_refreeze_20261118/notebooks/E_TIMING_REVIEW.md)
 identifies the older LSST settings, unsupported newer source/physics choices,
 input-pinning gaps and worker-count assumptions to correct before E.
+
+</details>
+
+<a id="open-des-optical-point-masses"></a>
+## Restore optical point-mass coverage in DES numerical tests
+
+### High-level summary
+
+After the project data-vector runs pass, revisit how DES Y3 and DES
+Cluster test the point-mass contribution to galaxy–galaxy lensing.
+Quantify how the lensing-efficiency grid affects this term over the
+intended prior range.
+
+### Current status
+
+**OPEN.** Revisit after all project data-vector tests pass.
+
+### What is already in place
+
+The DES Cluster optical accuracy study fixes the five redMaGiC
+amplitudes to zero, as the main DES Y3 examples do. Those results cover
+the zero-amplitude model only. The production priors and the separate
+six-bin MagLim cluster combinations are unchanged.
+
+### What is missing
+
+1. Verify the coefficient convention and review both projects' priors.
+   Compare explicit Gaussian sampling with analytic marginalization at
+   the chosen fiducial geometry. Avoid counting the uncertainty twice.
+2. Recheck the lensing-efficiency grid on the original failure points.
+   Repeat the 2×2pt and 3×2pt NLA and TATT comparisons with the agreed
+   treatment. Regenerate the joint Fisher for every free parameter and
+   keep the broad-prior check separate.
+
+<details>
+<summary>Technical record</summary>
+
+DES Cluster run `25075893` failed `projections_3x2pt`. On the same 25
+broad points the maximum ×4 versus ×8 lensing-efficiency Δχ² fell from
+416.23 to 0.000202 when only the five amplitudes were zeroed.
+`cosmolike/generic_interface.cpp`, in `PointMass::get_pm`, multiplies
+each amplitude by 10¹³. A width of 10⁴ therefore gives a coefficient
+width of 10¹⁷ in solar masses divided by h. Check the distinction between
+the coefficient B and the excess mass πB in
+[Pandey et al., Appendix A](https://arxiv.org/pdf/2105.13545#page=29)
+and the marginalization in
+[Krause et al., equations 26–28](https://arxiv.org/pdf/2105.13548#page=7).
 
 </details>
 
