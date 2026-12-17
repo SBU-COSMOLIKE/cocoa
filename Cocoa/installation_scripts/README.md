@@ -31,14 +31,15 @@ The file names follow five families:
   `unzip`), and some clone a data repository with git.
   `unxv_core_packages.sh` unpacks the source archives of the core libraries
   into `cocoa_installation_libraries/`.
-- `flags_*.sh` — bookkeeping: `flags_check.sh` confirms the required
-  variables exist, `flags_derived.sh` computes derived keys and the error
-  catalog, `flags_save_old.sh` / `flags_recover_old.sh` save and restore
-  the system variables Cocoa modifies, `flags_set_new.sh` exports Cocoa's
-  versions of them, `flags_impl_unset_keys.sh` unsets every key Cocoa
-  invents, and `flags_miniconda_installation.sh` /
-  `flags_manual_installation.sh` set the compiler and library flags of a
-  conda or a manual installation.
+- `flags_*.sh` — bookkeeping:
+  - `flags_check.sh` confirms the required variables exist;
+  - `flags_derived.sh` computes derived keys and the error catalog;
+  - `flags_save_old.sh` / `flags_recover_old.sh` save and restore the
+    system variables Cocoa modifies;
+  - `flags_set_new.sh` exports Cocoa's versions of them;
+  - `flags_impl_unset_keys.sh` unsets every key Cocoa invents;
+  - `flags_miniconda_installation.sh` / `flags_manual_installation.sh` set
+    the compiler and library flags of a conda or a manual installation.
 - project helpers — `create_link_all_projects.sh` /
   `delete_link_all_projects.sh` create and remove the symlinks (filesystem
   entries that point at another path) exposing each project inside cobaya;
@@ -161,8 +162,7 @@ own list of names to forget.
 
 If a new variable or function is added to the body, its name must be
 added to the matching list. `unset_all` runs both
-lists and then deletes itself, so after cleanup no trace of the script
-remains.
+lists and then deletes itself.
 
 ### The error contract
 
@@ -259,8 +259,10 @@ if [ ! -d "${PACKDIR:?}" ]; then
 The two guards make a second run harmless. Without the OVERWRITE key, an
 existing clone is kept and the script falls through to the end; with it,
 the old clone is deleted first (`rm -rf` on a `:?`-guarded path) and
-downloaded again. `OVERWRITE_EXISTING_PYSPK_CODE` is set for the user by
-the `OVERWRITE_EXISTING_ALL_PACKAGES` cascade in `flags_derived.sh`.
+downloaded again. By default the key is set: `start_cocoa.sh` reads
+`flags_derived.sh`, which exports `OVERWRITE_EXISTING_ALL_PACKAGES=1`, and
+that cascade sets `OVERWRITE_EXISTING_PYSPK_CODE`. A second run therefore
+downloads the package again unless the user unsets the key.
 
 The clone line shows two more folder-wide conventions:
 
@@ -479,7 +481,9 @@ script defines for its own use live only until its `unset_all`.
 **2. The unset catalog.** Keys that deliberately survive across scripts
 until stop (everything from `set_installation_options.sh`,
 `flags_derived.sh`, and `start_cocoa.sh`) are unset in one place,
-`flags_impl_unset_keys.sh`, which `stop_cocoa.sh` sources. The file is kept
+`flags_impl_unset_keys.sh`. `stop_cocoa.sh` sources it, and so does
+`set_installation_options.sh` before it sets any key, so a Cocoa key
+exported in the shell before `start_cocoa.sh` is cleared. The file is kept
 in case-insensitive alphabetical order, variables then functions, so a
 missing or duplicated key stands out on inspection; a new key is inserted
 at its position, never appended.
@@ -573,19 +577,22 @@ helper files. The checklist, with pointers:
 Source the package's two scripts by hand instead of running the whole
 installation. The example redoes pyspk.
 
-**Step :one:**: Activate the Cocoa Conda environment, go to the `Cocoa`
-folder and load Cocoa's settings.
+**Step :one:**: From the repository's root folder, activate the Cocoa Conda
+environment, go to the `Cocoa` folder and load Cocoa's settings.
 
 ```bash
 conda activate cocoapy311
+cd Cocoa
 source start_cocoa.sh
 ```
 
-**Step :two:**: (optional) A setup script keeps an existing download. To
-download the package again, set its overwrite key for this shell.
+**Step :two:**: (optional) `start_cocoa.sh` sets every overwrite key, so
+the setup script of Step :three: deletes the package's folder and
+downloads it again. To keep an existing download, and any local edits in
+it, unset the package's key for this shell.
 
 ```bash
-export OVERWRITE_EXISTING_PYSPK_CODE=1
+unset OVERWRITE_EXISTING_PYSPK_CODE
 ```
 
 **Step :three:**: Source the setup script, then the compile script.
