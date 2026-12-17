@@ -154,6 +154,43 @@ effective samples, likelihood calls and evidence. `CONTROL.md` describes
 holding or stopping the queue before the next case; the active run is not
 interrupted by those controls. There is no automatic retry or resume.
 
+Case 1 stopped on an HDF5 write-lock error after 149,040 calls. The user
+authorized resuming that checkpoint. Monitoring now reads status JSON,
+logs and file metadata only; it never opens the live HDF5 checkpoint.
+The unchanged run resumed at 06:47 EST on 27 November, preserving its
+sampler state and the original inputs. The timing record sums active
+attempts and excludes downtime. Cases 11, 21 and 31 still follow only
+after convergence. Reserve ten cores for this queue and at most two
+additional single-core test processes while it runs.
+
+Fisher priority (27 November): this team disables non-Limber early exit
+for every DES Y6 Fisher calculation, including the cheap convergence baseline
+and selected refinements. Restore ordinary likelihood settings afterward,
+including on errors. The earlier cheap-screen policy preserving nonzero
+tolerances is superseded. Test both the nuisance-marginalized CPL
+(w0, wa) FoM and the LambdaCDM (A_s, Omega_m) FoM with w0=-1 and wa=0
+fixed. The user accepted this amplitude-plane FoM instead of S8; label the
+actual coordinates. Enforce disabled early exit in code, including
+`covariance/fisher_derivatives.py`, independently of the loaded YAML.
+Check radial resolution with other settings fixed to those of the forecast.
+Keep one full baseline and fixed 2.5% steps; higher settings compute only
+selected columns. The earlier -7.4% cheap result fails its 1% gate, and
+its separate radial follow-up does not validate the notebook's different
+settings. The other team owns the global switch and other projects.
+This team's implementation stays in DES Y6 and uses the existing helper.
+
+DES Y6 `d1ec5f2` aligns active NLA n_s and H0 priors with TATT. Refresh
+prior-dependent NLA random-model references and the cluster Fisher test;
+the cluster emulator comparison conditions its saved Fisher distribution
+on the new bounds and saves one updated set of focused points. Its 50
+broad points and original Fisher matrix stay unchanged. Keep the current
+cluster area tables, as explicitly requested after checking upstream.
+
+The corrected eight-point CMB comparison has completed using emulators for
+both H0 and spectra. All points meet prediction Delta chi-squared < 0.2:
+LambdaCDM 3.1e-3--8.3e-3 and CPL 4.8e-2--5.4e-2. The complete matter and
+distance emulator comparisons are running separately across twenty scopes.
+
 Refresh the saved emulator comparison figures through the corrected
 candidate route, using the same fixed cosmologies and Fisher references.
 Existing figures used CAMB backgrounds and are labeled accordingly.
@@ -893,11 +930,15 @@ bound the error of one computed forecast or remove smooth derivative bias.
 
 ### What is missing
 
-Finish and inspect the eleven notebooks, which are now running serially.
+The user paused the notebook and AccuracyBoost work on 19 November to
+prioritize completion of the three-point consolidation. The interrupted
+LSST attempt and its completed matrices are preserved; no corrected
+notebook has been published. Seven wrapper changes are prepared but await
+validation. Resume their checks before restarting the eleven notebooks.
 Resume the remaining DESI refreeze tonight from its saved checkpoint;
 do not repeat its completed 200-model comparison. After the notebook queue,
 investigate derivkit's wa column and style mutation, the Fisher color
-order, squared wrapper accuracy boosts, cluster early-exit control, Roman
+order, cluster early-exit control, Roman
 real's slow halo reference and the DESI E3 one-loop RSD check. Finally rebuild
 DES 3PCF, repeat its ten-point CLI timings with CAMB excluded, and rerun its
 notebooks. Prior eight-worker timings remain historical; current runs use

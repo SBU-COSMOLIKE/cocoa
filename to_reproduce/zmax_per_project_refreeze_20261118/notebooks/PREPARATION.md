@@ -30,8 +30,9 @@ same guard. No C calculation or interpolation rule changes.
 The module contains no compiled-interface import. Its four focused state tests
 use an explicitly passed small interface class, with no monkey patches.
 Success, exceptions, validation before mutation, and accuracy changes inside
-the context all passed. The native test will additionally check restoration
-after DES Y3 Fisher-vector returns at two boosts.
+the context all passed. The native test also checked restoration after DES Y3 Fisher-vector
+returns at two boosts; both effective getter values and the return to
+the original model passed.
 
 ## What each new table means
 
@@ -72,8 +73,8 @@ requires manual recomputation after a model-code or input-data change: its
 cache is not advertised as a complete content-addressed archive.
 
 Roman KL's initialization now uses its project wrapper and creates `chains/`
-before optional diagnostic output. A finite likelihood value still needs to
-be demonstrated by execution. The runner creates per-attempt directories,
+before optional diagnostic output. Its initialization passed the native smoke check; the full notebook
+likelihood and plots still need their execution checks. The runner creates per-attempt directories,
 checkpoints every completed cell and preserves failures. It records source,
 wrapper, binary and shared-Fisher hashes, six OpenMP workers and one BLAS
 worker. The project notebook is replaced only after every cell succeeds.
@@ -194,3 +195,23 @@ small-noise FoM criterion is an approximation rather than a guaranteed
 error bound. The executable AST is identical to the previously tested
 source. The source audit is `../fisher_noise_doc_audit.json`; execution
 fingerprints will include this final helper file.
+
+## Execution start
+
+The first LSST EV1 attempt stopped in its import cell because the isolated
+runner omitted `PYTHON_VERSION=3.11`, which Cocoa normally exports from
+`set_installation_options.sh`. The runner now supplies that same pinned
+option and checks the Python runtime before execution. All direct
+environment reads in the eleven notebooks were checked. The failed
+attempt is preserved and evaluated no cosmology; notebook scientific
+cells were unchanged. The retry uses the repaired execution environment.
+
+The user subsequently requested fixing AccuracyBoost before further runs.
+The retry was intentionally stopped in its DerivKit scan. Standard Jupyter
+messages called the existing capture helper before kernel shutdown, saving
+five accuracy-scan matrices, eight step-scan matrices and three of the five
+DerivKit matrices. That last scan is incomplete. The original exception
+record is retained alongside the explicit supersession record, and no
+project notebook was published. Thirty prefix figures were inspected.
+The bounded boost correction and its tests now precede corrected C runs;
+all unrelated D changes stay later in the queue.

@@ -102,20 +102,30 @@ any separate retry evidence and before/after reference records.
 ## Next numerical jobs
 
 The DESI CAMB background diagnostic is also deferred until tonight.
-The numerical slot was released directly to the reactivated bridge agent
-for its reserved adapter/allocator/bridge checks. All owned DESI processes
-have stopped and `heavy.lock` was removed normally. When the bridge agent
-releases the slot explicitly, begin C notebooks despite the authorized
-DESI deferral; those eleven notebooks do not include DESI.
+The bridge agent completed its reserved private checks and explicitly
+released the numerical slot. The user then requested fixing AccuracyBoost
+before corrected C runs. The old-convention LSST EV1 attempt stopped
+intentionally at cell 105 on 19 November at 08:44 EST. Its existing capture
+helper saved F1 with all five matrices, F2 with all eight, and F5 with three
+of five; the last scan is incomplete. Both owned processes exited and the
+lock was released. The attempt record is
+`notebooks/runs/lsst_y1/EXAMPLE_EVALUATE1/attempt_20261119_073502/intentional_stop.json`.
+No project notebook was published. The eleven-notebook C queue remains
+authorized after the bounded correction and excludes DESI.
+The first EV1 attempt stopped before CAMB import
+because the isolated runner omitted Cocoa's PYTHON_VERSION option; that
+existing 3.11 setting is restored and the retry is running. The failed
+checkpoint is preserved; it evaluated no cosmological model.
 
 The supplied-baseline validation, full-vector study and actual CAMB/provider
 check have released the numerical slot. The completed private diagnostics remain recorded. Continue C after the
 reserved bridge interval; finish the deferred DESI A checks tonight.
 
-The C outputs use the current wrapper boost convention; some Fisher wrappers
-square the requested boost. The native checks measured requested boost 2 as
-core boost 4, with production tolerance bases divided by seven. Follow-up D
-owns any change to that convention and the subsequent reruns. LSST EV1's
+The superseded C prefix used the old wrapper boost convention: some Fisher
+wrappers squared the requested boost. The native checks measured requested
+boost 2 as core boost 4, with production tolerance bases divided by seven.
+The confirmed correction now precedes C by the user's instruction; all
+other D changes retain their later ordering. LSST EV1's
 unsupported claim that DerivativeKit makes boost 3 the safest choice was
 removed before execution; its prose now requires step-size and parameter
 checks as well as a FoM plateau.

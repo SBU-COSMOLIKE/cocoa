@@ -6,8 +6,13 @@ tonight. Its partial suite preserves eight passes and four permitted
 accuracy-threshold failures, with 98 cases still to run. All owned DESI
 processes stopped and all 91 frozen manifest hashes still match. The
 [resume record](projects/lssty1xdesi/RESUME.md) preserves the exact boundary.
-The other projects' notebook queue continues after the reserved native
-validation interval. This record separates
+The user subsequently moved the confirmed AccuracyBoost correction before
+the remaining notebook executions. The first LSST EV1 run was intentionally
+stopped during its DerivKit scan, with all five completed accuracy-scan
+matrices, eight step-scan matrices and three of five DerivKit matrices
+preserved. Its thirty exported figures were inspected. No completed
+notebook has been published by C yet. Corrected runs follow the bounded
+boost checks; unrelated D work retains its later position. This record separates
 completed checks from work still running. The configuration and ordering
 are specified in [PLAN.md](PLAN.md). All heavy jobs are serial, with at most
 six OpenMP workers and one BLAS worker. No changes have been pushed.
