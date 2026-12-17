@@ -1846,7 +1846,7 @@ hold across the ~85 scripts in `installation_scripts/`.
   `"${VAR:?}"`. Every `rm` path uses it (Section 2.4).
 - Defaults with fallback: `"${XXX_URL:-"https://github.com/..."}"`.
 - Optional test: `[ -n "${KEY:-}" ]` / `[ -z "${KEY:-}" ]` — always with
-  the `:-` so `set -u` (debug mode) does not break.
+  the `:-`, so the test still works in a user's shell with `set -u` on.
 - Case conversion: precompute the case variants with `tr` once at the
   top (golden rule 17); `projects/copy_and_rename_project.sh` is the model.
 
@@ -1862,8 +1862,9 @@ hold across the ~85 scripts in `installation_scripts/`.
   `EC<N>` there and reference it as `"${EC<N>:?}"`; do not inline new
   free-text messages in scripts when a code fits.
 - No `set -e` in scripts: every command's failure is handled explicitly with
-  `|| { ...; return 1; }`. (`COCOA_OUTPUT_DEBUG=1` turns on strict mode
-  externally; scripts must still work without it.)
+  `|| { ...; return 1; }`. (`COCOA_OUTPUT_DEBUG=1` makes setup_cocoa.sh and
+  compile_cocoa.sh run each listed script under `set -exo pipefail`;
+  scripts must still work without it.)
 
 ### 6.5 Idempotence patterns (scripts run twice safely)
 
