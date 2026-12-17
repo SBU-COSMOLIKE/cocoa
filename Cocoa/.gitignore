@@ -216,5 +216,6 @@ projects/roman*
 projects/roman_fourier/
 projects/roman_real/
 projects/axi*/
+projects/InPCReiPC/
 # TreeCorr source and its offline build dependencies.
 /external_modules/code/treecorr/

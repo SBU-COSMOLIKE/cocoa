@@ -244,7 +244,7 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
       'mkdocstrings==0.29.1'
       'pytest==8.3.5'
       'tf-keras==2.21.0'
-      "cuda-toolkit[all]>=13.0.0"
+      "cuda-toolkit[all]==13.0.0"
       'jax==0.4.30'
       'jaxlib==0.4.30'
     )
