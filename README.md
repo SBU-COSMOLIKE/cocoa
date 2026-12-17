@@ -769,7 +769,7 @@ Now, users must follow all the steps below.
         mpirun -n 4 --oversubscribe \
           cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC1.yaml -r
     
-Details on the matter power spectrum emulator designs will be presented in the [emulator_code](https://github.com/CosmoLike/emulators_code) repository. Basically, we apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similarly, we use networks to generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
+Details on the matter power spectrum emulator designs will be presented in the emulators_code repository. Basically, we apply standard neural network techniques to generalize the *syren-new* Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623) formula for the linear power spectrum (w0waCDM with a fixed neutrino mass of $0.06$ eV) to new models, extended ranges, or higher precision. Similarly, we use networks to generalize the *syren-Halofit* LCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 
 > [!NOTE] 
 > Users can decide not to correct the *syren-new* formula for the linear power spectrum (flag in the YAML). Although we have not conducted extensive studies of the caveats of the syren-new approximation, it appears sufficient for w0waCDM forecasts when combined with the Euclid Emulator to compute the nonlinear boost.
@@ -1137,7 +1137,7 @@ Covariance generation is a separate build option, disabled for all projects
 by default. To enable it for Roman real, comment out
 `export IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE=1`, reload `start_cocoa.sh`
 and recompile that project. See its
-[covariance guide](https://github.com/SBU-COSMOLIKE/cocoa_roman_real#computing_covariances)
+covariance guide (the roman_real project's README, section "Computing covariances")
 for the production CLI and notebook examples.
 
 > [!NOTE]

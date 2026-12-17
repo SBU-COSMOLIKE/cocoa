@@ -18,7 +18,7 @@ Tighter scientific priors remain unchanged. Fixed fiducial amplitudes and
 saved historical test configurations are not sampling-prior defaults.
 
 
-The `projects` folder includes all the projects linked to Cosmolike; they can also help organize general investigations, even if they don't use Cosmolike directly. Projects that utilize Cosmolike need to have more or less the following structure, taken from the [LSST_Y1 project](https://github.com/CosmoLike/cocoa_lsst_y1)
+The `projects` folder includes all the projects linked to Cosmolike; they can also help organize general investigations, even if they don't use Cosmolike directly. Projects that utilize Cosmolike need to have more or less the following structure, taken from the LSST_Y1 project (repository `cocoa_lsst_y1`)
 
     +-- cocoa_lsst_y1
     |    +-- likelihood
@@ -80,14 +80,14 @@ The projects below are registered in `set_installation_options.sh`. Each one shi
 
 | Project | Notebook with the `bfmt` feedback study |
 |---|---|
-| [lsst_y1](https://github.com/CosmoLike/cocoa_lsst_y1) | `EXAMPLE_EVALUATE3.ipynb` |
-| [desy1xplanck](https://github.com/CosmoLike/cocoa_desy1xplanck) | `EXAMPLE_EVALUATE1.ipynb` |
-| [roman_real](https://github.com/CosmoLike/cocoa_roman_real) | `EXAMPLE_EVALUATE3.ipynb` |
-| [des_y3](https://github.com/CosmoLike/cocoa_des_y3) | `EXAMPLE_EVALUATE2.ipynb` |
-| [roman_fourier](https://github.com/CosmoLike/cocoa_roman_fourier) | `notebooks/RomanFourierDataVector.ipynb` |
-| [roman_kl](https://github.com/CosmoLike/cocoa_roman_kl) | `EXAMPLE_EVALUATE1.ipynb` |
-| [des_cluster](https://github.com/CosmoLike/cocoa_des_cluster) | `EXAMPLE_EVALUATE2.ipynb` |
-| [des_y6](https://github.com/CosmoLike/cocoa_des_y6) | `EXAMPLE_EVALUATE1.ipynb` |
+| lsst_y1 | `EXAMPLE_EVALUATE3.ipynb` |
+| desy1xplanck | `EXAMPLE_EVALUATE1.ipynb` |
+| roman_real | `EXAMPLE_EVALUATE3.ipynb` |
+| des_y3 | `EXAMPLE_EVALUATE2.ipynb` |
+| roman_fourier | `notebooks/RomanFourierDataVector.ipynb` |
+| roman_kl | `EXAMPLE_EVALUATE1.ipynb` |
+| des_cluster | `EXAMPLE_EVALUATE2.ipynb` |
+| des_y6 | `EXAMPLE_EVALUATE1.ipynb` |
 
 ## :interrobang: FAQ: How do we download and run Cosmolike projects? <a name="appendix_projects_download_run_cosmolike"></a> 
 

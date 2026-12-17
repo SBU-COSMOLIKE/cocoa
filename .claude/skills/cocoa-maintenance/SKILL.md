@@ -146,7 +146,14 @@ description: >
    it. Every code change gets a review pass, repeated until clean.
 8. Tests: no monkey patches; every test must be able to fail.
 9. No untraceable numbers: every number in a README, note or skill is printed by
-   code in the repository or held in a committed record.
+   code in the repository or held in a committed record. Where a project has
+   `tests/data_vector/update_readme_results.py`, write the result tables of
+   its `tests/data_vector/README.md` with that script's `--install`; the
+   README's update section names each table still copied from a record by
+   hand. Keep the values a run measures or selects out of the prose. Fable
+   writes the prose (rule 7); the script writes only the table rows. Before
+   committing regenerated tables, have a fresh agent check their numbers
+   against the records, the formatter code and the notation of Section 3.1.
 10. READMEs and skills describe the current state: no history, "superseded"
     notes or people's names. Avoid dates where possible: keep a date only when it
     is part of a name the reader needs (a data release, a publication, a file or
@@ -647,6 +654,24 @@ the matched EMUL2 example. Changing a value falls under golden rule 16.
 - Audit the effective call path, not just CLI names: an ordinary emulator
   test must not launch Fisher construction through a default argument or a
   subprocess. Fix the shared implementation and keep project drivers thin.
+- Start child programs from Python with
+  `shared_test_units.worker_process.run_worker` in `shared_test_units/`
+  and in a project's `tests/` folder. It takes the keyword options of
+  `subprocess.run`, blocks until the child ends and returns its
+  `CompletedProcess`. Do not call `subprocess.run`, `Popen`, `call`,
+  `check_call` or `check_output` there; only `check_output` of `git` is
+  exempt. The reason: on Linux a child starts with the CPU mask of the
+  thread that launches it. With `OMP_PROC_BIND=close`, Cocoa's Linux
+  setting, OpenMP binds that thread to one core, so the child would run
+  all its threads on that core. `run_worker` widens the launching thread
+  to the CPU set recorded when `shared_test_units` was imported, starts
+  the child, then restores the thread's binding. Import
+  `shared_test_units` before CosmoLike, CAMB or EE2: on Linux the import
+  fails otherwise. `test_no_direct_launch`
+  (`shared_test_units/tests/test_worker_launches.py`) checks the `.py`
+  files of `shared_test_units/` and of the projects a run selects,
+  without lssty1xdesi. It matches text, so do not write
+  `subprocess.run(` or `Popen(` even in a comment.
 
 ## 1. Repository layout facts
 
@@ -1115,8 +1140,9 @@ in shape, the main README wins.
   Keep study generators in `tests/studies/` and their figures and saved
   JSON/NPZ records in `tests/studies/results/`. Shared test infrastructure
   can stay in `tests/`. Moves include links, script imports and output paths.
-- Published runtime tables live in Cocoa's main README. Other pages link
-  there; do not copy timing numbers or speedup factors into every project.
+- Published runtime tables live in Cocoa's main README. Other pages name
+  it (in words when they are in another repository); do not copy timing
+  numbers or speedup factors into every project.
   A routine timing check does not authorize updating the published table.
 - Put the CLI-versus-wrapper warning in the covariance guide, not at the
   top of the project README. Explain the current build choices without
@@ -1125,6 +1151,16 @@ in shape, the main README wins.
 - Apply shared layout corrections across the project family, preserving
   each project's actual capabilities. Do not insert another project's
   caveat into a local study merely to make the pages identical.
+- Refer to a page in another repository of the group (Cocoa, the
+  Cosmolike core, a project, an emulator repository) in words, not by a
+  link: "the Cosmolike Core README, FAQ 'Which accuracy settings are
+  available?'". A URL or a relative path into another repository breaks
+  when the organization, the repository name or the branch changes, and a
+  move into the CosmoLike organization would have to find and fix every
+  one of them. Links inside the same repository, to papers and to
+  third-party documentation stay links. Clone and download commands keep
+  their URLs (Section 4, item 6). Replace an existing cross-repository
+  link with the same wording when you edit its section.
 
 ### 3.0b The layout of a data-vector test guide
 
@@ -1162,16 +1198,21 @@ needs to.
   implementations; keep completeness words ("complete", "remaining") for
   sections that cover every setting.
 - A results table's caption says what each row and column is and the
-  settings of both sides of a comparison; copy values from the record
-  (numbering and placement: Section 3.1).
+  settings of both sides of a comparison (numbering and placement:
+  Section 3.1). Put a marker line `<!-- results: KEY -->` before each
+  generated table's caption. Write a new table's formatter in
+  `shared_test_units/readme_tables_*.py`, not in the project's driver. In
+  a project without the driver, copy values from the record.
 - Each "Running" section writes its commands out, thread exports
   included, rather than sending the reader to another section.
-- Keep the prose maintainable by hand: say what a check does, why, and
-  how it chooses its setting. Prefer the rule to its current value ("the
-  broad point with the largest MCMC distance", not its seed and
-  coordinates), and leave out details that change at every rerun (point
-  counts, seeds, script internals, timings); the numbers a reader needs
-  go in the tables, copied from the records.
+- Keep the prose true when a new run changes the tables: prefer the rule
+  that picks a point or setting to what it picks today ("the broad point
+  with the largest MCMC distance"; naming points: Section 3.1), and leave
+  out details that add no meaning and change when a test is revised
+  (point counts, seeds, script internals, timings, the machine and rank
+  layout), in captions and headers too. When a table needs a reading
+  guide, follow it with "How to read Table N": the selection rule and
+  which rows answer which question, not what the table shows today.
 
 ### 3.1 Writing style (mandatory)
 
@@ -1275,13 +1316,15 @@ needs to.
   on the table must know what the numbers are, and ranges say over what
   they run ("lowest to highest lens bin").
 - Quote measured and computed values with two significant digits
-  ("from 0.024 s to 0.025 s, +5.9%", 44), but a $`\Delta\chi^2`$
-  between 0.01 and 10 with two decimals (0.11, 3.50). Write values below
-  0.01 in size in scientific notation ($`1.1\times10^{-11}`$). Keep a
-  third digit only when rounding would hide which side of a limit a
-  value lies on (0.199), and never round a maximum down. Settings,
-  parameter values and counts keep their digits; records, logs and test
-  output are outside this rule.
+  ("from 0.024 s to 0.025 s, +5.9%", 44), but a $`\Delta\chi^2`$ of 1 or
+  more with two decimals (3.50, 12.64; integers from 100), and one below
+  1 with two significant digits (0.29, 0.013). Write values below 0.01
+  in size in scientific notation ($`1.1\times10^{-11}`$). Keep a third
+  digit only when rounding would hide which side of a limit a value lies
+  on (0.199), and never round a maximum down. Settings, parameter values
+  and counts keep their digits; records, logs and test output are
+  outside this rule. `shared_test_units/readme_format.py` (`dchi2_text`)
+  implements this rule for the generated tables.
 - GitHub math: write inline math as $`...`$ (dollar-backtick) whenever
   it touches a bracket or punctuation; a plain $w(\theta)$) does not
   render. Keep percent signs outside math: GitHub passes \% to the
@@ -1363,13 +1406,13 @@ needs to.
   item or callout as the image or table. Side-by-side images share one
   number; a FIGURES.md heading repeats its guide's number. LaTeX notes,
   notebooks and agent-instruction files are outside this rule.
-- Never name a test point by its seed alone. List, in a numbered table,
-  the parameters that make the point a stress point, and link to the
-  record that holds all its coordinates. Write "the 3×2pt prior-tail
-  point of Table 4, with $`A_1=-3.99`$ (seed 191)"; alt text and any
-  plot title give the description without table number or seed. Describe
-  a sample by what it holds ("50 draws inside the analysis priors"), not
-  how it was redrawn. Seeds stay in commands and file names.
+- Never name a test point by its seed. Name it by the rule that picks it
+  or by the parameters that make it a stress point ("the 3×2pt prior-tail
+  point with the largest MCMC distance"), listed in a numbered table that
+  links to the record holding all its coordinates. Alt text and plot
+  titles give this description without table number or seed. Describe a
+  sample by what it holds ("draws inside the analysis priors"), not how
+  it was redrawn. Seeds stay in commands and file names.
 - No ALL-CAPS emphasis in body text ("GENERATED WITH TATT", "the
   DEFAULT settings"); the sentence's contrast carries the stress.
 - No commentary about other projects or past incidents ("which in
@@ -1514,7 +1557,10 @@ Run all that apply and report the results:
 2. Adapted blocks: every `[Adapted from ...]` block touched by the change
    is still correct about what it teaches (Section 3.2).
 3. Link/anchor check: every `#anchor` used in the TOC or cross-references
-   has a matching `<a name="anchor">`.
+   has a matching `<a name="anchor">`, and no link points into another
+   repository of the group (Section 3.0a): no group `github.com` URL
+   outside a clone or download command, and no relative path that leaves
+   the repository.
 4. URL check (after tags exist on GitHub):
    `curl -s -o /dev/null -w "%{http_code}" <raw URL>` must print 200.
 5. GitHub alert blocks use `> [!NOTE]`, `> [!TIP]`, `> [!Warning]` syntax.
@@ -1572,7 +1618,8 @@ Before a Cocoa tag is created, verify in `set_installation_options.sh`:
      change;
    - grep all READMEs for the previous organization, repository names and
      branch (today `SBU-COSMOLIKE`, `CosmoLike`, `lowrank_fftlog`); each
-     remaining hit is justified or fixed.
+     remaining hit is justified or fixed. A link into another repository
+     is replaced by words (Section 3.0a).
 
 ## 5. Known traps (each of these happened; do not repeat them)
 
@@ -1981,7 +2028,10 @@ Concretely:
   - a paragraph explaining the mechanism and WHY it is built this way
     (the non-obvious decision, the failure it prevents);
   - an `Arguments:` block naming every parameter as
-    `name = what it is, units/shape/valid range when relevant`;
+    `name = what it is, units/shape/valid range when relevant`. Its
+    layout (aligned `=` signs, groups by role, defaults last) is
+    written in Section 7 (Docstrings) of the Cosmolike skill's
+    python.md (path in 8.8), with an example;
   - a `Returns:` block (type, shape, units);
   - a `Raises:` block when the function refuses inputs;
   - side effects (files written, directories changed, state mutated).
