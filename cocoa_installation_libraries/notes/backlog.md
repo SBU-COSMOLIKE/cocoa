@@ -948,8 +948,7 @@ at most six workers. No push is authorized.
 <details>
 <summary>Technical record</summary>
 
-The execution plan and report (local `to_reproduce/zmax_per_project_refreeze_20261118/`,
-not in git) retain the ordered A/C/D/E queue, hashes, logs and exceptions. Durable
+The execution plan and report (a local record, not in git) retain the ordered A/C/D/E queue, hashes, logs and exceptions. Durable
 project commits retain their tests and reference records. The shared
 derivative context is core `87195ee`; the test thread override and DESI
 vector handling are core `7a3ae44`.
@@ -1070,8 +1069,7 @@ consolidations require their own derivative-accuracy and runtime checks.
   scientific change that must pass those checks.
   The source review also separates scale-dependent growth from amplitude
   normalization and an inconsistent Gaussian-tail derivative. The
-  local variance reuse record (`to_reproduce/threepcf_supplied_baseline_20261119/`,
-  not in git) identifies the immutable-array boundary and existing comparison inputs;
+  local variance reuse record (not in git) identifies the immutable-array boundary and existing comparison inputs;
   it contains no numerical acceptance result. The physical model still
   uses its local irregular builder and natural-spline solve; feedback's
   uniform preparation does not complete those separate interpolation stages.
@@ -1088,8 +1086,7 @@ consolidations require their own derivative-accuracy and runtime checks.
 <details>
 <summary>Technical record</summary>
 
-The local NFW plan (`to_reproduce/nfw_sharing_review_20261118/`, not in git)
-separates correctness checks from performance experiments. This ticket does
+The local NFW plan (not in git) separates correctness checks from performance experiments. This ticket does
 not authorize a default change, push, or the separately gated DESI stage.
 
 </details>
