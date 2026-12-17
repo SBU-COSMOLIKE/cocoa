@@ -22,9 +22,11 @@ Explain how a new physical model supplies its own configuration, points and
 reference. A previous model's accuracy result does not validate it.
 Call the default inference settings the "MCMC baseline", not "ordinary".
 Use physical descriptions instead of internal check labels in explanations.
-For the MCMC accuracy-cost diagnostic, measure with four OpenMP threads and
-one BLAS thread. Plot percentage runtime changes relative to the reference,
-with the thread counts visible; retain raw seconds in the saved records.
+For the MCMC accuracy-cost diagnostic, measure with five OpenMP threads (or
+every core of a machine with fewer; `TIMING_OMP_THREADS` in
+`shared_test_units/common.py`) and one BLAS thread. Plot percentage
+runtime changes relative to the reference, with the thread counts
+visible; retain raw seconds in the saved records.
 Put components normalized to different reference times in separate panels,
 and name each denominator on its axis. Those percentages are not durations.
 Label the timed components "CAMB + CosmoLike" and "CosmoLike". Explain that
