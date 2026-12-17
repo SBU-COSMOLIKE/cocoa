@@ -85,9 +85,9 @@ export IGNORE_DARK_EMULATOR_CODE=1
 # ------------------------------------------------------------------------------
 #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
 #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
-export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+#export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
-export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+#export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
 # WARNING: des_y6 is not production ready.
 #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
@@ -116,10 +116,10 @@ export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 
 # Private CosmoLike projects
 #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
-export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+#export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
 # Generic project for testing CosmoLike cluster code.
 # DES cluster data are maintained in the DES Y6 project.
-export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+#export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 
 # Optional covariance generation for private CosmoLike projects
 #export IGNORE_COSMOLIKE_LSSTY1XDESI_COVARIANCE=1
@@ -137,7 +137,7 @@ export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 # ------------------------------------------------------------------------------
 # If set, clone Cosmolike/Emulator repos via SSH (developers with write access)
 # ------------------------------------------------------------------------------
-#export SWITCH_TO_DEV_MODE=1
+export SWITCH_TO_DEV_MODE=1
 
 # ------------------------------------------------------------------------------
 # If set, compile_planck.sh uses click like code from github.com/benabed/clik
@@ -223,7 +223,6 @@ export ROMAN_KL_URL="https://github.com/SBU-COSMOLIKE/cocoa_roman_kl.git"
 export ROMAN_KL_NAME="roman_kl"
 export ROMAN_KL_GIT_BRANCH="lowrank_fftlog"
 
-# WARNING: des_cluster is not production ready.
 export DES_CLUSTER_URL="https://github.com/SBU-COSMOLIKE/cocoa_des_cluster.git"
 export DES_CLUSTER_NAME="des_cluster"
 export DES_CLUSTER_GIT_BRANCH="lowrank_fftlog"
