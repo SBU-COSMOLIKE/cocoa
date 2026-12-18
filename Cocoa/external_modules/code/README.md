@@ -315,11 +315,12 @@ The CMB data sets require specialized likelihoods. Cocoa will download, patch, a
     #export IGNORE_ACTDR4_CODE=1
     #export IGNORE_ACTDR6_CODE=1
     #export IGNORE_SIMONS_OBSERVATORY_LIKELIHOOD_CODE=1
-    export IGNORE_CAMSPEC_LIKELIHOOD_CODE=1
     export IGNORE_LIPOP_LIKELIHOOD_CODE=1
 
 > [!NOTE]
-> Cocoa ships with the CamSpec and Lipop keys already exported: these two likelihood codes are skipped by default. Comment their keys out to download and compile them.
+> Cocoa ships with the LiPoP key already exported, so that likelihood code is skipped by default. Comment the key out to download and compile it.
+>
+> CamSpec has no code to install here: its likelihoods are part of Cobaya. Its data are skipped while `IGNORE_CAMSPEC_CMB_DATA` is set, and Cocoa ships with that key exported too; the [data guide](../data/README.md) lists the data keys.
 
 Cocoa selects the URL to download the likelihoods (and the version of the likelihood) using the following keys.
 
