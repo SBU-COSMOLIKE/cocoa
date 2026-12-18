@@ -257,9 +257,9 @@ if [ ! -d "${PACKDIR:?}" ]; then
 ```
 
 The two guards make a second run harmless. Without the OVERWRITE key, an
-existing clone is kept and the script falls through to the end; with it,
-the old clone is deleted first (`rm -rf` on a `:?`-guarded path) and
-downloaded again. By default the key is set: `start_cocoa.sh` reads
+existing clone is kept: the script then checks out the pinned revision,
+fetching it only if the clone lacks it. With the key, the old clone is
+deleted first (`rm -rf` on a `:?`-guarded path) and downloaded again. By default the key is set: `start_cocoa.sh` reads
 `flags_derived.sh`, which exports `OVERWRITE_EXISTING_ALL_PACKAGES=1`, and
 that cascade sets `OVERWRITE_EXISTING_PYSPK_CODE`. A second run therefore
 downloads the package again unless the user unsets the key.
@@ -350,7 +350,9 @@ return 55; # why this odd number? Setup_cocoa will cache this installation only
 ```
 
 The last line of every setup and compile script is `return 55`, the agreed
-code for "ran to the very end". The runner records success only on 55, so a
+code for "ran to the very end". The one exception is
+`compile_all_projects.sh`: the runner calls it on every compile and never
+caches it. The runner records success only on 55, so a
 script that stops early (a closed terminal in the middle of a git clone
 leaves `PACKDIR` present but corrupted) is run again next time. Any return
 value reaching the runner other than 55 or 99 counts as failure.
@@ -581,7 +583,7 @@ installation. The example redoes pyspk.
 environment, go to the `Cocoa` folder and load Cocoa's settings.
 
 ```bash
-conda activate cocoapy311
+conda activate cocoa
 cd Cocoa
 source start_cocoa.sh
 ```

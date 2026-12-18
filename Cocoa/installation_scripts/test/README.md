@@ -49,7 +49,7 @@ environment provides GNU sed, and an installed Cocoa has pytest in its
 environment and go to the `Cocoa` folder.
 
 ```bash
-conda activate cocoapy311
+conda activate cocoa
 cd Cocoa
 ```
 
