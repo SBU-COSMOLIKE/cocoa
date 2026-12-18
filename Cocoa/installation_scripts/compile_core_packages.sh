@@ -931,6 +931,12 @@ if [ -z "${IGNORE_CPP_CARMA_INSTALLATION}" ]; then
 
   cpfolder "${PACKDIR:?}/carma_bits" "${ROOTDIR:?}/.local/include/" || return 1
 
+  # Share NumPy's allocator across the C++ files that create and release
+  # an array. Python can unload its import machinery before the last free.
+  patch -u -f "${ROOTDIR:?}/.local/include/carma_bits/cnalloc.h" \
+    -i "${CCIL:?}/carma_changes/cnalloc.patch" \
+    >>"${OUT1:?}" 2>>"${OUT2:?}" || { error "PATCH CARMA ALLOCATOR"; return 1; }
+
   # Give dtype and list conversions owned native storage.
   patch -u -f "${ROOTDIR:?}/.local/include/carma_bits/converters.h" \
     -i "${CCIL:?}/carma_changes/converters.patch" \

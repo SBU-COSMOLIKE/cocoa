@@ -1,0 +1,39 @@
+--- carma_bits/cnalloc.h
++++ carma_bits/cnalloc.h
+@@ -15,4 +15,5 @@
+ #include <numpy/ndarraytypes.h>
+
++#include <carma_bits/numpyapi.h>
+ #include <cstddef>
+ #ifdef CARMA_DEV_DEBUG
+@@ -22,8 +23,8 @@
+ namespace cnalloc {
+
++// Allocation and destruction can run in different C++ source files.
++// Use CARMA's shared NumPy function table for both. A capsule can outlive
++// Python's import machinery, so its destructor cannot import NumPy anew.
+ inline void* npy_malloc(size_t bytes) {
+-    if (PyArray_API == nullptr) {
+-        _import_array();
+-    }
+ #ifdef CARMA_DEV_DEBUG
+     std::cout << "\n-----------\nCARMA DEBUG\n-----------\n";
+@@ -31,11 +32,8 @@
+     std::cout << "-----------\n";
+ #endif  // ARMA_EXTRA_DEBUG
+-    return PyDataMem_NEW(bytes);
++    return carman::npy_api::get().PyDataMem_NEW_(bytes);
+ } // npy_malloc
+
+ inline void npy_free(void* ptr) {
+-    if (PyArray_API == nullptr) {
+-        _import_array();
+-    }
+ #ifdef CARMA_DEV_DEBUG
+     std::cout << "\n-----------\nCARMA DEBUG\n-----------\n";
+@@ -43,4 +41,4 @@
+     std::cout << "-----------\n";
+ #endif  // ARMA_EXTRA_DEBUG
+-    PyDataMem_FREE(ptr);
++    carman::npy_api::get().PyDataMem_FREE_(ptr);
+ } // npy_free
