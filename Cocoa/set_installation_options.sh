@@ -145,12 +145,13 @@ export SWITCH_TO_DEV_MODE=1
 export USE_SPT_CLIK_PLANCK=1
 
 # ------------------------------------------------------------------------------
-# If set, setup_camb.sh applies camb_changes/camb/halofit.patch: halofit stops
-# its bisection for the nonlinear scale at |sigma(R)-1| <= 1e-7 (CAMB: 1e-3).
-# With 1e-3 the nonlinear P(k) jitters by ~0.3% between nearby cosmologies, and
-# finite-difference Fisher derivatives move with the step size. An installed
-# CAMB gets the patch only when re-cloned (OVERWRITE_EXISTING_CAMB_CODE=1).
-# Set by default: final-version Fisher forecasts need stable derivatives.
+# Allow two numerical controls under theory.camb.extra_args. For Halofit,
+# halofit_tol controls the search for |sigma(R)-1| (Cocoa default 1e-7).
+# For HMCode, HMCode_sigma_tol controls the sigma(R) integral (default
+# 1e-4). Both affect the smoothness of finite differences. Only the
+# option for the selected model affects its power spectrum.
+# setup_camb.sh applies the matching Python and Fortran patches on a new
+# clone. Rebuild CAMB after patching both files.
 # ------------------------------------------------------------------------------
 export PATCH_CAMB_HALOFIT_TOLERANCE=1
 

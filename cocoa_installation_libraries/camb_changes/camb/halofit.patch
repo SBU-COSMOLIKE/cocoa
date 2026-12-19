@@ -1,32 +1,177 @@
 --- halofit.f90
 +++ halofit.f90
-@@ -319,16 +319,26 @@
+@@ -61,6 +61,10 @@
+     integer, parameter :: halofit_mead2020_feedback=10
+     integer, parameter :: halofit_mead=halofit_mead2016 ! AM Kept for backwards compatability
+     integer, parameter :: halofit_default=halofit_mead2020
++    !VM BEGINS
++    ! HMcode sigma(R) integration keeps the historical default literal precision.
++    REAL(dl), PARAMETER :: acc_sigma_integration=1e-4
++    !VM ENDS
+
+     logical :: HM_verbose = .false.
+
+@@ -70,6 +74,10 @@
+         real(dl) :: HMcode_A_baryon=3.13_dl
+         real(dl) :: HMcode_eta_baryon=0.603_dl
+         real(dl) :: HMcode_logT_AGN=7.8_dl
++        !VM BEGINS
++        real(dl) :: halofit_tol=1e-7_dl
++        real(dl) :: HMCode_sigma_tol=acc_sigma_integration
++        !VM ENDS
+         !!AM - Added these types for HMcode
+         integer, private :: imead !!AM - added these for HMcode, need to be visible to all subroutines and functions
+         real(dl), private :: om_m,om_v,fnu,omm0, acur, w_hf, wa_hf
+@@ -118,6 +126,9 @@
+         REAL(dl) :: A_baryon=3.13
+         REAL(dl) :: eta_baryon=0.603
+         REAL(dl) :: logT_AGN=7.8
++        !VM BEGINS
++        REAL(dl) :: sigma_tol=acc_sigma_integration
++        !VM ENDS
+     END TYPE HM_cosmology
+
+     TYPE HM_tables
+@@ -208,7 +219,9 @@
+     ! HMcode numerical parameters for sigma(R) integration (dominates run time as of Jul 2019)
+     ! AM: Jul 19: Upgraded acc_sigma from 1e-3 to 3e-4
+     ! AM: Sep 20: Upgraded acc_sigma from 3e-4 to 1e-4 to fix problems for some cosmologies
+-    REAL(dl), PARAMETER :: acc_sigma_integration=1e-4 ! Relative accuracy of numerical integration
++    !VM BEGINS
++    ! REAL(dl), PARAMETER :: acc_sigma_integration=1e-4 ! Relative accuracy of numerical integration
++    !VM ENDS
+     REAL(dl), PARAMETER :: alpha_sigma_integration=3. ! Exponent to speed up integration
+     INTEGER, PARAMETER :: iorder_sigma_integration=3  ! Polynomail order for numerical integration
+
+@@ -256,6 +269,10 @@
+     class(TIniFile), intent(in) :: Ini
+
+     this%halofit_version = Ini%Read_Int('halofit_version', halofit_default)
++    !VM BEGINS
++    this%halofit_tol = Ini%Read_Double('halofit_tol', 1e-7_dl)
++    this%HMCode_sigma_tol = Ini%Read_Double('HMCode_sigma_tol', acc_sigma_integration)
++    !VM ENDS
+     IF(this%halofit_version == halofit_mead2020_feedback) THEN
+         this%HMcode_logT_AGN = Ini%Read_Double('HMcode_logT_AGN', 7.8_dl)
+     END IF
+@@ -273,7 +290,18 @@
+     real(dl) a,plin,pq,ph,pnl,rk
+     real(dl) sig,rknl,rneff,rncur,d1,d2
+     real(dl) diff,xlogr1,xlogr2,rmid, h2
+-    integer i
++    !VM BEGINS
++    integer i, iteration
++
++    if (.not. (this%halofit_tol > 0._dl .and. this%halofit_tol < 1._dl)) then
++        call GlobalError('halofit_tol must be finite and between 0 and 1', error_nonlinear)
++        return
++    end if
++    if (.not. (this%HMCode_sigma_tol > 0._dl .and. this%HMCode_sigma_tol < 1._dl)) then
++        call GlobalError('HMCode_sigma_tol must be finite and between 0 and 1', error_nonlinear)
++        return
++    end if
++    !VM ENDS
+
+     !$ if (ThreadNum /=0) call OMP_SET_NUM_THREADS(ThreadNum)
+
+@@ -314,19 +342,27 @@
+                     this%acur = a
+                     xlogr1=-2.0
+                     xlogr2=3.5
+-                    do
++                    !VM BEGINS
++                    do iteration=1,80
++                    !VM ENDS
+                         rmid=(xlogr2+xlogr1)/2.0
                          rmid=10**rmid
                          call wint(CAMB_Pk,itf,rmid,sig,d1,d2)
                          diff=sig-1.0
 -                        if (abs(diff).le.0.001) then
 +                        !VM BEGINS
-+                        ! Cocoa (PATCH_CAMB_HALOFIT_TOLERANCE): the bisection for
-+                        ! the nonlinear scale stops at |sigma(R) - 1| <= 1e-7. With
-+                        ! 1e-3 the stopping point jumps between nearby cosmologies
-+                        ! and shifts P_NL of whole redshift slices by ~0.3%, which
-+                        ! makes finite-difference (Fisher) derivatives noisy.
-+                        !if (abs(diff).le.0.001) then
-+                        if (abs(diff).le.1.d-7) then
++                        if (abs(diff).le.this%halofit_tol) then
++                        !VM ENDS
                              rknl=1./rmid
                              rneff=-3-d1
                              rncur=-d2
                              exit
 -                        elseif (diff.gt.0.001) then
-+                        !elseif (diff.gt.0.001) then
-+                        elseif (diff.gt.1.d-7) then
++                        !VM BEGINS
++                        elseif (diff.gt.this%halofit_tol) then
++                        !VM ENDS
                              xlogr1=log10(rmid)
 -                        elseif (diff.lt.-0.001) then
-+                        !elseif (diff.lt.-0.001) then
-+                        elseif (diff.lt.-1.d-7) then
++                        !VM BEGINS
++                        elseif (diff.lt.-this%halofit_tol) then
++                        !VM ENDS
                              xlogr2=log10(rmid)
                          endif
-+                        !VM ENDS
                          if (xlogr2 < -1.9999) then
-                             !is still linear, exit
+@@ -338,6 +374,12 @@
                              goto 101
+                         end if
+                     end do
++                    !VM BEGINS
++                    if (iteration>80) then
++                        call GlobalError('halofit nonlinear scale bisection did not converge', error_nonlinear)
++                        return
++                    end if
++                    !VM ENDS
+
+                     ! now calculate power spectra for a logarithmic range of wavenumbers (rk)
+
+@@ -596,6 +638,9 @@
+         !Currently this needs to be done at each z (mainly because of scale-dependent growth with neutrinos)
+         !For non-massive-neutrino models this could only be done once, which would speed things up a bit
+         CALL initialise_HM_cosmology(this,j,cosi,CAMB_PK)
++        !VM BEGINS
++        if (global_error_flag/=0) return
++        !VM ENDS
+
+         !Sets the current redshift from the table
+         z=CAMB_Pk%Redshifts(j)
+@@ -1061,6 +1106,9 @@
+     ELSE IF(this%halofit_version==halofit_mead2020_feedback) THEN
+         cosm%logT_AGN = this%HMcode_logT_AGN
+     END IF
++    !VM BEGINS
++    cosm%sigma_tol = this%HMCode_sigma_tol
++    !VM ENDS
+
+     !Write out cosmological parameters if necessary
+     IF(HM_verbose) WRITE(*,*) 'HM_cosmology: Om_m:', cosm%om_m
+@@ -1097,6 +1145,9 @@
+
+     !Fill sigma(r) table
+     CALL fill_sigtab(this,cosm)
++    !VM BEGINS
++    if (global_error_flag/=0) return
++    !VM ENDS
+
+     ! Extract BAO wiggle from P(k)
+     ! AM: TODO: Maybe move this so that it is not done every z
+@@ -2024,6 +2075,9 @@
+
+     END DO
+     !$OMP END PARALLEL DO
++    !VM BEGINS
++    if (global_error_flag/=0) return
++    !VM ENDS
+
+     IF(HM_verbose) WRITE(*,*) 'SIGTAB: sigma_min:', sig(nsig)
+     IF(HM_verbose) WRITE(*,*) 'SIGTAB: sigma_max:', sig(1)
+@@ -2215,9 +2269,13 @@
+     TYPE(HM_cosmology), INTENT(IN) :: cosm
+     REAL(dl), PARAMETER :: tmin=0.
+     REAL(dl), PARAMETER :: tmax=1.
+-    REAL(dl), PARAMETER :: acc=acc_sigma_integration
++    !VM BEGINS
++    ! REAL(dl), PARAMETER :: acc=acc_sigma_integration
++    !VM ENDS
+     INTEGER, PARAMETER :: iorder=iorder_sigma_integration
+
+-    sigma_integral=sqrt(integrate(tmin,tmax,sigma_integrand,r,z,itype,cosm,acc,iorder))
++    !VM BEGINS
++    sigma_integral=sqrt(integrate(tmin,tmax,sigma_integrand,r,z,itype,cosm,cosm%sigma_tol,iorder))
++    !VM ENDS
+
+     END FUNCTION sigma_integral
