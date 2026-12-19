@@ -57,7 +57,6 @@ export IGNORE_CPP_CUBA_INSTALLATION=1
 export IGNORE_FGSPECTRA_CODE=1
 export IGNORE_VELOCILEPTORS_CODE=1
 #export IGNORE_SIMONS_OBSERVATORY_LIKELIHOOD_CODE=1
-export IGNORE_CAMSPEC_LIKELIHOOD_CODE=1
 export IGNORE_LIPOP_LIKELIHOOD_CODE=1
 export IGNORE_HYREC_CODE=1
 #export IGNORE_COSMOREC_CODE=1
@@ -171,7 +170,7 @@ export DES_Y3_URL="https://github.com/SBU-COSMOLIKE/cocoa_des_y3.git"
 export DES_Y3_NAME="des_y3"
 export DES_Y3_GIT_BRANCH="lowrank_fftlog"
 
-export DESXPLANCK_URL="https://git@github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
+export DESXPLANCK_URL="https://github.com/SBU-COSMOLIKE/cocoa_desy1xplanck.git"
 export DESXPLANCK_GIT_NAME="desy1xplanck"
 export DESXPLANCK_GIT_BRANCH="lowrank_fftlog"
 
