@@ -44,7 +44,8 @@ The file names follow five families:
   `delete_link_all_projects.sh` create and remove the symlinks (filesystem
   entries that point at another path) exposing each project inside cobaya;
   `start_all_projects.sh` / `stop_all_projects.sh` run every project's own
-  start and stop script.
+  start and stop script. `compile_all_projects.sh` compiles them, while
+  `setup_cosmolike_projects.sh` and `setup_private_projects.sh` fetch them.
 
 The `test/` folder holds offline tests that read or run every script here
 ([test/README.md](test/README.md)).
@@ -247,19 +248,19 @@ if [ -n "${OVERWRITE_EXISTING_PYSPK_CODE:-}" ]; then
 fi
 
 if [ ! -d "${PACKDIR:?}" ]; then
-  echo "${PACKDIR:?}"
-
   cdfolder "${ECODEF:?}" || return 1;
-
-  "${GIT:?}" clone "${URL:?}" --depth ${GIT_CLONE_MAXIMUM_DEPTH:-1000} \
-    --recursive --no-single-branch "${PACKDIR:?}" \
+  gitclone "${PACKDIR:?}" "${URL:?}" --depth ${GIT_CLONE_MAXIMUM_DEPTH:-1000} \
+    --recursive --no-single-branch \
     >>${OUT1:?} 2>>${OUT2:?} || { error "${EC15:?}"; return 1; }
+fi
 ```
 
 The two guards make a second run harmless. Without the OVERWRITE key, an
 existing clone is kept: the script then checks out the pinned revision,
 fetching it only if the clone lacks it. With the key, the old clone is
-deleted first (`rm -rf` on a `:?`-guarded path) and downloaded again. By default the key is set: `start_cocoa.sh` reads
+deleted first (`rm -rf` on a `:?`-guarded path) and downloaded again.
+`gitclone` retries a failed network clone in a temporary sibling directory,
+then moves the successful clone to `PACKDIR`. By default the key is set: `start_cocoa.sh` reads
 `flags_derived.sh`, which exports `OVERWRITE_EXISTING_ALL_PACKAGES=1`, and
 that cascade sets `OVERWRITE_EXISTING_PYSPK_CODE`. A second run therefore
 downloads the package again unless the user unsets the key.
@@ -314,8 +315,8 @@ export PYSPK_GIT_COMMIT="50737f9295fee75ef2fe97e4bdd284134ed0d474"
 export PYSPK_NAME="pyspk"
 ```
 
-The setup script applies the pin with an `if`/`elif` chain, and the order
-of the chain is the precedence rule: COMMIT beats BRANCH beats TAG. An
+The setup script resolves the requested ref, fetching only when the
+clone lacks it. Its `if`/`elif` chain sets the precedence rule: COMMIT beats BRANCH beats TAG. An
 accidentally exported `PYSPK_GIT_BRANCH="main"` therefore overrides a TAG
 pin and silently unpins the package, which is why exactly one of the three
 should ever be active.
@@ -323,16 +324,30 @@ should ever be active.
 [Adapted from installation_scripts/setup_pyspk.sh]
 
 ```bash
-  if [ -n "${PYSPK_GIT_COMMIT:-}" ]; then
+PYSPK_REQUESTED_REF=""
+if [ -n "${PYSPK_GIT_COMMIT:-}" ]; then
+  PYSPK_REQUESTED_REF="${PYSPK_GIT_COMMIT}"
+elif [ -n "${PYSPK_GIT_BRANCH:-}" ]; then
+  PYSPK_REQUESTED_REF="origin/${PYSPK_GIT_BRANCH}"
+elif [ -n "${PYSPK_GIT_TAG:-}" ]; then
+  PYSPK_REQUESTED_REF="refs/tags/${PYSPK_GIT_TAG}"
+fi
 
-    "${GIT:?}" checkout "${PYSPK_GIT_COMMIT:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error "${EC16:?}"; return 1; }
-(...)
-  elif [ -n "${PYSPK_GIT_BRANCH:-}" ]; then
-(...)
-  elif [ -n "${PYSPK_GIT_TAG:-}" ]; then
-(...)
+if [ -n "${PYSPK_REQUESTED_REF}" ]; then
+  if ! "${GIT:?}" cat-file -e "${PYSPK_REQUESTED_REF}^{commit}" 2>/dev/null; then
+    gitfetch >>${OUT1:?} 2>>${OUT2:?} || { error "PYSPK GIT FETCH"; return 1; }
   fi
+  if [ -n "${PYSPK_GIT_COMMIT:-}" ]; then
+    "${GIT:?}" checkout --detach "${PYSPK_GIT_COMMIT}" \
+      >>${OUT1:?} 2>>${OUT2:?} || { error "${EC16:?}"; return 1; }
+  elif [ -n "${PYSPK_GIT_BRANCH:-}" ]; then
+    "${GIT:?}" checkout -B "${PYSPK_GIT_BRANCH}" "${PYSPK_REQUESTED_REF}" \
+      >>${OUT1:?} 2>>${OUT2:?} || { error "${EC16:?}"; return 1; }
+  else
+    "${GIT:?}" checkout --detach "${PYSPK_REQUESTED_REF}" \
+      >>${OUT1:?} 2>>${OUT2:?} || { error "${EC16:?}"; return 1; }
+  fi
+fi
 ```
 
 ### The ending: return 55

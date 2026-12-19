@@ -68,9 +68,9 @@ The repository also gets a URL/NAME/pin trio. The *pin* freezes the exact versio
 
     [Adapted from Cocoa/set_installation_options.sh shell script]
 
-    export BFMT_THEORY_URL="https://github.com/CosmoLike/cocoa_baryonic_feedback_models_theory.git"
+    export BFMT_THEORY_URL="https://github.com/SBU-COSMOLIKE/cocoa_baryonic_feedback_models_theory.git"
     export BFMT_NAME="baryon_suppression"    # the folder name inside external_modules/code
-    export BFMT_GIT_TAG="v1.0"               # team-owned repository: pinned by TAG
+    export BFMT_GIT_BRANCH="main"             # team-owned repository: pinned by branch
 
     (...)
 
@@ -127,7 +127,7 @@ The scripts `setup_cocoa.sh` and `compile_cocoa.sh` execute a declared list of s
 
     [Adapted from Cocoa/setup_cocoa.sh shell script]
 
-    declare -a TSCRIPTS=(
+    declare -a THEORY=(
                          (...)
 
                          "setup_bfmt.sh"
@@ -275,7 +275,7 @@ Finally, what if the user wants to skip CAMB or CLASS compilation? In this case,
 
 ## :interrobang: FAQ: What about installing Polychord and Velocileptors? <a name="appendix_new_polychord"></a> 
 
-The shell script `set_installation_options.sh` provides the following keys that manage the download and compilation of Polychord and Velocileptor.
+The shell script `set_installation_options.sh` provides the following keys that manage the download and compilation of Polychord and Velocileptors.
 
     [Adapted from Cocoa/set_installation_options.sh shell script]
     
@@ -350,7 +350,7 @@ and
 
     cp "${ROOTDIR:?}"/installation_scripts/compile_camb.sh "${ROOTDIR:?}"/installation_scripts/compile_cambq.sh
 
-**Step :two::** Modify the name of the environmental variables `CAMB_URL`, `CAMB_NAME`, and `CAMB_GIT_COMMIT` on `setup_cambq.sh` shell script.
+**Step :two::** Modify the `CAMB_*` keys in `setup_cambq.sh` to `CAMBQ_*`.
 
     [Adapted from Cocoa/installation_scripts/setup_cambq.sh shell script]
   
@@ -381,12 +381,12 @@ and
 
 **Step :three::** Modify the name of the environmental variable `CAMB_NAME` on `compile_cambq.sh` shell script.
 
-    [Adapted from Cocoa/installation_scripts/setup_cambq.sh shell script]
+    [Adapted from Cocoa/installation_scripts/compile_camb.sh shell script]
     
     #FOLDER="${CAMB_NAME:-"CAMB"}"   # Original line - commented
-    FOLDER="${CAMBQ_NAME:-"CAMB"}"  
+    FOLDER="${CAMBQ_NAME:-"CAMBQ"}"
 
-**Step :four::** Add the environmental variables `CAMB_URL`, `CAMB_NAME`, and `CAMB_GIT_COMMIT` to `set_installation_options.sh`. This is optional if `setup_cambq.sh` and `compile_cambq.sh` provide default reasonable values for these variables. 
+**Step :four::** Add the environmental variables `CAMBQ_URL`, `CAMBQ_NAME`, and `CAMBQ_GIT_COMMIT` to `set_installation_options.sh`. This is optional if `setup_cambq.sh` and `compile_cambq.sh` provide default reasonable values for these variables.
 
     [Adapted from Cocoa/set_installation_options.sh shell script]
 
@@ -403,18 +403,18 @@ and
 
     [Adapted from Cocoa/setup_cocoa.sh shell script]
 
-    declare -a TSCRIPTS=("setup_core_packages.sh" 
+    declare -a THEORY=("setup_camb.sh"
                          
                          (...)
                          
                          "setup_velocileptors.sh"
-                         "setup_cambq.sh) 
+                         "setup_cambq.sh")
 
 **Step :six::** Add `compile_cambq.sh` to the list of files run by `compile_cocoa.sh` as shown below.
 
     [Adapted from Cocoa/compile_cocoa.sh shell script]
 
-    declare -a TSCRIPTS=("compile_camb.sh"
+    declare -a THEORY=("compile_camb.sh"
                          
                          (...)
                          
@@ -434,7 +434,7 @@ Adding additional patches to the default CAMB/CLASS is pretty straightforward. H
 
 **Step :one::** Copy and save the new patch files to `cocoa_installation_libraries/camb_changes`. 
 
-**Step :two::** Modify the `setup_cambq.sh` shell script as shown below
+**Step :two::** Modify the `setup_camb.sh` shell script as shown below
 
     [Adapted from Cocoa/installation_scripts/setup_camb.sh shell script]
 
@@ -467,7 +467,7 @@ Adding additional patches to the default CAMB/CLASS is pretty straightforward. H
 > [!NOTE]
 > Right below these arrays, a `case "$(uname -s)"` switch re-declares `TFILEP` per platform, so a patch that must differ between Linux and macOS gets one file per system. The fourth CAMB patch is the current example: `Makefile_main.patch` on Linux and `Makefile_main_osx.patch` on macOS.
                      
-## Understanding CAMB's patches (developers only :bangbang: :scream: ☠️ :bangbang: ) <a name="appendix_patch_camb"></a> 
+## Understanding CAMB's patches <a name="appendix_patch_camb"></a>
 
 To start, we show the current list of CAMB patches below.
     
@@ -476,10 +476,15 @@ To start, we show the current list of CAMB patches below.
     cocoa_installation_libraries/camb_changes/forutils/Makefile_compiler.patch
     cocoa_installation_libraries/camb_changes/fortran/Makefile_main.patch
     cocoa_installation_libraries/camb_changes/fortran/Makefile_main_osx.patch
+    cocoa_installation_libraries/camb_changes/camb/halofit.patch
+    cocoa_installation_libraries/camb_changes/camb/nonlinear.patch
+
+The last two patches apply when `PATCH_CAMB_HALOFIT_TOLERANCE` is set.
+They change the HMCode tolerance fields in `halofit.f90` and `nonlinear.py`.
 
 Below, we explain what these patches do.
 
-**:one: Patch [camb/_compilers.patch](../../../cocoa_installation_libraries/camb_changes/camb/_compilers.patch)**: This patch modifies the Python function`get_gfortran_version` located in the file `camb/_compilers.py`. 
+**:one: Patch [camb/_compilers.patch](../../../cocoa_installation_libraries/camb_changes/camb/_compilers.patch)**: This patch modifies the Python function `get_gfortran_version` located in the file `camb/_compilers.py`.
     
     [Adapted from Cocoa/external_modules/code/CAMB/camb/_compilers.py]
     
@@ -590,7 +595,7 @@ Below, we explain what these patches do.
       LIBLINK += "$(ROOTDIR)/.local/lib/libhyrec.a" -lhyrec -lm
     endif
 
-## Understanding CLASS's patches (developers only :bangbang: :scream: ☠️ :bangbang:) <a name="appendix_patch_class"></a> 
+## Understanding CLASS's patches <a name="appendix_patch_class"></a>
 
 To start, we show the current list of CLASS patches below.
     
@@ -629,6 +634,3 @@ Below, we explain what these patches do.
     #    stderr=sbp.PIPE).communicate()[1]             # Original line - commented
     #if b"mvec" not in MVEC_STRING:                    # Original line - commented
     #    liblist += ["mvec","m"]                       # Original line - commented
-
-
-

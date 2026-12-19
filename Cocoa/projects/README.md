@@ -11,13 +11,6 @@
  
 ## The Projects Folder <a name="appendix_projects_folder"></a> 
 
-Current project examples cap the sampled primordial power amplitude at
-`As_1e9 = 3.5`, meaning `A_s = 3.5e-9`. A project sampling
-`logA = ln(1e10 A_s)` uses the equivalent maximum `ln(35)`.
-Tighter scientific priors remain unchanged. Fixed fiducial amplitudes and
-saved historical test configurations are not sampling-prior defaults.
-
-
 The `projects` folder includes all the projects linked to Cosmolike; they can also help organize general investigations, even if they don't use Cosmolike directly. Projects that utilize Cosmolike need to have more or less the following structure, taken from the LSST_Y1 project (repository `cocoa_lsst_y1`)
 
     +-- cocoa_lsst_y1
@@ -70,24 +63,34 @@ The `projects` folder includes all the projects linked to Cosmolike; they can al
     |    +-- mcmc
     |    |   +-- EXAMPLE_MCMC1.yaml
 
+Current project examples cap the sampled primordial power amplitude at
+`As_1e9 = 3.5`, meaning `A_s = 3.5e-9`. A project sampling
+`logA = ln(1e10 A_s)` uses the equivalent maximum `ln(35)`.
+Tighter scientific priors remain unchanged. Fixed fiducial amplitudes and
+saved historical test configurations are not sampling-prior defaults.
+
 > [!Note]
 > The `tests` folder holds the project's pytest unit tests in two folders. The tests in `tests/data_vector/` compare the likelihoods against SHA-256-pinned references stored in `tests/frozen`, so they detect unintended changes to the code, the data files, or the environment. The tests in `tests/covariance/` check the covariance calculation and need the optional covariance build. Each project's `tests/README.md` documents both and how to run them.
 
 > [!Note]
 > Projects should be hosted on independent GitHub repositories. By convention, the Cosmolike Organization adds the prefix `cocoa_` to all Cobaya-Cosmolike projects. For instance, the repository `cocoa_XXX` targets project `XXX`. 
 
-The projects below are registered in `set_installation_options.sh`. Each one ships data-vector notebooks and `EXAMPLE_EVALUATE_COVARIANCE.ipynb`, which needs the optional covariance build. The notebook in the last column applies the baryonic-feedback models of the `bfmt` theory block to the project's data vector and compares each model with the feedback-free prediction. It needs `bfmt` and its emulators: keep `IGNORE_BFMT_CODE`, `IGNORE_PYSPK_CODE`, `IGNORE_BCEMU_CODE`, `IGNORE_FBRE_CODE` and `IGNORE_BACCOEMU_CODE` commented in `set_installation_options.sh` (their default).
+The projects below are registered in `set_installation_options.sh`. Their READMEs list the available data-vector and covariance notebooks. Covariance generation is enabled by default for registered projects. Where a notebook is listed, it applies the baryonic-feedback models of the `bfmt` theory block to the project's data vector and compares each model with the feedback-free prediction. Those notebooks need `bfmt` and its emulators. Keep `IGNORE_BFMT_CODE`, `IGNORE_PYSPK_CODE`, `IGNORE_BCEMU_CODE`, `IGNORE_FBRE_CODE` and `IGNORE_BACCOEMU_CODE` commented in `set_installation_options.sh` (their default).
 
-| Project | Notebook with the `bfmt` feedback study |
+Table 1. Registered projects and their baryonic-feedback examples.
+
+| Project | Feedback example or note |
 |---|---|
 | lsst_y1 | `EXAMPLE_EVALUATE3.ipynb` |
 | desy1xplanck | `EXAMPLE_EVALUATE1.ipynb` |
 | roman_real | `EXAMPLE_EVALUATE3.ipynb` |
+| des_3pcf | See the project README, section "Baryonic feedback". |
+| lssty1xdesi | `EXAMPLE_EVALUATE1.yaml` has a commented `bfmt` block. |
 | des_y3 | `EXAMPLE_EVALUATE2.ipynb` |
 | roman_fourier | `notebooks/RomanFourierDataVector.ipynb` |
 | roman_kl | `EXAMPLE_EVALUATE1.ipynb` |
 | des_cluster | `EXAMPLE_EVALUATE2.ipynb` |
-| des_y6 | `EXAMPLE_EVALUATE1.ipynb` |
+| des_y6 | See the project README, section "External baryonic feedback cases". |
 
 ## :interrobang: FAQ: How do we download and run Cosmolike projects? <a name="appendix_projects_download_run_cosmolike"></a> 
 
@@ -97,20 +100,22 @@ Cocoa's `set_installation_options.sh` shell script includes instructions to inst
 
      [Adapted from Cocoa/set_installation_options.sh shell script]
      #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
-     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
+     #export IGNORE_COSMOLIKE_DES_Y3_CODE=1
      #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
-     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+     #export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
      #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
-     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
-     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
+     #export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+     #export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
      # WARNING: des_y6 is not production ready.
-     export IGNORE_COSMOLIKE_DES_Y6_CODE=1
+     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
      (...)
-     export ROMAN_REAL_URL="https://github.com/CosmoLike/cocoa_roman_real.git"
+     export ROMAN_REAL_URL="https://github.com/SBU-COSMOLIKE/cocoa_roman_real.git"
      export ROMAN_REAL_NAME="roman_real"
-     export ROMAN_REAL_GIT_TAG="v5.09"
+     export ROMAN_REAL_GIT_BRANCH="lowrank_fftlog"
 
-Each released project is pinned to a tag. To select another revision, set only one of its `GIT_COMMIT`, `GIT_BRANCH` or `GIT_TAG` keys: a commit takes precedence over a branch, and a branch over a tag; with none set, Cocoa clones the repository's default branch. DES Y6 is not production ready; its key block pins a tag like the released projects.
+Each project declares its own revision key. Roman real uses a branch in this checkout. To select another revision, set only one of its `GIT_COMMIT`, `GIT_BRANCH` or `GIT_TAG` keys: a commit takes precedence over a branch, and a branch over a tag; with none set, Cocoa clones the repository's default branch. DES Y6 is not production ready, and its key block selects the `lowrank_fftlog` branch.
 
 > [!NOTE]
 > The script `setup_cosmolike_projects.sh` also honors the key below. If it is set, Cocoa deletes and clones again any existing project folder (dangerous: possible loss of uncommitted work). If it is unset, users must manually delete a cosmolike project folder to force Cocoa to download it again.
@@ -189,7 +194,7 @@ If users want to make a particular Cosmolike project widely available in Cocoa, 
     (...)
     #export IGNORE_COSMOLIKE_XXX_CODE=1
     (...)
-    export IGNORE_COSMOLIKE_XXX_COVARIANCE=1
+    #export IGNORE_COSMOLIKE_XXX_COVARIANCE=1
     (...)
     export XXX_URL="https://github.com/.../cocoa_XXX.git"
     export XXX_NAME="XXX"
@@ -197,7 +202,7 @@ If users want to make a particular Cosmolike project widely available in Cocoa, 
     #export XXX_GIT_COMMIT="abc"
     #export XXX_GIT_TAG="v4.0"
 
-Set at most one of the three pin keys; the precedence rule of [Part I](#appendix_projects_download_setconfig) applies. The `IGNORE_COSMOLIKE_XXX_COVARIANCE` key matters only when the project's `interface/MakefileCosmolike` reads it, as the LSST Y1 one does: it keeps covariance generation out of the default build.
+Set at most one of the three pin keys; the precedence rule of [Part I](#appendix_projects_download_setconfig) applies. The `IGNORE_COSMOLIKE_XXX_COVARIANCE` key matters only when the project's `interface/MakefileCosmolike` reads it, as the LSST Y1 one does: uncommenting it keeps covariance generation out of the build.
 
 **Step :two:**: Add all new defined environment keys to `flags_impl_unset_keys.sh` 
     
@@ -444,11 +449,9 @@ and
 > The script also deletes the data-vector emulators (`emulators/` folder) and the `EXAMPLE_EMUL_*` examples that load them, since they were trained on LSST-Y1 data vectors and are untransferable. The hybrid `EXAMPLE_EMUL2_*` examples emulate only Boltzmann outputs, so they are kept and renamed.
 
 > [!Note]
-> The script deletes the entire `tests/` folder rather than renaming it. The test suite is pinned to the donor survey far beyond its file names: frozen SHA-256 references of LSST-Y1 data, survey-specific example tables, scale-cut datasets, parameter points and masks in `tests/cocoa_test_utils.py`, and measured tables and figures in its READMEs. A mechanical rename produces a suite that looks transferred but silently checks the wrong survey — worse than no suite. Porting the tests is judgment work best done by an AI assistant: point yours (for example, Claude Code) at the recipe written for it,
->
->     external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/references/project_test_transfer.md
->
-> review the suite it builds, regenerate the frozen references it describes, and check the printed chi2 values before committing them.
+> The script deletes the donor `tests/` folder because its frozen
+> references, masks, example points and measured results belong to LSST Y1.
+> Write tests for the new survey before using its likelihood for inference.
 
 > [!Note]
 > The script also renames the survey parameter prefix in the header line of the `EXAMPLE_MCMC*.covmat` proposal covariances and the Git LFS pattern in `.gitattributes`, and it replaces the top-level `README.md` — which documents the old survey's releases and pinned keys — with a stub for the new project to fill in. It does not process the `covariance/` folder: after a run, `grep -rli "lsst" .` and `find . -iname "*lsst*"` inside the new project still list files there. Rename them as in the hard way below ([covariance folder](#appendix_projects_new_hard_covariance)) and remove the `__pycache__` folders the script leaves at the top level and in `covariance/` (see the [final cleanup](#appendix_projects_new_hard_cleanup)); the [final check](#appendix_projects_new_hard_check) then returns nothing.
@@ -542,7 +545,7 @@ and remove any previously compiled dynamic library
     
 **Step 3** Change the newly created file `cosmolike_xxx_interface.py` following the instructions below
 
-    [adapted from Cocoa/projects/lsst_y1/interface/cosmolike_xxx_interface.py]
+    [adapted from Cocoa/projects/lsst_y1/interface/cosmolike_lsst_y1_interface.py]
     def __bootstrap__():
         (...)
         __file__ = pkg_resources.resource_filename(__name__,'cosmolike_lsst_y1_interface.so') # delete this line
@@ -787,7 +790,7 @@ Users should perform similar changes to `EXAMPLE_EVALUATE[2-5].yaml` and `EXAMPL
 Finally, users can perform the required replacements by running the following commands.
 
     cd "${ROOTDIR:?}"/projects/xxx/
-    for f in EXAMPLE_EVALUATE*.yaml EXAMPLE_MCMC*.yaml; do
+    for f in EXAMPLE_EVALUATE*.yaml mcmc/EXAMPLE_MCMC*.yaml; do
         sed --in-place --regexp-extended "s@lsst_y1@xxx@g" "${f}"
         sed --in-place --regexp-extended "s@LSST@XXX@g" "${f}"
     done
@@ -795,7 +798,7 @@ Finally, users can perform the required replacements by running the following co
 **Step 2:** Adapt the hybrid emulator examples (`EXAMPLE_EMUL2_*.yaml`). These examples emulate only the Boltzmann outputs, and the associated networks are stored on `external_modules/data/emultrf` (not in the project folder), so they remain valid on a new survey. Users can apply the same substitutions shown in the previous step by running the commands below.
 
     cd "${ROOTDIR:?}"/projects/xxx/
-    for f in EXAMPLE_EMUL2_*.yaml; do
+    for f in mcmc/EXAMPLE_EMUL2_*.yaml; do
         sed --in-place --regexp-extended "s@lsst_y1@xxx@g" "${f}"
         sed --in-place --regexp-extended "s@LSST@XXX@g" "${f}"
     done
@@ -803,7 +806,7 @@ Finally, users can perform the required replacements by running the following co
 **Step 3:** Rename the survey prefix in three files that are easy to miss: the header line of the `EXAMPLE_MCMC*.covmat` proposal covariances names the sampled parameters (a mismatch with the renamed yamls silently degrades the proposal), and `.gitattributes` carries the Git LFS pattern of the covariance data file (a stale pattern lets the new large file escape LFS tracking).
 
     cd "${ROOTDIR:?}"/projects/xxx/
-    sed --in-place --regexp-extended "s@LSST@XXX@g" EXAMPLE_MCMC*.covmat
+    sed --in-place --regexp-extended "s@LSST@XXX@g" mcmc/EXAMPLE_MCMC*.covmat
     sed --in-place --regexp-extended "s@lsst_y1@xxx@g" .gitattributes
 
 The third file is the top-level `README.md`: it documents the old survey (releases, pinned installation keys, data provenance), so none of it transfers. Replace it with the new project's own documentation rather than renaming it.
@@ -826,18 +829,18 @@ The covariance folder holds the survey module `lsst_y1_covariance.py`, the comma
 
 ### Changes in the `Cocoa/projects/xxx/tests` folder <a name="appendix_projects_new_hard_tests"></a>
 
-Do not rename the test suite. It is pinned to the donor survey far beyond its file names: frozen SHA-256 references of LSST-Y1 data (`frozen/`, `manifest_sha256.json`), survey-specific example tables, scale-cut datasets, parameter points and masks in `tests/cocoa_test_utils.py`, and measured tables and figures in its READMEs. Sed substitutions produce a suite that looks transferred but silently checks the wrong survey — worse than no suite, because it manufactures false confidence.
+Do not rename the donor tests. Their frozen references, example tables,
+scale cuts, parameter points and masks describe LSST Y1. A new survey needs
+its own checks of the data vector, covariance and likelihood.
 
 **Step 1:** Delete the donor's testing folder.
 
     PRJ="${ROOTDIR:?}/projects/xxx"
     rm -rf "${PRJ:?}"/tests
 
-**Step 2:** Recreate the suite for the new survey with an AI assistant. Transferring the tests is judgment work — choosing the new example configurations, scale cuts, parameter points, masks and study settings, then regenerating and reviewing the frozen references — and the recipe written for an assistant (for example, Claude Code) lives in the shared cosmolike core:
-
-    external_modules/code/cosmolike_core/.claude/skills/cosmolike-dev/references/project_test_transfer.md
-
-Point your assistant at that file once the new survey's data files, likelihoods and covariance adapter are in place. The recipe walks it through the shared test harness, the project shim, the frozen-reference regeneration, and the acceptance gates; your job is to review the chi2 values it prints before committing them as the new references, and to confirm the full suite passes.
+**Step 2:** Use the LSST Y1 project's tests guide to identify the checks
+that apply to the new survey. Supply the new survey's input data, examples,
+parameter points and expected results before trusting a test outcome.
 
 ### Final cleanup <a name="appendix_projects_new_hard_cleanup"></a>
 
@@ -852,7 +855,7 @@ The data-vector emulators stored on `projects/xxx/emulators`, and the `EXAMPLE_E
     rm -f "${PRJ:?}"/chains/*.txt "${PRJ:?}"/chains/*.progress
     rm -f "${PRJ:?}"/chains/*.covmat "${PRJ:?}"/chains/*.locked
     rm -f "${PRJ:?}"/chains/*.checkpoint "${PRJ:?}"/chains/*.pyc
-    rm -f "${PRJ:?}"/chains/*.py. "${PRJ:?}"/chains/*.yaml.
+    rm -f "${PRJ:?}"/chains/*.py "${PRJ:?}"/chains/*.yaml
     rm -f "${PRJ:?}"/chains/*.input.yaml "${PRJ:?}"/chains/*.updated.yaml
     rm -rf "${PRJ:?}"/scripts/random_scripts_used_by_dev
     rm -rf "${PRJ:?}"/interface/__pycache__ "${PRJ:?}"/likelihood/__pycache__

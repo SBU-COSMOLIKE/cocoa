@@ -8,31 +8,33 @@
 3. [Installation and Compilation of external modules](#cobaya_base_code)
 4. [Running Examples](#cobaya_base_code_examples)
 5. [Running ML emulators](#cobaya_base_code_examples_emul)
-6. [Creating Cosmolike projects (external readme)](Cocoa/projects/)
-7. [Integrating external codes as Cobaya theory blocks (external readme)](Cocoa/external_modules/code/)
-8. [Credits](#appendix_proper_credits)
+6. [Running Hybrid Cosmolike-ML emulators](#cobaya_base_code_examples_emul2)
+7. [Creating Cosmolike projects (external readme)](Cocoa/projects/)
+8. [Integrating external codes as Cobaya theory blocks (external readme)](Cocoa/external_modules/code/)
+9. [Credits](#appendix_proper_credits)
 
 ### Common questions raised by developers
 
-9. [Appendices about Conda](#appendix_conda)
+10. [Appendices about Conda](#appendix_conda)
     1. [FAQ: How can users install Conda?](#overview_miniforge)
     2. [FAQ: How can users install the Cocoa Conda environment via conda-lock (better reproducibility)?](#install_conda_env_condalock)
     3. [FAQ: How can users deal with Conda conflicts (macOS): a possible solution](#macos_solve_conda_conficts)
-10. [Appendices about Git](#appendix_git)
+11. [Appendices about Git](#appendix_git)
     1. [FAQ: How can developers develop from a Git tag?](#dev_from_tag)
     2. [FAQ: How can developers push changes to the Cocoa main branch?](#push_main)
-11. [Appendices about Cocoa run](#appendix_cocoa_run)    
+12. [Appendices about Cocoa run](#appendix_cocoa_run)
     1. [FAQ: How can users debug Cocoa Installation? Suggested steps](#running_wrong)
     2. [FAQ: How can users compile a single external module (not involving Cosmolike)?](#appendix_compile_separately)
     3. [FAQ: How can users install Cosmolike projects?](#appendix_compile_cosmolike_separately)
     4. [FAQ: How can users run Cocoa with Docker?](#appendix_jupyter_whovian)
     5. [FAQ: How can users set the appropriate environment for ML?](#ml_emulators)
-12. [Advanced Appendices](#appendix_additional)
+13. [Advanced Appendices](#appendix_additional)
     1. [FAQ: How can users download additional likelihood data? (external readme)](Cocoa/external_modules/data)
     2. [FAQ: Where do users find common FAQs about external modules? (external readme)](Cocoa/external_modules/code)
     3. [FAQ: Where do users find common FAQs about Cosmolike? (external readme)](Cocoa/projects/)
     4. [FAQ: Note on Planck-2018 low-ell SimAll EE and Gibbs TT likelihoods?](#planck2018lowell)
     5. [FAQ: How can users deal with pip getting stuck during installation (Linux): a possible cause](#pip_ngc_nvidia)
+    6. [Retrying Git downloads](#retrying_git_downloads)
 
 # Overview <a name="overview"></a>
 
@@ -147,7 +149,7 @@ Code compilation is CPU-intensive; therefore, running  `compile_cocoa.sh` on a c
 Users can now proceed to **the next section**.
 
 > [!NOTE]
-When rerunning `setup_cocoa.sh`, Cocoa will not redownload previously installed packages. 
+> When rerunning `setup_cocoa.sh`, Cocoa will not redownload previously installed packages.
 > To force this behavior, use `--soft`, `--hard`, `--aggressive`, `--extreme`, or `--purge` flags.
 >
 > - --soft: force new download of the `THEORY` and `ML` script blocks (it spares `cosmolike_core` and all projects)
@@ -158,7 +160,7 @@ When rerunning `setup_cocoa.sh`, Cocoa will not redownload previously installed 
 >
 
 > [!NOTE]
-When rerunning `compile_cocoa.sh`, Cocoa will not recompile previously compiled packages, except for cosmolike projects. 
+> When rerunning `compile_cocoa.sh`, Cocoa will not recompile previously compiled packages, except for cosmolike projects.
 > To force this behavior, use `--soft`, `--hard` or `--aggressive` flags. 
 >
 > - --soft: recompile `THEORY`, `ML` script blocks and all `Cosmolike Projects`. 
@@ -240,7 +242,7 @@ Users will see a terminal like this: `$(cocoa)(.local)`. *This is a feature, not
 
 ## Examples involving Cosmolike
 
-Cocoa provides several Cosmolike projects, not all of which are installed by default. To activate them, please refer to the appendix [FAQ: How can users compile external modules?](#appendix_compile_separately).
+Cocoa enables its registered Cosmolike projects by default. To change that selection, see [FAQ: How can users install Cosmolike projects?](#appendix_compile_cosmolike_separately).
 
  **Step :three:**: The folder `projects/lsst_y1` contains a dozen examples involving different combinations of two-point correlation functions. So, run the `cobaya-run` on the first example following the commands below.
 
@@ -276,7 +278,7 @@ Cocoa provides several Cosmolike projects, not all of which are installed by def
 
 ### Running Jupyter Notebooks
 
-Assuming Cocoa is installed on a local (not remote!) machine, type the command below after step 2️⃣ to run Jupyter Notebooks.
+Assuming Cocoa is installed on a local (not remote!) machine, type the command below after step :two: to run Jupyter Notebooks.
 
      jupyter notebook --no-browser --port=8888
 
@@ -292,22 +294,22 @@ Assuming Cocoa is installed on a local (not remote!) machine, type the command b
  
      [... NotebookApp] or http://127.0.0.1:8888/?token=XXX
 
- The project `lsst-y1` contains Jupyter notebook examples located at `projects/lsst_y1`.
+ The project `lsst_y1` contains Jupyter notebook examples located at `projects/lsst_y1`.
 
 # Running ML emulators <a name="cobaya_base_code_examples_emul"></a>
 
-Cocoa contains a few transformer- and CNN-based neural network emulators capable of simulating the CMB, cosmolike outputs, matter power spectrum, and distances. We provide a few scripts that exemplify their API. To run them, users ensure the following lines are commented out in `set_installation_options.sh` before running the `setup_cocoa.sh` and `compile_cocoa.sh`. *By default, these lines should be commented out, but it is worth checking*.
+Cocoa contains a few transformer- and CNN-based neural network emulators capable of simulating the CMB, cosmolike outputs, matter power spectrum, and distances. We provide a few scripts that exemplify their API. Before running `setup_cocoa.sh` and `compile_cocoa.sh`, comment out the skip keys for the packages each example needs. The `IGNORE_LIPOP_LIKELIHOOD_CODE` and `IGNORE_LIPOP_CMB_DATA` keys are active by default. Comment them to install LiPOP and its data. Check the other keys against `set_installation_options.sh` for the examples you plan to run.
 
       [Adapted from Cocoa/set_installation_options.sh shell script] 
-      # insert the # symbol (i.e., unset these environmental keys in `set_installation_options.sh`)
+      # Comment a skip key to install that package. The block shows current defaults.
       #export IGNORE_EMULTRF_CODE=1              #SaraivanovZhongZhu (SZZ) transformer/CNN-based emulators
       #export IGNORE_EMULTRF_DATA=1            
-      #export IGNORE_LIPOP_LIKELIHOOD_CODE=1     # to run EXAMPLE_EMUL_(EVALUATE/MCMC/NAUTILUS/EMCEE1).yaml
-      #export IGNORE_LIPOP_CMB_DATA=1           
+      export IGNORE_LIPOP_LIKELIHOOD_CODE=1     # to run EXAMPLE_EMUL_(EVALUATE/MCMC/NAUTILUS/EMCEE1).yaml
+      export IGNORE_LIPOP_CMB_DATA=1
       #export IGNORE_ACTDR6_CODE=1               # to run EXAMPLE_EMUL_(EVALUATE/MCMC/NAUTILUS/EMCEE1).yaml
       #export IGNORE_ACTDR6_DATA=1         
-      #export IGNORE_NAUTILUS_SAMPLER_CODE=1     # to run PROJECTS/EXAMPLE/EXAMPLE_EMUL_NAUTILUS1.py
-      #export IGNORE_POLYCHORD_SAMPLER_CODE=1    # to run PROJECTS/EXAMPLE/EXAMPLE_EMUL_POLY1.yaml
+      #export IGNORE_NAUTILUS_SAMPLER_CODE=1     # to run projects/example/EXAMPLE_EMUL_NAUTILUS1.py
+      #export IGNORE_POLYCHORD_SAMPLER_CODE=1    # to run projects/example/EXAMPLE_EMUL_POLY1.yaml
       #export IGNORE_GETDIST_CODE=1              # to run EXAMPLE_TENSION_METRICS.ipynb
       #export IGNORE_TENSIOMETER_CODE=1          # to run EXAMPLE_TENSION_METRICS.ipynb
 
@@ -403,8 +405,7 @@ Now, users must follow all the steps below.
 >    The minimization, profile and Nautilus pool reserves one MPI rank as
 >    coordinator; the remaining ranks evaluate the model.
 
-The `Nautilus`, `Minimizer`, `Profile`, and `Emcee` scripts below contain an internally defined `yaml_string` that specifies priors, 
-likelihoods, and the theory code, all following Cobaya Conventions.
+Most `Nautilus`, `Minimizer`, `Profile`, and `Emcee` examples define a `yaml_string` in Python. `EXAMPLE_EMUL_NAUTILUS1.py` instead reads `projects/example/EXAMPLE_EMUL_NAUTILUS1.yaml` through the shared Nautilus driver.
 
 - **Nautilus**:
 
@@ -503,7 +504,7 @@ likelihoods, and the theory code, all following Cobaya Conventions.
   Therefore, `Emcee` seems well-suited for cases where the evaluation of a single cosmology is time-consuming (and there is no slow/fast decomposition).
 
 > [!NOTE]
-> What if the user runs an `Emcee` chain with `maxeval` insufficient for convergence? `Emcee` creates a checkpoint at `chains/outroot.h5`.
+> What if the user runs an `Emcee` chain with `--maxfeval` insufficient for convergence? `Emcee` creates a checkpoint at `chains/outroot.h5`.
 
 - **Sampler Comparison**
 
@@ -700,8 +701,8 @@ likelihoods, and the theory code, all following Cobaya Conventions.
 >	  export COSMOPOWER_GIT_COMMIT="f70fc789426847eed996d707ec67a3a93d74bbc3"
 >     (...)
 >     # Edit below if you have your own set of CosmoPower Emulators
->     export COSMOPOWER_URL_DATA="https://github.com/cosmopower-organization/jense_2024_emulators.git"
->     export COSMOPOWER_URL_DATA_COMMIT="4317635eed70289ee1ec6b3df828027173071e36"
+>     export COSMOPOWER_DATA_URL="https://github.com/cosmopower-organization/jense_2024_emulators.git"
+>     export COSMOPOWER_DATA_URL_COMMIT="4317635eed70289ee1ec6b3df828027173071e36"
 
 # Running Hybrid Cosmolike-ML emulators <a name="cobaya_base_code_examples_emul2"></a>
 
@@ -737,7 +738,7 @@ Now, users must follow all the steps below.
   
         export CUDA_VISIBLE_DEVICES=""
 
- **Step :four:** Run `cobaya-run` on the first emulator example, following the commands below (here we only provide lsst-y1 examples).
+ **Step :four:** Run `cobaya-run` on the first emulator example, following the commands below (here we only provide lsst_y1 examples).
 
 - **One model evaluation**:
 
@@ -801,9 +802,9 @@ Details on the matter power spectrum emulator designs will be presented in the e
 
 The following is not an exhaustive list of the codes we use/download/adopt
 
-- [Cobaya](https://github.com/CobayaSampler) is a framework developed by Dr. Jesus Torrado and Prof. Anthony Lewis
+- [Cobaya](https://github.com/CobayaSampler) is a framework developed by Dr. Jesus Torrado and Prof. Antony Lewis
 - [Cosmolike](https://github.com/CosmoLike) is a framework developed by Prof. Elisabeth Krause and Prof. Tim Eifler
-- [CAMB](https://github.com/cmbant/CAMB) is a Boltzmann code developed by Prof. Anthony Lewis
+- [CAMB](https://github.com/cmbant/CAMB) is a Boltzmann code developed by Prof. Antony Lewis
 - [CLASS](https://github.com/lesgourg/class_public) is a Boltzmann code developed by Prof. Julien Lesgourgues and Dr. Thomas Tram
 - [Polychord](https://github.com/PolyChord/PolyChordLite) is a sampler code developed by Dr. Will Handley, Prof. Lasenby, and Prof. M. Hobson
 - [CLIK](https://github.com/benabed/clik) is the likelihood code used to analyze Planck and SPT data, maintained by Prof. Karim Benabed
@@ -856,7 +857,7 @@ and
 
 After that, the `conda` command will be available.
 
-## :interrobang: FAQ: How can users install the Cocoa Conda conda env via conda-lock? <a name="install_conda_env_condalock"></a>
+## :interrobang: FAQ: How can users install the Cocoa Conda environment via conda-lock? <a name="install_conda_env_condalock"></a>
 
 We advise users to maintain *exact reproducibility* (across time) of the Cocoa conda environment by installing it via `conda-lock`, following the slightly more convoluted instructions below.
 
@@ -872,11 +873,11 @@ and
 
    - Linux
   
-         wget https://raw.githubusercontent.com/CosmoLike/cocoa/refs/tags/v5.10/cocoapy311-linux.yml
+         wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/tags/v5.10/cocoapy311-linux.yml
 
    - macOS (arm)
      
-         wget https://raw.githubusercontent.com/CosmoLike/cocoa/refs/tags/v5.10/cocoapy311-osxarm.yml
+         wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/tags/v5.10/cocoapy311-osxarm.yml
 
 **Step :three:** Create the conda environment
 
@@ -910,7 +911,7 @@ and
 
 and
 
-     wget https://raw.githubusercontent.com/CosmoLike/cocoa/refs/tags/v5.10/cocoapy311-osxarm-loose.yml
+     wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/tags/v5.10/cocoapy311-osxarm-loose.yml
 
 **Step :three:** Create the cocoa conda env using a looser yml (note: slightly modified conda command)
 
@@ -1049,7 +1050,7 @@ and
       # ------------------------------------------------------------------------------
       export COCOA_OUTPUT_VERBOSE=1
       #export COCOA_OUTPUT_DEBUG=1 # turn on bash strict mode (set -exo pipefail) on  
-                                   # instalation_scripts/setup/compile_x.sh scripts 
+                                   # installation_scripts/setup_*.sh and installation_scripts/compile_*.sh
       # ------------------------------------------------------------------------------
       # If set, COSMOLIKE will compile with DEBUG flags ------------------------------
       # ------------------------------------------------------------------------------
@@ -1110,19 +1111,19 @@ key skips it.
      [Adapted from Cocoa/set_installation_options.sh shell script]
      #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
      #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
-     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+     #export IGNORE_COSMOLIKE_DES_Y3_CODE=1
      #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
-     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+     #export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
      #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
      # WARNING: des_y6 is not production ready.
      #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
      (...)
      # Private CosmoLike projects
      #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
-     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+     #export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
      # Generic project for testing CosmoLike cluster code.
      # DES cluster data are maintained in the DES Y6 project.
-     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+     #export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
      (...)
      export ROMAN_REAL_URL="https://github.com/SBU-COSMOLIKE/cocoa_roman_real.git"
      export ROMAN_REAL_NAME="roman_real"
@@ -1133,8 +1134,7 @@ The script lists private repositories and their revisions under
 the project's `GIT_COMMIT`, `GIT_BRANCH`, or `GIT_TAG` keys. Cocoa checks them
 in that order.
 
-Covariance generation is a separate build option, disabled for all projects
-by default. To enable it for Roman real, comment out
+Covariance generation is a separate build option, enabled for the registered projects by default. To skip it for Roman real, uncomment
 `export IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE=1`, reload `start_cocoa.sh`
 and recompile that project. See its
 covariance guide (the roman_real project's README, section "Computing covariances")
@@ -1225,7 +1225,7 @@ This is a large image, approximately 13GB, as it already contains the conda coco
 > [!TIP]
 > To run the Jupyter Notebook on the *whovian-cocoa* Docker container installed on a remote server, adjust the command below
 >
->     ssh your_username@your_sever.com -L 8888:localhost:8888
+>     ssh your_username@your_server.com -L 8888:localhost:8888
 >
 > before typing `http://127.0.0.1:8888/?token=XXX` on the local desktop/laptop. This will bind the server port `8888` to the local port `8888`.
 > 
@@ -1271,7 +1271,7 @@ By default, Cocoa installs several machine-learning-related libraries via pip; t
 
     [Adapted from Cocoa/set_installation_options.sh shell script] 
     # ------------------------------------------------------------------------------
-    # If not set, pip_core_packages.sh will install several ML packages ------------
+    # If not set, setup_pip_core_packages.sh will install several ML packages ------------
     # ------------------------------------------------------------------------------
     #export IGNORE_EMULATOR_GPU_PIP_PACKAGES=1
     # New GPUs require cuda 13 / Old GPUs may still require cuda 11.8 --------------
@@ -1346,7 +1346,7 @@ On some machines, the step `Installing pip dependencies` hangs (mamba shows repe
 
     conda env update --name cocoa --file=cocoapy311.yml
 
-### Retrying Git downloads
+### Retrying Git downloads <a name="retrying_git_downloads"></a>
 
 The standalone setup scripts retry failed Git clones and fetches. In
 `Cocoa/set_installation_options.sh`, the defaults are:

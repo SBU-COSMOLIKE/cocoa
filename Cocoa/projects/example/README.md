@@ -7,6 +7,8 @@ example, the datasets (likelihoods) it runs and the theory code that computes th
 emulates only the Boltzmann outputs). This folder has no `EMUL2` examples; for those,
 see the Cosmolike project READMEs (e.g., `projects/lsst_y1` and `projects/des_y3`).
 
+Table 1. Example configurations, likelihood data, and theory routes.
+
 | Example | Datasets | Theory |
 | ------- | -------- | ------ |
 | [EXAMPLE_EVALUATE1.yaml](EXAMPLE_EVALUATE1.yaml) | Planck 2018 TTTEEE (Plik and Plik-lite); Planck 2018 low-ℓ TT and EE; Pantheon, Pantheon+, and DES-Y5 SNe; DESI DR1 and DR2 BAO; ACT DR6 lensing | CAMB |
@@ -30,6 +32,7 @@ see the Cosmolike project READMEs (e.g., `projects/lsst_y1` and `projects/des_y3
 | [EXAMPLE_EMUL_EVALUATE3.yaml](EXAMPLE_EMUL_EVALUATE3.yaml) | DES-Y5 SNe; DESI DR2 BAO; ACT DR6 lensing; SO LAT TTTEEE (simulated, MFLike) | EMUL |
 | [EXAMPLE_EMUL_MCMC1.yaml](EXAMPLE_EMUL_MCMC1.yaml) | Planck 2018 TTTEEE (Plik-lite); Planck 2018 low-ℓ TT and EE (SRoll2); DES-Y5 SNe; DESI DR2 BAO; ACT DR6 lensing | EMUL |
 | [EXAMPLE_EMUL_MCMC2.yaml](EXAMPLE_EMUL_MCMC2.yaml) | Planck 2018 TTTEEE (Plik-lite); Planck 2018 low-ℓ TT and EE (SRoll2) | EMUL |
+| [EXAMPLE_EMUL_NAUTILUS1.yaml](EXAMPLE_EMUL_NAUTILUS1.yaml) | Planck 2018 TTTEEE (Plik-lite), low-ℓ TT and EE (SRoll2); DES-Y5 SNe; DESI DR2 BAO; ACT DR6 lensing | EMUL |
 | [EXAMPLE_EMUL_MCMC3.yaml](EXAMPLE_EMUL_MCMC3.yaml) | Planck 2018 TTTEEE (Plik-lite); Planck 2018 low-ℓ TT and EE (SRoll2); DES-Y5 SNe; DESI DR2 BAO; ACT DR6 lensing | EMUL |
 | [EXAMPLE_EMUL_POLY1.yaml](EXAMPLE_EMUL_POLY1.yaml) | Planck 2018 TTTEEE (Plik-lite); Planck 2018 low-ℓ TT and EE (SRoll2); DES-Y5 SNe; DESI DR2 BAO; ACT DR6 lensing | EMUL |
 

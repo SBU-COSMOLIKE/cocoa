@@ -1,173 +1,84 @@
+# External data
+
 # Table of contents
-1. [FAQ: How to download modern CMB data?](#new_planck_data)
-2. [FAQ: FAQ: How to download new data using git?](#new_likelihood_and_data)
-3. [FAQ: FAQ: How to download new data using wget?](#new_likelihood_and_data2)
- 
-Cocoa provides a list of shell scripts, located at `Cocoa/installation_scripts`, that manages the download and installation of Lipop (CMB), Camspec (CMB), SPT (CMB), Simons Observatory (CMB), H0licow (Strong Lensing), and other datasets. They all start with the prefix `unxv_`. 
 
-## :interrobang: FAQ: How to download modern CMB data? <a name="new_planck_data"></a>
+1. [Data selected by setup](#data_selected)
+2. [Adding a data repository](#data_git)
+3. [Adding a downloaded archive](#data_archive)
 
-Cocoa can download [CamSpec](https://people.ast.cam.ac.uk/~stg20/camspec/index.html), [sroll2](https://web.fe.infn.it/~pagano/low_ell_datasets/sroll2/), [Hillipop](https://github.com/planck-npipe/hillipop.git), and [Lollipop](https://github.com/planck-npipe/lollipop.git) Planck-CMB likelihoods. Cocoa can also download data from some CMB high-resolution ground observatories. These datasets can be quite large, containing files that are several Gigabytes in size, so the shell script  `Cocoa/set_installation_options.sh` contains keys that allow users to skip their download, as shown below.
+## Data selected by setup <a name="data_selected"></a>
 
-    [Adapted from Cocoa/set_installation_options.sh shell script] 
+`Cocoa/setup_cocoa.sh` sources the `DATA` array of `unxv_*.sh` scripts.
+The data scripts store results below `Cocoa/external_modules/data/`.
+`unxv_core_packages.sh` is the exception. It unpacks core source archives
+into `cocoa_installation_libraries/`.
+`Cocoa/set_installation_options.sh` sets the download keys. An active
+`IGNORE_*_DATA` key skips its script. For example, LiPOP data is skipped
+by default because `IGNORE_LIPOP_CMB_DATA=1` is active.
 
-    # ------------------------------------------------------------------------------
-    # The flags below allow users to skip downloading specific datasets ------------
-    # ------------------------------------------------------------------------------
-    
-    (...)
+Table 1. Selected data scripts and their installation keys.
 
-    # export IGNORE_SPT_CMB_DATA=1
-    export IGNORE_SIMONS_OBSERVATORY_CMB_DATA=1
-    # export IGNORE_PLANCK_CMB_DATA=1
-    export IGNORE_CAMSPEC_CMB_DATA=1
-    export IGNORE_LIPOP_CMB_DATA=1
+| Script | Input keys in `set_installation_options.sh` | Skip key |
+|---|---|---|
+| `unxv_lipop.sh` | `LIPOP_DATA_URL`, `LIPOP_DATA_VERSION` | `IGNORE_LIPOP_CMB_DATA` |
+| `unxv_spt.sh` | `SPT3G_DATA_URL`, `SPT3G_DATA_GIT_COMMIT` | `IGNORE_SPT_CMB_DATA` |
+| `unxv_act_dr6.sh` | `ACTDR6_LENSING_DATA_URL`, `ACTDR6_LENSING_DATA_FILE`, `ACTDR6_CMBONLY_DATA_URL`, `ACTDR6_CMBONLY_DATA_FILE`, `ACTDR6_MFLIKE_DATA_URL`, `ACTDR6_MFLIKE_DATA_FILE` | `IGNORE_ACTDR6_DATA` |
+| `unxv_simons_observatory.sh` | `SO_DATA_URL`, `SO_DATA_VERSION` | `IGNORE_SIMONS_OBSERVATORY_CMB_DATA` |
 
-Cocoa selects the URL to download the data (and its version) using the following keys.
+The `DATA` array also runs `unxv_sn.sh`, `unxv_bao.sh`,
+`unxv_h0licow.sh`, `unxv_bicep.sh`, `unxv_planck2018_basic.sh`,
+`unxv_camspec.sh`, `unxv_emultrf.sh` and `unxv_cosmopower.sh`.
+Read their skip keys in `set_installation_options.sh` before a full setup.
 
-    [Adapted from Cocoa/set_installation_options.sh shell script] 
+ACT DR6 has three archive inputs. The lensing, CMB-only and MFLike files
+have separate URL and filename keys. The Simons Observatory data version
+is `v0.8` in `set_installation_options.sh`.
 
-    # ------------------------------------------------------------------------------
-    # PACKAGE URL AND VERSIONS. CHANGES IN THE COMMIT ID MAY BREAK COCOA -----------
-    # ------------------------------------------------------------------------------
+From `Cocoa/`, activate the environment before sourcing one data script.
+For example, this runs the ACT DR6 data step alone.
 
-    (...)
-    
-    export LIPOP_DATA_URL="https://portal.nersc.gov/cfs/cmb/planck2020/likelihoods"
-    export LIPOP_DATA_VERSION=4.2
+```bash
+source start_cocoa.sh
+source installation_scripts/unxv_act_dr6.sh
+```
 
-    export SPT3G_DATA_URL='https://github.com/SouthPoleTelescope/spt3g_y1_dist.git'
-    export SPT3G_DATA_GIT_COMMIT="66da8e9e2f325024566fe13245788bf8ede897bc"
+A skipped script returns `99`. A script that reaches its end returns `55`,
+which the setup runner records as a completed step. The script's `error`
+helper reports a failed operation and removes the variables and functions
+it defined in the caller's shell.
 
-    export ACT_DR6_DATA_URL="https://lambda.gsfc.nasa.gov/data/suborbital/ACT/ACT_dr6/likelihood/data"
-    export ACT_DR6_DATA_FILE="ACT_dr6_likelihood_v1.2.tgz"
+## Adding a data repository <a name="data_git"></a>
 
-    export SO_DATA_URL="https://portal.nersc.gov/cfs/sobs/users/MFLike_data"
-    # Cocoa can download multiple versions of the data (to reproduce existing work)
-    # This is only possible because each version is saved in a separate folder
-    export SO_DATA_VERSION="v0.7.1 v0.8"
+Copy an existing Git data script such as `unxv_spt.sh`. The copy needs
+its own `IGNORE_*_DATA` guard, URL, destination, and revision keys.
+Keep the guard and the `return 99` before the script's work. Keep the
+cleanup functions and the final `return 55`. Update the new script's
+key names in `set_installation_options.sh` and
+`installation_scripts/flags_impl_unset_keys.sh`.
 
-## :interrobang: FAQ: How to download new data using git? <a name="new_likelihood_and_data"></a>
+```bash
+cd "${ROOTDIR:?}/installation_scripts"
+cp unxv_spt.sh unxv_mydataset.sh
+```
 
- Suppose the user wants to download a dataset for which Cocoa does not have an already developed shell script at `Cocoa/installation_scripts`. In that case, the script `unxv_github_template.sh` provides a basic template for adding a new dataset by cloning a git repository.
+Add `"unxv_mydataset.sh"` to the `DATA` array in `Cocoa/setup_cocoa.sh`.
+The array orders the downloads in a full setup. Source the new script
+from `Cocoa/` to check its single-package path before a full setup.
 
-**Step :one:**: Go to the project folder (`Cocoa/installation_scripts`) and make a copy of the script `unxv_github_template.sh`
+## Adding a downloaded archive <a name="data_archive"></a>
 
-    cp unxv_github_template.sh unxv_mydataset.sh
+Copy `unxv_act_dr6.sh` when the data arrives as an archive. Its three
+input blocks show the URL and filename pattern. Remove the blocks the
+new dataset does not need. For an archive with several files,
+`unxv_lipop.sh` shows a `FILE` array and uses `${FILE[$i]:?}` inside its loop.
+Use the matching array element for each per-file operation.
 
- **Step :two:**: Modify the lines shown below of the newly created shell script `unxv_mydataset.sh`.
+```bash
+cd "${ROOTDIR:?}/installation_scripts"
+cp unxv_act_dr6.sh unxv_mydataset.sh
+```
 
-    [Adapted from Cocoa/installation_scripts/unxv_git_template.sh shell script] 
-    
-    if [ -z "${IGNORE_XXX_DATA}" ]; then            # Change the IGNORE_SETUP_XXX_DATA key name
-
-      (...)
-                                                          # URL = GitHub URL where data is located
-      URL="${XXX_DATA_URL:-"https://github.com/XXX"}"     # Change the string associated with the URL key
-    
-                                                          # FOLDER = the dataset directory name
-      FOLDER="XXX"                                        # Change the string associated with the FOLDER key
-
-                                                          # PRINTNAME = Name to be printed on messages
-      PRINTNAME="XXX"                                     # Change the string associated with the PRINTNAME key
-  
-      (...) 
-                                                          # XXX_DATA_GIT_COMMIT = commit hash
-      if [ -n "${XXX_DATA_GIT_COMMIT}" ]; then            # Change the XXX_DATA_GIT_COMMIT key name
-
-        (...)
-      
-        ${GIT:?} checkout "${XXX_DATA_GIT_COMMIT:?}" \    # Change the XXX_DATA_GIT_COMMIT key name
-          >${OUT1:?} 2>${OUT2:?} || { error "${EC16:?}"; return 1; }
-   
-      fi
-      
-      (...)
-    
-    fi
-
-**Step :three:**: Add the following lines to `Cocoa/setup_cocoa.sh` shell script
-
-    [Adapted from Cocoa/setup_cocoa.sh shell script] 
-
-    (...)
-
-    declare -a SCRIPTS=( (...)
-                         "unxv_lipop.sh"
-                         "unxv_mydataset.sh"
-                         (...)
-                       ) 
-
-## :interrobang: FAQ: How to download new data using wget? <a name="new_likelihood_and_data2"></a>
-
-Suppose the user wants to download a dataset for which Cocoa does not have an already developed shell script at `Cocoa/installation_scripts`. In that case, the script `unxv_wget_template.sh` provides a basic template for adding a new dataset by downloading files from an FTP server. 
-
-**Step :one:**: Go to the project folder (`Cocoa/installation_scripts`) and make a copy of the script `unxv_wget_template.sh`
-
-    cp unxv_wget_template.sh unxv_mydataset.sh
-    
-**Step :two:**: Modify the lines shown below of the newly created shell script `unxv_mydataset.sh`.
-  
-    [Adapted from Cocoa/installation_scripts/unxv_wget_template.sh shell script] 
-    
-    if [ -z "${IGNORE_XXX_DATA}" ]; then                # Change the IGNORE_SETUP_XXX_DATA key name
-
-      (...)
-                                                        # URL = FTP URL where data is located
-      URL="${XXX_DATA_URL:-"https://website/XXX"}"      # Change the string associated with the URL key
-
-                                                        # FOLDER = the directory name of the dataset
-      FOLDER="XXX"                                      # Change the string associated with the FOLDER key
-
-      declare -a FILE=( "filename1"                     # FILE = list the names of the files to be downloaded
-                        "filename2"                     # Change the strings associated with the FILE list 
-                        "filename3"
-                      )
-
-      declare -a EXT=( "tar.gz"                         # EXT = list the extension of the files to be downloaded
-                       "tar.gz"                         # Change the strings associated with the EXT list  
-                       "tar.gz"
-                      )
-                                                        # PRINTNAME = Name to be printed on messages
-      PRINTNAME="XXX"                                   # Change the string associated with the PRINTNAME key
-
-      (...)
-
-      # ------------------------------------------------------------------------------------------
-      # Here, you may need to add an option below related to the file extension of your dataset
-      # if file extension != "tar.gz" or "tar.xz"
-      
-      for (( i=0; i<${#FILE[@]}; i++ ));
-      do
-    
-        (...)
-    
-        if [ "${EXT:?}" == "tar.gz" ]; then
-          
-          (...)
-        
-        elif [ "${EXT:?}" == "DATASET FILE EXTENSION" ]; then
-
-          # Add code on how to decompress the file extension of the dataset
-        
-        else
-        
-          (...)
- 
-        fi
-    
-      done
-    
-    fi
-    
-**Step :three:**: Add the following line to `Cocoa/setup_cocoa.sh` shell script
-
-    [Adapted from Cocoa/setup_cocoa.sh shell script] 
-
-    (...)
- 
-    declare -a SCRIPTS=( (...)
-                         "unxv_mydataset.sh"       # add this line
-                         (...)
-                       )
-                      
+Give the copy its own skip key, URL and filename keys, destination,
+cleanup names, and error messages. Add the keys to
+`set_installation_options.sh` and `flags_impl_unset_keys.sh`. Add the
+script to the `DATA` array in `setup_cocoa.sh`.
