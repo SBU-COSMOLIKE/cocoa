@@ -219,14 +219,15 @@ fi
 # ----------------------------------------------------------------------------
 # --------------------------- BiHalofit Theory -------------------------------
 # ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BIHALOFIT_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="bihalofit"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
+BIHALOFIT_MODULE="${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit"
+if [[ -f "${BIHALOFIT_MODULE}/stop_bihalofit.sh" ]]; then
+  source "${BIHALOFIT_MODULE}/stop_bihalofit.sh" || {
+    error_stop_cocoa 'BiHalofit stop'; return 1;
+  }
+elif [[ -L "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit" ]]; then
+  error_stop_cocoa 'missing BiHalofit stop script for existing link'; return 1
 fi
+unset -v BIHALOFIT_MODULE
 
 # ----------------------------------------------------------------------------
 # --------------------------- BACCO Bispectrum -------------------------------

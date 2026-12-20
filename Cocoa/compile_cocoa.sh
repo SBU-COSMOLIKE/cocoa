@@ -277,6 +277,15 @@ done
 # ------------------------ COMPILE EXTERNAL PROJECTS -------------------------
 # ----------------------------------------------------------------------------
 
+# Let make check the theory sources and headers on every build, just as
+# for a project. This keeps the external package cache independent.
+if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
+  ( source "${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit/compile_bihalofit.sh" ) || {
+    error_cem_msg "script compile_bihalofit.sh"
+    ERRORCODE=1
+  }
+fi
+
 ( source "${ROOTDIR:?}/installation_scripts/compile_all_projects.sh" )
 if [ $? -ne 0 ]; then
   if [ -n "${COCOA_OUTPUT_VERBOSE}" ]; then

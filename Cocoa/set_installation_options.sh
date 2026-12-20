@@ -77,7 +77,8 @@ export IGNORE_DARK_EMULATOR_CODE=1
 #export IGNORE_BACCOEMU_CODE=1
 #export IGNORE_BFMT_CODE=1 # Baryon Feedback Theory Block from Nihar&JVicente
 #export IGNORE_BACCO_BISPECTRUM_CODE=1 # Paired P/B feedback theory bundled with CosmoLike
-#export IGNORE_BIHALOFIT_CODE=1 # Matter bispectrum theory bundled with CosmoLike
+# BiHalofit is enabled by default. Uncomment to skip its build and Cobaya link.
+#export IGNORE_BIHALOFIT_CODE=1
 
 # ------------------------------------------------------------------------------
 # The keys below control which cosmolike projects will be installed and compiled 
