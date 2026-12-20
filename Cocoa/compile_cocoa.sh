@@ -39,8 +39,9 @@ error_cem_msg () {
 error_cem () {
   error_cem_msg "${1:?}"
   unset_all_cem
-  cd $(pwd -P) 2>"/dev/null"
-  source stop_cocoa 2>"/dev/null"
+  if [[ -n "${ROOTDIR:-}" ]]; then
+    cd "${ROOTDIR}" && source ./stop_cocoa.sh
+  fi
   return 1
 }
 
@@ -280,10 +281,21 @@ done
 # Let make check the theory sources and headers on every build, just as
 # for a project. This keeps the external package cache independent.
 if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
-  ( source "${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit/compile_bihalofit.sh" ) || {
-    error_cem_msg "script compile_bihalofit.sh"
-    ERRORCODE=1
-  }
+  if ! (
+    export LD_LIBRARY_PATH="${CONDA_PREFIX:+${CONDA_PREFIX}/lib:}${ROOTDIR:?}/.local/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    if [[ -n "${COCOA_OUTPUT_DEBUG:-}" ]]; then
+      set -exo pipefail
+    fi
+    source "${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit/compile_bihalofit.sh"
+  ); then
+    if [[ -n "${COCOA_OUTPUT_VERBOSE:-}" ]]; then
+      error_cem "script compile_bihalofit.sh"
+      return 1
+    else
+      error_cem_msg "script compile_bihalofit.sh"
+      ERRORCODE=1
+    fi
+  fi
 fi
 
 ( source "${ROOTDIR:?}/installation_scripts/compile_all_projects.sh" )

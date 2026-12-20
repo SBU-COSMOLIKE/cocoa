@@ -79,6 +79,7 @@ unset -v BFMT_GIT_COMMIT
 unset -v BFMT_GIT_TAG
 unset -v BFMT_NAME
 unset -v BFMT_THEORY_URL
+unset -v BIHALOFIT_MODULE
 unset -v BINUTILS_VERSION
 unset -v BLAS_LIBRARY_LOC
 unset -v CAMB_GIT_BRANCH

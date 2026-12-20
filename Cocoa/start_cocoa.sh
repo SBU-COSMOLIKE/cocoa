@@ -305,9 +305,11 @@ fi
 if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
   BIHALOFIT_MODULE="${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit"
   if [[ ! -f "${BIHALOFIT_MODULE}/start_bihalofit.sh" ]]; then
+    unset -v BIHALOFIT_MODULE
     error_start_cocoa "missing BiHalofit start script"; return 1
   fi
   source "${BIHALOFIT_MODULE}/start_bihalofit.sh" || {
+    unset -v BIHALOFIT_MODULE
     error_start_cocoa "BiHalofit start"; return 1;
   }
   unset -v BIHALOFIT_MODULE

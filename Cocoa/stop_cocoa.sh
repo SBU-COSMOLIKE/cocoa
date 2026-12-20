@@ -222,10 +222,18 @@ fi
 BIHALOFIT_MODULE="${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit"
 if [[ -f "${BIHALOFIT_MODULE}/stop_bihalofit.sh" ]]; then
   source "${BIHALOFIT_MODULE}/stop_bihalofit.sh" || {
+    unset -v BIHALOFIT_MODULE
     error_stop_cocoa 'BiHalofit stop'; return 1;
   }
 elif [[ -L "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit" ]]; then
-  error_stop_cocoa 'missing BiHalofit stop script for existing link'; return 1
+  # Older cores have no module stop script. Remove only the link they owned;
+  # a user's unrelated theory link must not abort the remaining cleanup.
+  if [[ "$(readlink "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit")" == "${BIHALOFIT_MODULE}" ]]; then
+    rm -f "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit" || {
+      unset -v BIHALOFIT_MODULE
+      error_stop_cocoa 'BiHalofit link removal'; return 1;
+    }
+  fi
 fi
 unset -v BIHALOFIT_MODULE
 
