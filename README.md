@@ -491,7 +491,7 @@ Most `Nautilus`, `Minimizer`, `Profile`, and `Emcee` examples define a `yaml_str
 
   The number of steps per MPI worker is $n_{\mathrm{sw}} =  \mathrm{maxfeval}/n_{\mathrm{w}}$,
   with the number of walkers being $n_{\mathrm{w}}=\mathrm{max}(3n_{\mathrm{params}},n_{\mathrm{MPI}})$.
-  For proper convergence, each walker should traverse 50 times its autocorrelation length ($\tau$),
+  For proper convergence, each walker should traverse 50 times its autocorrelation length ($`\tau`$),
   which is provided in the header of the output chain file. A reasonable rule of thumb is to assume
   $\tau > 200$ and therefore set $\mathrm{maxfeval} > 10,000 \times n_{\mathrm{w}}$.
 
@@ -555,7 +555,7 @@ Most `Nautilus`, `Minimizer`, `Profile`, and `Emcee` examples define a `yaml_str
   </p>
 
   Below we show a case with $n_{\mathrm{param}} = 38$ that illustrates the need for performing convergence tests on a case-by-case basis.
-  In this example, the total number of evaluations for a reliable minimum is approximately $319,200$ ($n_{\mathrm{stw}} \sim 700$), distributed among $n_{\mathrm{MPI}} = 114$ processes for faster results.
+  In this example, the total number of evaluations for a reliable minimum is approximately $319,200$ ($`n_{\mathrm{stw}} \sim 700`$), distributed among $n_{\mathrm{MPI}} = 114$ processes for faster results.
 
   <p align="center">
   <img width="700" height="470" alt="Screenshot 2025-08-13 at 5 29 59 PM" src="https://github.com/user-attachments/assets/c43b8eea-ee2e-443d-a497-cb9b2dae2fc3" />

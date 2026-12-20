@@ -1473,7 +1473,7 @@ Its squared vector difference is 0.000799865; these are different statistics.
 The actual Cobaya/CAMB provider graph passes A/A/B/A cache checks. Neither
 comparison establishes Fisher-derivative convergence across the prior.
 
-The [project guide](../../Cocoa/projects/des_3pcf/BIHALOFIT_PYTHON.md) links
+The [project guide](../../Cocoa/projects/des_3pcf/tests/studies/bihalofit_validation.md) links
 durable inputs, results and commands. Core `90a1b3a` explains the persistent
 universal NFW table and the separate per-halo angular shear spline, including
 their numerical controls and ownership. Core `8c1bfd3` distinguishes their

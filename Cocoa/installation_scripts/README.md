@@ -134,13 +134,14 @@ defined before any real work starts.
 # share the caller's shell, so anything not unset here would leak into the
 # user's environment. cdroot returns to the directory the user launched from.
 unset_env_vars () {
-  unset -v URL CCIL ECODEF FOLDER PACKDIR  
+  unset -v URL CCIL ECODEF FOLDER PACKDIR PYSPK_REQUESTED_REF
   cdroot || return 1;
 }
 
 # unset_env_funcs: forget every helper function defined below (functions leak
 # into the user's shell exactly like variables).
 unset_env_funcs () {
+  unset -f gitclone gitfetch
   unset -f cdfolder cpfolder error cpfile
   unset -f unset_env_funcs
   cdroot || return 1;
@@ -575,7 +576,8 @@ helper files. The checklist, with pointers:
    `compile_cocoa.sh`.
 5. `Cocoa/.gitignore`: an entry for the clone destination
    (`external_modules/code/<name>`), so `git add --all` never stages the
-   cloned repository.
+   cloned repository. Also ignore `projects/*.clone.*/` and
+   `external_modules/code/*.clone.*/` while a new checkout is prepared.
 6. `setup_pip_core_packages.sh`: each runtime Python dependency of the
    package in the `PIPCP` list, with an exact `==` version; a
    `pip install --dry-run` of the whole list must not upgrade a package

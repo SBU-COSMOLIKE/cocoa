@@ -64,7 +64,7 @@ This shell script is Cocoa's single control panel: every package is described by
 
     #export IGNORE_BFMT_CODE=1 # Baryon Feedback Theory Block
 
-The repository also gets a URL/NAME/pin trio. The *pin* freezes the exact version that the download script checks out, so an upstream commit can never silently change Cocoa's results. Cocoa pins third-party codes by commit hash, because their owners can move or delete tags, and pins the team-owned theory repository by tag, because the team controls when that tag advances.
+The repository also gets a URL/NAME/version selector trio. A commit hash freezes the exact third-party version that the download script checks out, so a later upstream commit cannot silently change Cocoa's results. The team-owned theory repository uses the branch named in the installation options; that branch can advance.
 
     [Adapted from Cocoa/set_installation_options.sh shell script]
 

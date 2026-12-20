@@ -361,7 +361,7 @@ Below is an example YAML configuration for an MCMC chain with the DES-Y3 cosmic 
         (...)
         sampler:
             mcmc:
-                covmat: "./projects/des_y3/mcmc/EXAMPLE_MCMC1.covmat"
+                covmat: "./projects/des_y3/mcmc/EXAMPLE_MCMC3.covmat"
                 covmat_params:
                 # ---------------------------------------------------------------------
                 # Proposal covariance matrix learning
@@ -795,10 +795,11 @@ Finally, users can perform the required replacements by running the following co
         sed --in-place --regexp-extended "s@LSST@XXX@g" "${f}"
     done
 
-**Step 2:** Adapt the hybrid emulator examples (`EXAMPLE_EMUL2_*.yaml`). These examples emulate only the Boltzmann outputs, and the associated networks are stored on `external_modules/data/emultrf` (not in the project folder), so they remain valid on a new survey. Users can apply the same substitutions shown in the previous step by running the commands below.
+**Step 2:** Adapt the hybrid emulator examples and launchers (`EXAMPLE_EMUL2_*`). These examples emulate only the Boltzmann outputs, and the associated networks are stored on `external_modules/data/emultrf` (not in the project folder), so they remain valid on a new survey. The top-level glob covers Evaluate YAMLs; the `mcmc/` glob covers YAMLs and launchers, and `min/` and `prof/` hold their launchers. Apply the same substitutions with the commands below.
 
     cd "${ROOTDIR:?}"/projects/xxx/
-    for f in mcmc/EXAMPLE_EMUL2_*.yaml; do
+    for f in EXAMPLE_EMUL2_*.yaml mcmc/EXAMPLE_EMUL2_*.{yaml,py} min/EXAMPLE_EMUL2_*.py prof/EXAMPLE_EMUL2_*.py; do
+        [ -e "${f}" ] || continue
         sed --in-place --regexp-extended "s@lsst_y1@xxx@g" "${f}"
         sed --in-place --regexp-extended "s@LSST@XXX@g" "${f}"
     done
@@ -849,6 +850,9 @@ The data-vector emulators stored on `projects/xxx/emulators`, and the `EXAMPLE_E
     PRJ="${ROOTDIR:?}/projects/xxx"
     rm -rf "${PRJ:?}"/emulators
     rm -f "${PRJ:?}"/EXAMPLE_EMUL_*.yaml "${PRJ:?}"/EXAMPLE_EMUL_*.py
+    rm -f "${PRJ:?}"/mcmc/EXAMPLE_EMUL_*.{yaml,py}
+    rm -f "${PRJ:?}"/min/EXAMPLE_EMUL_*.py "${PRJ:?}"/prof/EXAMPLE_EMUL_*.py
+    rm -f "${PRJ:?}"/poly/EXAMPLE_EMUL_*.yaml
     rm -f "${PRJ:?}"/*.sbatch "${PRJ:?}"/*.ipynb "${PRJ:?}"/*.txt
     rm -f "${PRJ:?}"/scripts/EXAMPLE_PLOT_*.py "${PRJ:?}"/scripts/*.sbatch
     rm -f "${PRJ:?}"/interface/*.so "${PRJ:?}"/interface/*.o
