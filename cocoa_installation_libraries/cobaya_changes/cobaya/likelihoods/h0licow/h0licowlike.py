@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from cobaya.likelihood import Likelihood
 from .lensutils import *
+import sys
 
 ################################# DEFINING log(likelihood) #####################################
 # It uses AstroPy to calculate distances, should change to CAMB
@@ -25,9 +26,12 @@ def log_like_add(lens, self):
     # ddt = (1. + lens.zlens) * dd * ds / dds
     # New implementation with CAMB
     z_pair = (lens.zlens, lens.zsource)
-    dd = self.provider.get_angular_diameter_distance(z=[lens.zlens])
-    ds = self.provider.get_angular_diameter_distance(z=[lens.zsource])
-    dds = self.provider.get_angular_diameter_distance_2([z_pair])
+    dd = np.asarray(self.provider.get_angular_diameter_distance(
+        z=[lens.zlens])).item()
+    ds = np.asarray(self.provider.get_angular_diameter_distance(
+        z=[lens.zsource])).item()
+    dds = np.asarray(self.provider.get_angular_diameter_distance_2(
+        [z_pair])).item()
     ddt = (1. + lens.zlens) * dd * ds / dds # time-delay distance
 
     if isinstance(lens, GLEELens):

@@ -37,8 +37,14 @@ class EE_sroll2(Likelihood):
         :param calib: optional calibration parameter
         :return: log likelihood
         """
-        EE_index = (cls_EE[self._lmin:self._lmax + 1]
-                    / (calib ** 2 * self._stepEE)).astype(int)
+        if not np.isfinite(calib) or calib == 0:
+            return -np.inf
+        values = (cls_EE[self._lmin:self._lmax + 1]
+                  / (calib ** 2 * self._stepEE))
+        if not np.all((0 <= values) & (values < self._nstepsEE)):
+            self.log.warning("low EE multipole out of range, rejecting point")
+            return -np.inf
+        EE_index = values.astype(int)
         try:
             return np.take_along_axis(self.probEE, EE_index[np.newaxis, :], 0).sum()
         except IndexError:

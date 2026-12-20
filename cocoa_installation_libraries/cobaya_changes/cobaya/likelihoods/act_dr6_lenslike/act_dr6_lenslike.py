@@ -358,7 +358,7 @@ def load_data(variant, ddir=None,
         else:
             if v=='cibdeproj':
                 fcov = np.loadtxt(f"{ddir}/covmat_act_cibdeproj_cmbmarg.txt")
-            elif v=='pol':
+            elif v=='polonly':
                 fcov = np.loadtxt(f"{ddir}/covmat_act_polonly_cmbmarg.txt")
             else:
                 fcov = np.loadtxt(f"{ddir}/covmat_act_cmbmarg.txt")
@@ -377,11 +377,11 @@ def load_data(variant, ddir=None,
     sel = np.s_[:start]
     cov = np.delete(np.delete(cov,sel,0),sel,1)
     
-    # Test
-    covmat = np.loadtxt(f'{ddir}/covmat_act.txt')
-    covmat1 = covmat[start:end,start:end]
-    cdiff = cov[:nbins_act,:nbins_act] - covmat1
-    if not(np.all(np.isclose(cdiff,0))): raise ValueError
+    # Test the ACT block of the selected covariance. Polarization-only and
+    # CMB-marginalized data have different covariances from the full map.
+    expected = fcov[:nbins_tot_act, :nbins_tot_act][start:end, start:end]
+    if not np.array_equal(cov[:nbins_act, :nbins_act], expected):
+        raise ValueError("ACT covariance and bandpower cuts disagree")
 
     if include_planck:
         data_planck = np.loadtxt(f'{ddir}/clkk_bandpowers_planck.txt')
@@ -433,11 +433,16 @@ def load_data(variant, ddir=None,
     d['cinv'] = cinv
 
     if mock:
-        mclpp = np.loadtxt(f"{ddir}/cls_default_dr6_accuracy.txt",usecols=[5])
-        ls = np.arange(mclpp.size)
-        mclkk = mclpp * 2. * np.pi / 4.
-        self.clkk_data = self.binning_matrix @ mclkk[:self.kLmax]
-    
+        # The fiducial lensing spectrum uses the same ell grid and
+        # [ell(ell+1)]^2 C_phi_phi / (2 pi) convention as the theory.
+        ell, pp = np.loadtxt(f"{ddir}/cls_default_dr6_accuracy.txt",
+                             usecols=(0, 5), unpack=True)
+        kk = standardize(ell, pp * (2.0 * np.pi / 4.0), trim_lmax)
+        predicted = d['binmat_act'] @ kk
+        if include_planck:
+            predicted = np.concatenate((predicted, d['binmat_planck'] @ kk))
+        d['data_binned_clkk'] = predicted
+
     return d
     
 
@@ -512,9 +517,11 @@ class ACTDR6LensLike(InstallableLikelihood):
 
     def get_requirements(self):
         if self.no_like_corrections:
-            ret = {'Cl': {'tt': self.lmax,'te': self.lmax,'ee': self.lmax,'pp':self.lmax}}
+            ret = {'Cl': {'pp': self.lmax}}
         else:
-            ret = {'Cl': {'pp':self.lmax}}
+            ret = {'Cl': {'tt': self.lmax, 'te': self.lmax,
+                          'ee': self.lmax, 'bb': self.lmax,
+                          'pp': self.lmax}}
 
         if self.limber:
             cobj = get_camb_lens_obj(self.nz,self.kmax,self.zmax)
@@ -529,7 +536,7 @@ class ACTDR6LensLike(InstallableLikelihood):
     def get_limber_clkk(self,**params_values):
         Pfunc = self.provider.get_Pk_interpolator(var_pair=("Weyl", "Weyl"), nonlinear=True, extrap_kmax=30.)
         results = self.provider.get_CAMBdata()
-        return get_limber_clkk_flat_universe(results,Pfunc,self.trim_lmax,self.kmax,nz,zstar=None)
+        return get_limber_clkk_flat_universe(results,Pfunc,self.trim_lmax,self.kmax,self.nz,zsrc=None)
 
     def loglike(self, cl, **params_values):
         ell = cl['ell']
@@ -542,7 +549,12 @@ class ACTDR6LensLike(InstallableLikelihood):
         else:
             cl_kk = pp_to_kk(clpp,ell)
         
-        logp = generic_lnlike(self.data,ell,cl_kk,ell,cl['tt'],cl['ee'],cl['te'],cl['bb'],self.trim_lmax,
+        if self.no_like_corrections:
+            cl_tt = cl_ee = cl_te = cl_bb = np.zeros_like(clpp)
+        else:
+            cl_tt, cl_ee, cl_te, cl_bb = (
+                cl['tt'], cl['ee'], cl['te'], cl['bb'])
+        logp = generic_lnlike(self.data,ell,cl_kk,ell,cl_tt,cl_ee,cl_te,cl_bb,self.trim_lmax,
                               do_norm_corr=not(self.act_cmb_rescale),act_calib=self.act_calib,
                               no_actlike_cmb_corrections=self.no_actlike_cmb_corrections)
         self.log.debug(

@@ -1,5 +1,6 @@
 from cobaya.likelihoods.base_classes import planck_clik
 from cobaya.log import LoggedError, get_logger
+from cobaya.component import ComponentNotInstalledError
 from cobaya.tools import are_different_params_lists
 import numpy as np
 from typing import Optional

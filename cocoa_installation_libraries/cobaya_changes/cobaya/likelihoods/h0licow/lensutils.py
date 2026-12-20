@@ -113,7 +113,7 @@ class GLEELens(StrongLensSystem):
         Evaluates the likelihood of a time-delay distance ddt and angular diameter distance Dd(in Mpc) against the model predictions, using a skewed log-normal distribution for both ddt and dd. The two distributions are asssumed independant and can be combined
         """
         # skewed lognormal distribution with boundaries
-        if (ddt < self.lam) or ((-self.mu + math.log(ddt - self.lam)) ** 2 / (2. * self.sigma ** 2) > self.explim) or (dd < self.lam_Dd) or ((-self.mu_Dd + math.log(dd - self.lam_Dd)) ** 2 / (2. * self.sigma_Dd ** 2) > self.explim):
+        if (ddt <= self.lam) or ((-self.mu + math.log(ddt - self.lam)) ** 2 / (2. * self.sigma ** 2) > self.explim) or (dd <= self.lam_Dd) or ((-self.mu_Dd + math.log(dd - self.lam_Dd)) ** 2 / (2. * self.sigma_Dd ** 2) > self.explim):
             return -np.inf
         else:
             llh = math.exp(-((-self.mu + math.log(ddt - self.lam)) ** 2 / (2. * self.sigma ** 2))) / (math.sqrt(2 * math.pi) * (ddt - self.lam) * self.sigma)
@@ -130,9 +130,8 @@ class GLEELens(StrongLensSystem):
         Evaluates the likelihood of a angular diameter distance Dd(in Mpc) against the model predictions, using a skewed log-normal distribution for dd.
         """
         # skewed lognormal distribution with boundaries
-        #if (dd < self.lam_Dd) or ((-self.mu_Dd + math.log(dd - self.lam_Dd)) ** 2 / (2. * self.sigma_Dd ** 2) > self.explim):
-         #   return -np.inf
-        #else:
+        if (dd <= self.lam_Dd) or ((-self.mu_Dd + math.log(dd - self.lam_Dd)) ** 2 / (2. * self.sigma_Dd ** 2) > self.explim):
+            return -np.inf
         llh_Dd = math.exp(-((-self.mu_Dd + math.log(dd - self.lam_Dd)) ** 2 / (2. * self.sigma_Dd ** 2))) / (math.sqrt(2 * math.pi) * (dd - self.lam_Dd) * self.sigma_Dd)
 
         if np.isnan(llh_Dd):
@@ -260,7 +259,7 @@ class GLEELens(StrongLensSystem):
             self.loglikelihood = self.hist_lin_interp_likelihood
 
         else:
-            assert ValueError("unknown keyword: %s" % self.loglikelihood_type)
+            raise ValueError("unknown keyword: %s" % self.loglikelihood_type)
             # if you want to implement other likelihood estimators, do it here
 
 
@@ -294,7 +293,7 @@ class LenstronomyLens(StrongLensSystem):
         if self.loglikelihood_type == "kde_full":
             self.loglikelihood = self.kdelikelihood(kde_type=self.kde_type)
         else:
-            assert ValueError("unknown keyword: %s" % self.loglikelihood_type)
+            raise ValueError("unknown keyword: %s" % self.loglikelihood_type)
             # if you want to implement other likelihood estimators, do it here
 
 
