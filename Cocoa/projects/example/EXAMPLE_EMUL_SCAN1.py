@@ -402,9 +402,9 @@ def chi2v2(p):
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 def min_chi2(x0,
-             cov, 
-             fixed=-1, 
-             maxfeval=3000, 
+             cov,
+             nstw,
+             fixed=-1,
              nwalkers=5):
     """Minimize chi2 by annealed emcee sampling in this process; return the best.
 
@@ -418,17 +418,13 @@ def min_chi2(x0,
     the best of the starting point and the stage optima. No pool is given to
     emcee: the walkers are evaluated one after the other in this process.
 
-    The body reads nstw (emcee steps per walker at each temperature), which is
-    not among the parameters, and the signature names maxfeval, which the body
-    never reads. prf passes nstw=, so as written the call raises TypeError
-    (unexpected keyword argument 'nstw') before any sampling.
 
     Arguments:
         x0 = starting point [n_sampled], in the model's sampled order.
         cov = covariance [n_sampled, n_sampled] in the same order; the row and the
             column of the fixed parameter are removed before walkers are drawn.
         fixed = index of the parameter held at x0[fixed], or -1 for none.
-        maxfeval = not read by the body.
+        nstw = steps per walker at each temperature.
         nwalkers = number of walkers.
     Returns:
         [best point [n_dim], its chi2], where n_dim = n_sampled, or n_sampled - 1
@@ -564,7 +560,6 @@ def prf(x0, fixed, nstw, nwalkers, cov):
     """Minimize at one grid point: run min_chi2 from x0 converted to float64.
 
     executor.map calls this function once per grid point, on a worker process.
-    As written, the call to min_chi2 raises TypeError (see min_chi2).
 
     Arguments:
         x0 = starting point [n_sampled]: one row of xf, with the scanned
@@ -631,9 +626,8 @@ if __name__ == '__main__':
     # 3rd: starting points -----------------------------------------------------
     # xf [numpts, n_sampled]: one random draw from the "ref" distributions, copied
     # to every row, with the scanned column set to the grid value. A row whose
-    # chi2 is not finite is redrawn, at most 101 times. The error below fires
-    # only when jstop ends at exactly 100 (the 100th redraw succeeded), not when
-    # every redraw failed.
+    # chi2 is not finite is redrawn, at most 101 times. An invalid final
+    # point is rejected after the retry budget is exhausted.
     (x0, results) = model.get_valid_point(max_tries=1000, 
                                           ignore_fixed_ref=False,
                                           logposterior_as_dict=True)
@@ -649,7 +643,7 @@ if __name__ == '__main__':
         xf[i,index] = param[i]
         tmp = chi2(xf[i,:])
         jstop = jstop + 1
-      if jstop == 100:
+      if tmp > 1.e19 or not np.isfinite(tmp):
         raise RuntimeError(f"Can't find an initial point with finite"
                            f" likelihood at fixed param = {param[i]}")
     

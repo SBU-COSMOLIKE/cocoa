@@ -41,9 +41,11 @@ if __name__ == "__main__":
     # The driver's default names are EXAMPLE_NAUTILUS1.yaml and chains/EXAMPLE_NAUTILUS1;
     # this example reads EXAMPLE_EMUL_NAUTILUS1.yaml and writes under that name,
     # unless --input or --outroot say otherwise.
-    if "--input" not in sys.argv:
+    if not any(arg == "--input" or arg.startswith("--input=")
+               for arg in sys.argv[1:]):
         sys.argv += ["--input", str(project/"EXAMPLE_EMUL_NAUTILUS1.yaml")]
-    if "--outroot" not in sys.argv:
+    if not any(arg == "--outroot" or arg.startswith("--outroot=")
+               for arg in sys.argv[1:]):
         sys.argv += ["--outroot", "EXAMPLE_EMUL_NAUTILUS1"]
 
     run(

@@ -29,28 +29,23 @@ kept. The header of the .1.txt file prints tau.
 
 Inputs (command line; paths are relative to the Cocoa folder):
   --root      folder, ending in "/", whose chains/ subfolder receives the output;
-              chains/ must exist before the run, because emcee creates its
-              checkpoint there before the script creates the folder (default
-              ./projects/example/).
+              the script creates chains/ before opening the checkpoint
+              (default ./projects/example/).
   --outroot   basename of the output files (default test.dat).
   --maxfeval  total number of likelihood evaluations (default 5000); each walker
               runs maxfeval/nwalkers steps, with nwalkers = max(3 * n_sampled,
               number of MPI processes).
-  --progress  shows emcee's progress bar when true. type=bool turns any
-              non-empty text into True, even "False"; the option without a value
-              gives None, which shows no bar.
+  --progress  shows emcee's progress bar when true; accepts true or false,
+              and a bare --progress means true.
 
 Output files in <root>chains/:
   <outroot>.h5        emcee's HDF5 checkpoint with every step of every walker.
                       If it already exists with the same number of walkers and
                       parameters, the run appends to it, starting again from new
                       random points; another walker count stops with ValueError.
-  <outroot>.1.txt     the chain in GetDist's text format: weight (1), the log
-                      posterior, the sampled parameters, and chi2 = -2 log
-                      posterior. GetDist reads the second column as -log
-                      posterior, so its likelihood statistics (such as the
-                      best-fit sample) come out with the wrong sign; the
-                      marginalized constraints use only the weights.
+  <outroot>.1.txt     the chain in GetDist's text format: weight (1), negative
+                      log posterior, sampled parameters, and chi2 = -2 log
+                      posterior.
   <outroot>.ranges    the 0.999999 prior interval of each sampled parameter.
   <outroot>.paramnames  name and LaTeX label of each column after the second.
   <outroot>.covmat    the covariance GetDist computes from the chain, chi2
@@ -120,6 +115,15 @@ from schwimmbad import MPIPool
 # --root that is the integer 1, not a path), so always give a value.
 parser = argparse.ArgumentParser(prog='EXAMPLE_EMUL_EMCEE')
 
+def parse_progress(value):
+    choice = value.lower()
+    if choice in ("true", "1"):
+        return True
+    if choice in ("false", "0"):
+        return False
+    raise argparse.ArgumentTypeError("--progress needs true or false")
+
+
 parser.add_argument("--maxfeval",
                     dest="maxfeval",
                     help="Minimizer: maximum number of likelihood evaluations",
@@ -143,7 +147,8 @@ parser.add_argument("--progress",
                     dest="progress",
                     help="Show Emcee Progress",
                     nargs='?',
-                    type=bool,
+                    const=True,
+                    type=parse_progress,
                     default=False)
 # parse_known_args, unlike parse_args, does not stop at an argument it does not
 # know: it returns such arguments in `unknown`, which nothing reads. The examples
@@ -461,6 +466,7 @@ def chain(x0,
     # The backend writes every step of every walker to the file as the run
     # proceeds. A file that already holds a chain of the same shape is extended,
     # not replaced.
+    os.makedirs(os.path.dirname(checkpoint), exist_ok=True)
     backend = emcee.backends.HDFBackend(checkpoint)
 
     # Moves: DE (differential evolution, 80% of the steps) steps along the
@@ -489,10 +495,11 @@ def chain(x0,
     tau = sampler.get_autocorr_time(quiet=True, has_walkers=True)
     print(f"Partial Result: tau = {tau}, nwalkers={nwalkers}")
 
-    # Burn-in and thinning, in steps. thin is 0 when min(tau) < 2, and get_chain
-    # then stops with ValueError (a slice step cannot be zero).
+    # Burn-in and thinning, in steps; keep at least one step.
+    if not np.all(np.isfinite(tau)) or np.any(tau <= 0):
+        raise ValueError("autocorrelation times must be finite and positive")
     burn_in = int(5*np.max(tau))
-    thin    = int(0.5 * np.min(tau))
+    thin = max(1, int(0.5*np.min(tau)))
     xf      = sampler.get_chain(flat=True, discard=burn_in, thin=thin)
     lnpf    = sampler.get_log_prob(flat=True, discard=burn_in, thin=thin)
     # Every kept sample has weight 1: emcee samples are unweighted.
@@ -500,7 +507,7 @@ def chain(x0,
     local_chi2    = -2*lnpf
     
     return [np.concatenate([weights,
-                           lnpf[:,None], 
+                           (-lnpf)[:,None],
                            xf, 
                            local_chi2[:,None]], axis=1), 
             tau]
@@ -565,11 +572,8 @@ if __name__ == '__main__':
                     checkpoint=checkpoint)
 
         # write <outroot>.1.txt, the chain in GetDist's text format ------------
-        # One row per kept sample: weight, log posterior, sampled parameters, chi2.
-        # GetDist reads the second column as -log posterior; this file holds +log
-        # posterior there, so GetDist's likelihood statistics have the wrong sign
-        # (its marginalized constraints use only the weights). The header line
-        # records nwalkers, maxfeval and the array tau.
+        # One row per kept sample: weight, -log posterior, parameters, chi2.
+        # The header records nwalkers, maxfeval and tau.
         os.makedirs(os.path.dirname(f"{args.root}chains/"),exist_ok=True)
         hd=f"nwalkers={nwalkers}, maxfeval={args.maxfeval}, max tau={res[1]}\n"
         np.savetxt(f"{args.root}chains/{args.outroot}.1.txt",
