@@ -278,11 +278,10 @@ done
 # ------------------------ COMPILE EXTERNAL PROJECTS -------------------------
 # ----------------------------------------------------------------------------
 
-# Let make check the theory sources and headers on every build, just as
-# for a project. This keeps the external package cache independent.
+# Like the surveys, BiHalofit gets a clean build on every invocation,
+# independently of the external package cache.
 if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
   if ! (
-    export LD_LIBRARY_PATH="${CONDA_PREFIX:+${CONDA_PREFIX}/lib:}${ROOTDIR:?}/.local/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
     if [[ -n "${COCOA_OUTPUT_DEBUG:-}" ]]; then
       set -exo pipefail
     fi
