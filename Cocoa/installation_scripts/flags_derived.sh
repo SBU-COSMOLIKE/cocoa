@@ -199,14 +199,13 @@ else
     export SPDLOG_LEVEL=info
 fi
 
+# make -j uses MNT for parallel compiler jobs. Verbosity only selects
+# where the output goes. OMP_NUM_THREADS controls the compiled code.
+export MNT="${MAKE_NUM_THREADS:-1}"
+[[ $MNT =~ ^[1-9][0-9]*$ ]] || MNT=1
+
 if [ -z "${COCOA_OUTPUT_VERBOSE}" ]; then
   export OUT1="/dev/null"; export OUT2="/dev/null"
-  #export MNT="${MAKE_NUM_THREADS:-1}"; 
-  #[[ ${MNT} == +([0-9]) ]] || export MNT=1
-  # USE REGEX and not glob (macos friendly)
-  export MNT="${MAKE_NUM_THREADS:-1}"
-  [[ $MNT =~ ^[0-9]+$ ]] || MNT=1
-  export MNT
 else
   # : = does nothing and immediately returns success (exit status 0).
   if { : > /dev/tty; } 2>/dev/null; then
@@ -214,7 +213,6 @@ else
   else
     export OUT1=/dev/null OUT2=/dev/null
   fi
-  export MNT=1
 fi
 
 # ----------------------------------------------------------------------------
