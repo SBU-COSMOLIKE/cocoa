@@ -173,7 +173,8 @@ PACKDIR="${ECODEF:?}/${FOLDER:?}"
 if [ -n "${OVERWRITE_EXISTING_CAMB_CODE:-}" ]; then
 
   rm -rf "${PACKDIR:?}"
-  rm -rf "${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages/camb*"
+  rm -rf "${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages/camb"
+  rm -rf "${ROOTDIR:?}/.local/lib/python${PYTHON_VERSION:?}/site-packages/camb"-[0-9]*
 
 fi
 
