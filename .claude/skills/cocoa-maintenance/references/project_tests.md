@@ -219,9 +219,10 @@ times. Tests report the recommendation; a reviewed configuration change
 adopts it.
 
 Use the same ordinary native and CAMB controls as the full Fisher baseline,
-with both galaxy early exits disabled and the ordinary multipole cap. A
-change to the ordinary settings calls for a fresh short global High/Higher/Highest
-ladder from those controls. Evaluate the approximate FoMs with selected refined
+with the ordinary multipole cap and all active non-Limber early exits
+disabled (golden rule 2). A change to the ordinary settings calls for
+a fresh short global High/Higher/Highest ladder from those controls.
+Evaluate the approximate FoMs with selected refined
 columns only. Reserve the search over local controls and costs for ordinary
 inference. Keep existing contour calibrations as separate inputs.
 

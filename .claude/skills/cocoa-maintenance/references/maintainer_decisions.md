@@ -52,8 +52,10 @@ do not work around it.
   The user decides whether that count is acceptable: request more
   precision, or correct the broad points in postprocessing at the
   setting the test script chooses.
-- The non-Limber early exit stays on in MCMC unless that test requires
-  turning it off. Fisher derivatives always run with it off.
+- Keep each active non-Limber early exit on in MCMC unless the test
+  requires turning it off. For Fisher derivatives, disable all active
+  real-space non-Limber early exits. Set the gg and gs tolerances to
+  zero, and also the ss tolerance when `adopt_limber_ss: 0`.
 - Each example's MCMC setting comes from a scripted selection on its own
   focused sample (ΛCDM or w0wa) by golden rule 1; w0wa examples keep the
   ΛCDM setting when it passes on the w0wa focused sample. An example of a
