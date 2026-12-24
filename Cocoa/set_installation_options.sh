@@ -93,10 +93,10 @@ export IGNORE_DARK_EMULATOR_CODE=1
 #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 
 # ------------------------------------------------------------------------------
-# Covariance generation is optional; data-vector likelihoods still read their
-# supplied covariance matrices. Unset a project's key after start_cocoa.sh and
-# recompile its interface to enable covariance generation and notebook bindings.
-# Comment its export here to keep covariance generation enabled across sessions.
+# Covariance generation and its notebook bindings are compiled by default.
+# To leave them out of a project, uncomment its key below and recompile that
+# project's interface. Data-vector likelihoods still read their supplied
+# covariance matrices either way.
 # ------------------------------------------------------------------------------
 #export IGNORE_COSMOLIKE_DES_3PCF_COVARIANCE=1
 #export IGNORE_COSMOLIKE_LSST_Y1_COVARIANCE=1
