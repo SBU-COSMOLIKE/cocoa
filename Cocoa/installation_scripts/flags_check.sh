@@ -11,6 +11,32 @@
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
 
+# A batch job inherits the submitting shell's ROOTDIR. An old value
+# would select Python from one checkout and tests from another. Only
+# survey drivers must start in Cocoa/. Bash -ef also accepts a symlink
+# that names the same directory.
+case "${1:-}" in
+  --test-root|--data-vector)
+    if [[ -z ${ROOTDIR:-} || ! "$ROOTDIR" -ef . ]]; then
+      printf 'Wrong Cocoa checkout. ROOTDIR=%s, working directory=%s\n' \
+        "${ROOTDIR:-unset}" "$PWD" >&2
+      return 1
+    fi
+    ;;
+esac
+
+# Stage zero is a deliberate preflight. A negative stop stage would
+# skip even that check and let a fresh job return success with no work.
+if [[ ${1:-} == --data-vector ]]; then
+  case "${LAST_STAGE:-9}" in
+    [0-9]) ;;
+    *)
+      printf 'Invalid LAST_STAGE=%s. Expected 0 through 9.\n' "$LAST_STAGE" >&2
+      return 1
+      ;;
+  esac
+fi
+
 error () {
   fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "${1}"
   cdroot
