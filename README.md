@@ -2,6 +2,42 @@
 <img width="780" alt="Screenshot 2024-09-16 at 10 55 14 PM" src="https://github.com/user-attachments/assets/f327e3bf-22c7-46e4-9bb5-14c8e7afc4c1">
 </p>
 
+# CoCoA performance · v5.11 and the v6.0 candidate
+
+**Intel Xeon 6527P** · 1 socket · 24 physical cores · 48 hardware threads · Ubuntu 24.04.5 LTS
+
+Each CoCoA time is the mean of ten evaluations after two warmups, with
+eight OpenMP threads on eight physical cores and one BLAS thread.
+Speedup is the v5.11 time divided by the v6.0 candidate time.
+
+| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov (s) |
+|---|---|---|---|---:|---:|---:|---:|
+| 2PCF | LSST Y1 | 3×2pt | TATT · EMUL2 | 0.082 | 0.060 | **1.37×** |  |
+| 2PCF | Roman Real | 3×2pt | TATT · EMUL2 | 0.106 | 0.071 | **1.50×** |  |
+| 2PCF | Roman Fourier | 3×2pt | TATT · EMUL2 | 0.182 | 0.118 | **1.54×** |  |
+| 2PCF | DES Y3 | 3×2pt | TATT · EMUL2 | 0.083 | 0.053 | **1.57×** |  |
+| 2PCF | DES × Planck | Optical 3×2pt | TATT · EMUL2 | 0.087 | 0.052 | **1.67×** |  |
+| 2PCF | DES × Planck | 6×2pt with CMB | TATT · EMUL2 | 0.091 | 0.054 | **1.68×** |  |
+| 3PCF | DES Y3 | ξ± + aperture mass | NLA | — | 0.438 | — |  |
+| 3PCF | DES Y3 | ξ± + aperture mass | TATT | — | 0.703 | — |  |
+| Covariance | LSST Y1 | 3×2pt | 1,560 × 1,560 | 37.243 | 6.754 | **5.51×** |  |
+| Covariance | Roman Real | 3×2pt | 2,115 × 2,115 | 50.994 | 6.711 | **7.60×** |  |
+| Covariance | Roman Fourier | 3×2pt | 1,485 × 1,485 | 15.832 | 3.321 | **4.77×** |  |
+| Covariance | DES Y3 | 3×2pt | 900 × 900 | 32.571 | 5.174 | **6.30×** |  |
+| Covariance | DES × Planck | Optical 3×2pt | 1,500 × 1,500 | 36.030 | 5.744 | **6.27×** |  |
+| Covariance | DES Cluster | 4×2pt + N | 1,872 × 1,872 | 88.614 | 14.294 | **6.20×** |  |
+| Covariance | DES Cluster | 6×2pt + N | 2,812 × 2,812 | 92.416 | 15.018 | **6.15×** |  |
+
+Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB
+and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare
+release workflows with different numerical settings.
+
+Covariance times exclude initialization. The DES × Planck covariance
+covers optical probes only. DES Cluster 4×2pt + N selects rows from
+the full 6×2pt + N covariance.
+
+An empty comparison cell means no qualifying result is available.
+
 # Table of contents
 1. [Overview](#overview) 
 2. [Installation of core packages](#required_packages_conda)
@@ -275,6 +311,63 @@ Cocoa enables its registered Cosmolike projects by default. To change that selec
 
         mpirun -n 4 --oversubscribe \
           cobaya-run ./projects/lsst_y1/mcmc/EXAMPLE_MCMC1.yaml -f
+
+### How long a Cosmolike evaluation takes <a name="cosmolike_timings"></a>
+
+The two tables below give the time of one data vector and of one
+covariance for the Cosmolike projects they list, measured with Cocoa on one
+machine. DES 3PCF has a data-vector time only. Use the tables to see what a
+step costs. They are not speeds that hold on every
+computer: the clock frequency of a processor changes with its load.
+
+- **Machine:** an Intel Xeon 6527P, one socket with 24 physical cores,
+  under Ubuntu 24.04.5 LTS. Each calculation ran with eight OpenMP threads
+  on eight fixed physical cores and one BLAS thread.
+- **Clock:** each time is the mean of ten evaluations after two warm-up
+  evaluations that are not timed.
+- **Data vector:** each evaluation changes A<sub>s</sub>, the amplitude of
+  the primordial power spectrum. It calls the production functions of the
+  project with CAMB inputs and the tested MCMC settings. The time leaves
+  out CAMB itself. For DES 3PCF it includes the BiHalofit bispectrum and
+  the likelihood.
+- **Covariance:** each evaluation builds the Gaussian, super-sample (SSC)
+  and connected non-Gaussian (cNG) parts again at a fixed cosmology. The
+  time leaves out the initialization.
+
+The time of one data vector, in seconds, for each project and
+intrinsic-alignment model. A dash marks a model that was not timed.
+[Record](cocoa_installation_libraries/notes/cosmolike_timings_xeon_6527p.json)
+
+| Project | NLA (s) | TATT (s) |
+|---|---:|---:|
+| LSST Y1 3×2pt | 0.035 | 0.039 |
+| Roman Real 3×2pt | 0.046 | 0.049 |
+| Roman Fourier 3×2pt | 0.070 | 0.079 |
+| DES Y3 3×2pt | 0.031 | 0.034 |
+| DES × Planck optical 3×2pt | 0.030 | 0.033 |
+| DES × Planck 6×2pt with CMB lensing | 0.032 | 0.035 |
+| DES Cluster 4×2pt + N | 0.088 | — |
+| DES Cluster 6×2pt + N | 0.136 | — |
+| DES 3PCF joint shear and aperture mass | 0.438 | 0.703 |
+
+The time of one covariance, in seconds, and the number of rows of the full
+data vector before the scale cuts.
+[Record](cocoa_installation_libraries/notes/cosmolike_timings_xeon_6527p.json)
+
+| Project | Rows before cuts | G + SSC + cNG (s) |
+|---|---:|---:|
+| LSST Y1 | 1,560 | 6.754 |
+| Roman Real | 2,115 | 6.711 |
+| Roman Fourier | 1,485 | 3.321 |
+| DES Y3 | 900 | 5.174 |
+| DES × Planck optical | 1,500 | 5.744 |
+| DES Cluster 4×2pt + N | 1,872 | 14.294 |
+| DES Cluster 6×2pt + N | 2,812 | 15.018 |
+
+- The 4×2pt + N covariance selects its 1,872 rows from the same full
+  construction as the 6×2pt + N one.
+- The optical covariance has no CMB-lensing block, so DES × Planck has one
+  row, the optical 3×2pt.
 
 ### Running Jupyter Notebooks
 

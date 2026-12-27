@@ -1,0 +1,848 @@
+{
+  "blas_threads": 1,
+  "cpu_binding": "One physical core per OpenMP thread",
+  "hardware_threads": 48,
+  "include_bihalofit_for_3pcf": true,
+  "include_camb_time": false,
+  "include_covariance_initialization": false,
+  "measured_calls": 10,
+  "os": "Ubuntu 24.04.5 LTS",
+  "physical_cores": 24,
+  "processor": "Intel Xeon 6527P",
+  "records": {
+    "cocoa-cov-des_cluster_4x2pt_N-NLA-8": {
+      "case": "des_cluster_4x2pt_N",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "285ca1df296fca2cc03b38d96cb2599e1b712d585f4b53f639450f785221dbe1",
+      "matrix_sha256": "bca18933781893c9b738d96a3965c4ecca0f80317492c03b774470ed2a6f3aba",
+      "mean_seconds": 14.294197438699484,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        14.249719443003414,
+        14.233984384001815,
+        13.925565622004797,
+        14.305461458003265,
+        14.534447041005478,
+        14.282179974994506,
+        14.454670775987324,
+        14.026125578006031,
+        15.048590969992802,
+        13.881229139995412
+      ],
+      "shape": [
+        1872,
+        1872
+      ],
+      "source_record_sha256": "6ff2ad458b7f3d86e59eefdc4e20cbab92bf1c9e5404699d7a180f1e7af057ef",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-des_cluster_6x2pt_N-NLA-8": {
+      "case": "des_cluster_6x2pt_N",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "285ca1df296fca2cc03b38d96cb2599e1b712d585f4b53f639450f785221dbe1",
+      "matrix_sha256": "c7d1d9f819afd8687825453f3e366b5b11bfc90c9e7805058194cb6402e106c5",
+      "mean_seconds": 15.018470304600488,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        14.89792866598873,
+        14.95775376301026,
+        14.917382943996927,
+        15.09827589399356,
+        15.001877829010482,
+        15.0537485859968,
+        15.083660168995266,
+        15.02152049500728,
+        15.020221856000717,
+        15.13233284400485
+      ],
+      "shape": [
+        2812,
+        2812
+      ],
+      "source_record_sha256": "6ee6cd37e47bd509ef659d4305f0a0c7a64856b7f1bd5cebda1b3cde03bd7355",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-des_y3-NLA-8": {
+      "case": "des_y3",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "087f2ab5d24d6df5960e2c3f8e32c1748c11c25ee4ecbf56f174ad293e4b7618",
+      "matrix_sha256": "c986c13214832f32da471f0f0b79a3a096b36c6e7550bc2b31852d8176c063ec",
+      "mean_seconds": 5.1735796847977324,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        5.225721916009206,
+        5.198255727998912,
+        5.171741077996558,
+        5.169135344985989,
+        5.13723984999524,
+        5.153952697000932,
+        5.1902518779970706,
+        5.14053621700441,
+        5.168803018998005,
+        5.1801591199910035
+      ],
+      "shape": [
+        900,
+        900
+      ],
+      "source_record_sha256": "4681269ccdeeaffc5c2dd4f394693e680fc4fd82f985d2826392ea7c9c3064f1",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-desy1xplanck_optical-NLA-8": {
+      "case": "desy1xplanck_optical",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "959dec6ebb6cc7de79721fa89bfa5ef8b41eb5f8bd444b934c16f53a3021bb4d",
+      "matrix_sha256": "fc7d145020f9f4b8d8a06c219d4d4fcc7c9cbe5a18666ff00e530404514e4073",
+      "mean_seconds": 5.7435176348037205,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        5.780383817007532,
+        5.757057999988319,
+        5.768668607008294,
+        5.781752798997331,
+        5.729311183007667,
+        5.7552082350011915,
+        5.745137825011625,
+        5.683187980001094,
+        5.6861936270142905,
+        5.748274274999858
+      ],
+      "shape": [
+        1500,
+        1500
+      ],
+      "source_record_sha256": "dcd6acc97cf9bce9564ef680e5bde759f515f3af9adc03acbeda3a793156d207",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-lsst_y1-NLA-8": {
+      "case": "lsst_y1",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "d985f09f4544bf1d9eccc3f7f1d3354f6df046362ae1dd211f3c11c035542805",
+      "matrix_sha256": "010bf71a28f331eb18067560d36fa88f77e6f4847f587400d01c1ef78405244b",
+      "mean_seconds": 6.753907884799991,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        6.8102283280022675,
+        6.776113173997146,
+        6.755047693994129,
+        6.780246066002292,
+        6.770312049993663,
+        6.764183652005158,
+        6.721927204998792,
+        6.688546239005518,
+        6.714689935994102,
+        6.75778450400685
+      ],
+      "shape": [
+        1560,
+        1560
+      ],
+      "source_record_sha256": "72d19349d8159d1510921f3db97bf0f236dcaee601ab1b29133828770c486342",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-roman_fourier-NLA-8": {
+      "case": "roman_fourier",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "cbc5a313bae2ec55484cbdd39b8cc621df856d961776302fc8718a29156f60b7",
+      "matrix_sha256": "4f2560e2df478f76cc00f728dddbcb7e4fb4c83ab67bb27cea531553bdece087",
+      "mean_seconds": 3.3213866056044936,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        3.3156024490017444,
+        3.2832351740071317,
+        3.3316317470016656,
+        3.3262929340125993,
+        3.333378161987639,
+        3.345002194007975,
+        3.3420006850064965,
+        3.3198596330039436,
+        3.3164004770078463,
+        3.3004626010078937
+      ],
+      "shape": [
+        1485,
+        1485
+      ],
+      "source_record_sha256": "6bb60dde482be944922ba867c65b1236bf3760c18f4b01233e60aed1e2b2817c",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-cov-roman_real-NLA-8": {
+      "case": "roman_real",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "5ec61e4e8dcb1670ebd887e0e4a8771baa0b9c48d3a81e49104138e03d3c89e4",
+      "matrix_sha256": "52278883372833baf47d4a7113028f6e738aa4918a38770de814a6e0b697003b",
+      "mean_seconds": 6.711120557200047,
+      "openmp_threads": 8,
+      "quantity": "covariance",
+      "seconds": [
+        6.7415811410028255,
+        6.743245566991391,
+        6.738012155008619,
+        6.732378406013595,
+        6.690031751990318,
+        6.652558985006181,
+        6.736245168998721,
+        6.714845492999302,
+        6.673052246987936,
+        6.689254657001584
+      ],
+      "shape": [
+        2115,
+        2115
+      ],
+      "source_record_sha256": "d858e4bccdac46fe0438bb2c07d01b3e6fba3367f2d1e87b38221d09d2c9b420",
+      "terms": [
+        "gaussian",
+        "ssc",
+        "cng"
+      ]
+    },
+    "cocoa-dv-des_3pcf-NLA-8": {
+      "As_times_1e9": [
+        1.8455534655679748,
+        1.8474055011581083,
+        1.8492575367482418,
+        1.8511095723383753,
+        1.8529616079285083,
+        1.854813643518642,
+        1.8566656791087752,
+        1.858517714698909,
+        1.8603697502890422,
+        1.8622217858791759
+      ],
+      "case": "des_3pcf",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "42942c7e6848851d6f42dd337fb40a8c3894e904ad949621eff5f8c0fe286a32",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.43810488460148916,
+      "openmp_threads": 8,
+      "operation": "Joint shear and aperture-mass log posterior with BiHalofit",
+      "quantity": "data_vector",
+      "seconds": [
+        0.4500139800074976,
+        0.43421919700631406,
+        0.43487465199723374,
+        0.4346857380005531,
+        0.4323493489937391,
+        0.43948450600146316,
+        0.44185896999260876,
+        0.43662756199773867,
+        0.4397855990100652,
+        0.43714929300767835
+      ],
+      "shape": [
+        480
+      ],
+      "source_record_sha256": "677fee7dafd677735cb43bcccfe68e006c775a88943c58e983078ace6f7fc67a"
+    },
+    "cocoa-dv-des_3pcf-TATT-8": {
+      "As_times_1e9": [
+        1.8455534655679748,
+        1.8474055011581083,
+        1.8492575367482418,
+        1.8511095723383753,
+        1.8529616079285083,
+        1.854813643518642,
+        1.8566656791087752,
+        1.858517714698909,
+        1.8603697502890422,
+        1.8622217858791759
+      ],
+      "case": "des_3pcf",
+      "core_commit": "e211630f9f2d227f200521aaf49e670140cae5c6",
+      "interface_sha256": "42942c7e6848851d6f42dd337fb40a8c3894e904ad949621eff5f8c0fe286a32",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.7028137167013483,
+      "openmp_threads": 8,
+      "operation": "Joint shear and aperture-mass log posterior with BiHalofit",
+      "quantity": "data_vector",
+      "seconds": [
+        0.7070340159989428,
+        0.6994189719989663,
+        0.7016871690138942,
+        0.7059704840066843,
+        0.7051648330088938,
+        0.6989958500053035,
+        0.7056734709913144,
+        0.7004248470038874,
+        0.703286225994816,
+        0.7004812989907805
+      ],
+      "shape": [
+        480
+      ],
+      "source_record_sha256": "b5ad9e6a1781e5d133636107ddf685f348f197f68be3a719621a551de35d7286"
+    },
+    "cocoa-dv-des_cluster_4x2pt_N-NLA-8": {
+      "As_times_1e9": [
+        2.182335,
+        2.1845250000000003,
+        2.186715,
+        2.188905,
+        2.191095,
+        2.193285,
+        2.1954749999999996,
+        2.197665,
+        2.199855,
+        2.202045
+      ],
+      "case": "des_cluster_4x2pt_N",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "a597021d59d95bd235355b57e9ec60c78dc8d5d5d30d831c4a9d702d989844ca",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.08765453019877896,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.0871018850011751,
+        0.08932280600129161,
+        0.08908541400160175,
+        0.08772571000008611,
+        0.08779521699761972,
+        0.08813467100117123,
+        0.0878180399959092,
+        0.08705379799357615,
+        0.08462385999882827,
+        0.08788390099653043
+      ],
+      "shape": [
+        2812
+      ],
+      "source_record_sha256": "5e98137f78949fa7995f9a33f73a368d85670efaf805a8a5be551061b49ad2e8"
+    },
+    "cocoa-dv-des_cluster_6x2pt_N-NLA-8": {
+      "As_times_1e9": [
+        2.182335,
+        2.1845250000000003,
+        2.186715,
+        2.188905,
+        2.191095,
+        2.193285,
+        2.1954749999999996,
+        2.197665,
+        2.199855,
+        2.202045
+      ],
+      "case": "des_cluster_6x2pt_N",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "a597021d59d95bd235355b57e9ec60c78dc8d5d5d30d831c4a9d702d989844ca",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.13609123399946838,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.13519867199647706,
+        0.1370077309984481,
+        0.13768463100132067,
+        0.13802506900537992,
+        0.13508610599819804,
+        0.13549049600260332,
+        0.13577148999320343,
+        0.13537728300434537,
+        0.136201491994143,
+        0.13506937000056496
+      ],
+      "shape": [
+        2812
+      ],
+      "source_record_sha256": "5abcee5e8c44d4e7f7585a6e456b7373b57bf778e3aeb270c9d84abefcd954ff"
+    },
+    "cocoa-dv-des_y3-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "des_y3",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "290f694a7b2327fe6e67949fc2609bc3044a2863df0098691ee8f4304dabac26",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.030740532398340292,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.03159225999843329,
+        0.031409176997840405,
+        0.030742121998628136,
+        0.03122652899764944,
+        0.029869216996303294,
+        0.03028655100206379,
+        0.03011275099561317,
+        0.030385400998056866,
+        0.030823351997241843,
+        0.03095796400157269
+      ],
+      "shape": [
+        900
+      ],
+      "source_record_sha256": "f7332848935fb711bdfbc91bd9cea930b0d7185a4b46aca26a9bf11eeb324f95"
+    },
+    "cocoa-dv-des_y3-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "des_y3",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "290f694a7b2327fe6e67949fc2609bc3044a2863df0098691ee8f4304dabac26",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.03359062650051783,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.035116421000566334,
+        0.03423522199591389,
+        0.03391324599942891,
+        0.032022141000197735,
+        0.033949936005228665,
+        0.033875096996780485,
+        0.032263387001876254,
+        0.034012574004009366,
+        0.03371726499608485,
+        0.0328009760050918
+      ],
+      "shape": [
+        900
+      ],
+      "source_record_sha256": "2a004180acd0dd1be818eee5bd8c32a5e50c6c70694b1eafc87a1b4c89af535e"
+    },
+    "cocoa-dv-desy1xplanck_6x2pt-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "desy1xplanck_6x2pt",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "3a6662b04692deb5a9cd4e289ebc5fd89597ae1da97e39e142a21661cf1ce401",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.03163012820077711,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.032038999001088087,
+        0.03275773100176593,
+        0.031557735994283576,
+        0.030054398004722316,
+        0.03144705099839484,
+        0.0320047390050604,
+        0.031330373996752314,
+        0.0317423879969283,
+        0.031684109002526384,
+        0.031683757006248925
+      ],
+      "shape": [
+        1809
+      ],
+      "source_record_sha256": "b8587194e15f5a33702ac94965f61487657e673744a867fb44772605f91d882d"
+    },
+    "cocoa-dv-desy1xplanck_6x2pt-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "desy1xplanck_6x2pt",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "3a6662b04692deb5a9cd4e289ebc5fd89597ae1da97e39e142a21661cf1ce401",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.034837151600368085,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.03546345500217285,
+        0.036033874996064696,
+        0.03437431599741103,
+        0.03521201400144491,
+        0.035364535004191566,
+        0.034740638999210205,
+        0.03383078800106887,
+        0.03480184399813879,
+        0.033254453002882656,
+        0.0352955970010953
+      ],
+      "shape": [
+        1809
+      ],
+      "source_record_sha256": "3e21bfbb11edfcd4f43d8ce67da26724d6eb754fc7a101ddbd4784c9ce3e6f5b"
+    },
+    "cocoa-dv-desy1xplanck_optical-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "desy1xplanck_optical",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "3a6662b04692deb5a9cd4e289ebc5fd89597ae1da97e39e142a21661cf1ce401",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.030075513300835154,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.030229319003410637,
+        0.030517553001118358,
+        0.029561037001258228,
+        0.03022887599945534,
+        0.030123753000225406,
+        0.029660451000381727,
+        0.030156305998389143,
+        0.030290506001620088,
+        0.030208467003831174,
+        0.029778864998661447
+      ],
+      "shape": [
+        1809
+      ],
+      "source_record_sha256": "109509d597e549d6d599b0b9b71052efc8f2ecb8bd5f8ea4da40ec4e4caec7e5"
+    },
+    "cocoa-dv-desy1xplanck_optical-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "desy1xplanck_optical",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "3a6662b04692deb5a9cd4e289ebc5fd89597ae1da97e39e142a21661cf1ce401",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.03345366020148503,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.034451264997187536,
+        0.03266808300395496,
+        0.03368067600240465,
+        0.033554181005456485,
+        0.03383536400360754,
+        0.033200489000591915,
+        0.033541373006301,
+        0.0329445030001807,
+        0.0332926379996934,
+        0.03336802999547217
+      ],
+      "shape": [
+        1809
+      ],
+      "source_record_sha256": "7f4adfa03e63879d23d938df97924cc63a0e8fa85ec249a1e962b3cc4051295f"
+    },
+    "cocoa-dv-lsst_y1-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "lsst_y1",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "6bd72e2e3a6a62ff112b63b785e901ecffcfd93aad68152749709b92463fbde6",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.03536884479908622,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.03588596200279426,
+        0.036292792996391654,
+        0.035729526993236504,
+        0.036058398996829055,
+        0.03508160599449184,
+        0.03457515699847136,
+        0.03553677900345065,
+        0.035089727003651205,
+        0.03457495000475319,
+        0.03486354799679248
+      ],
+      "shape": [
+        1560
+      ],
+      "source_record_sha256": "6555747c592fff3a957f212bde607b932d0414d574a3fbf5a6334afc7a88811d"
+    },
+    "cocoa-dv-lsst_y1-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "lsst_y1",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "6bd72e2e3a6a62ff112b63b785e901ecffcfd93aad68152749709b92463fbde6",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.03873284099972807,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.0379946259999997,
+        0.039241746002517175,
+        0.03920047199790133,
+        0.03828430699650198,
+        0.038863239002239425,
+        0.039805558997613844,
+        0.0388348189953831,
+        0.0394257000007201,
+        0.0382117780027329,
+        0.03746616400167113
+      ],
+      "shape": [
+        1560
+      ],
+      "source_record_sha256": "78549f01d426dabbd7ac9cd95d7edc0f15b7a4546572a465d458b59a154a74ff"
+    },
+    "cocoa-dv-roman_fourier-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "roman_fourier",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "916a1f602c621d85e43f1dc1fbf6173b0c90512e29b953a513965b6858717ea3",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.0703191380991484,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.07014217399409972,
+        0.07017387400264852,
+        0.06988265299878549,
+        0.06901800199557329,
+        0.07136653199995635,
+        0.07120555499568582,
+        0.06965613000647863,
+        0.07062936299917055,
+        0.06952277099480852,
+        0.07159432700427715
+      ],
+      "shape": [
+        1485
+      ],
+      "source_record_sha256": "d2ff42fa993415f16c37e80a026606b688b7f8aa7e5100e3f7889fc40a54c9e0"
+    },
+    "cocoa-dv-roman_fourier-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "roman_fourier",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "916a1f602c621d85e43f1dc1fbf6173b0c90512e29b953a513965b6858717ea3",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.0789367042008962,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.07792426100058947,
+        0.07879874500213191,
+        0.07750113899965072,
+        0.0816649789994699,
+        0.07979752200481016,
+        0.07866602400463307,
+        0.07961785500083352,
+        0.07767860800231574,
+        0.07828576199972304,
+        0.0794321469948045
+      ],
+      "shape": [
+        1485
+      ],
+      "source_record_sha256": "89794503008f2193ed8d0b2d6f5cf5053c758bae5ef8e9d4c9d21d12083c9938"
+    },
+    "cocoa-dv-roman_real-NLA-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "roman_real",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "05d068dd289a633a9b01e35a02c1ecf1051b86b6a4d4e8136a4fea045ba499e6",
+      "intrinsic_alignment": "NLA",
+      "mean_seconds": 0.04620538529925398,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.04602780199638801,
+        0.04446173399628606,
+        0.04660044799675234,
+        0.04583672300213948,
+        0.046836339999572374,
+        0.04509303100348916,
+        0.0451561399968341,
+        0.04773077400022885,
+        0.047664423000242095,
+        0.046646438000607304
+      ],
+      "shape": [
+        2115
+      ],
+      "source_record_sha256": "933f5f10a74bb96d67ff860986f63bb68968519b9cd2235c3008a2ebaffa5ad4"
+    },
+    "cocoa-dv-roman_real-TATT-8": {
+      "As_times_1e9": [
+        2.0926500000000003,
+        2.0947500000000003,
+        2.0968500000000003,
+        2.0989500000000003,
+        2.10105,
+        2.1031500000000003,
+        2.10525,
+        2.1073500000000003,
+        2.10945,
+        2.1115500000000003
+      ],
+      "case": "roman_real",
+      "core_commit": "30ac2e4904fb7f51349d39c6257af967ee02bb07",
+      "interface_sha256": "05d068dd289a633a9b01e35a02c1ecf1051b86b6a4d4e8136a4fea045ba499e6",
+      "intrinsic_alignment": "TATT",
+      "mean_seconds": 0.0491932522985735,
+      "openmp_threads": 8,
+      "operation": "Production get_datavector inside an uncached posterior evaluation",
+      "quantity": "data_vector",
+      "seconds": [
+        0.05056769600196276,
+        0.05008277599699795,
+        0.04812991200014949,
+        0.04934086799767101,
+        0.05017118700197898,
+        0.04999222100013867,
+        0.048381186003098264,
+        0.04894987299485365,
+        0.047941772994818166,
+        0.04837503099406604
+      ],
+      "shape": [
+        2115
+      ],
+      "source_record_sha256": "8a378236db532dbbe5c4f1650d3a5965ec94d37fe120609aa0545af4dfa20cef"
+    }
+  },
+  "sockets": 1,
+  "statistic": "Arithmetic mean of wall times in seconds",
+  "suite": "CoCoA production projects",
+  "theory_input": "CAMB",
+  "warmup_calls": 2,
+  "workload": {
+    "covariance": "Rebuild at a fixed cosmology.",
+    "data_vector": "Vary the primordial scalar amplitude at MCMC settings."
+  }
+}
