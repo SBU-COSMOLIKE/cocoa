@@ -388,13 +388,17 @@ do
 
   [[ "${CACHE[i]}" -eq 1 ]] && continue
   
-  if [ -n "${COCOA_OUTPUT_DEBUG}" ]; then
-    # bash strict mode explanation
-    # http://redsymbol.net/articles/unofficial-bash-strict-mode/
-    ( set -exo pipefail; source "${ROOTDIR:?}/installation_scripts/${SCRIPTS[$i]}" )
-  else
-    ( source "${ROOTDIR:?}/installation_scripts/${SCRIPTS[$i]}" )
-  fi
+  (
+    # In this subshell, ${PIP3} runs pip through setup_pip.py, which drops
+    # the retired NVIDIA index pypi.ngc.nvidia.com from pip's extra indexes.
+    export PIP3="${PYTHON3:?} ${ROOTDIR:?}/installation_scripts/setup_pip.py"
+    if [ -n "${COCOA_OUTPUT_DEBUG}" ]; then
+      # bash strict mode explanation
+      # http://redsymbol.net/articles/unofficial-bash-strict-mode/
+      set -exo pipefail
+    fi
+    source "${ROOTDIR:?}/installation_scripts/${SCRIPTS[$i]}"
+  )
   
   rc=$?
 
