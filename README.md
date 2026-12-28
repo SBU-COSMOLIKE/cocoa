@@ -58,14 +58,20 @@ If you need Conda, [install Miniforge](#overview_miniforge) first.
 
     bash
 
-**Step :one:** Install Mamba in the base Conda environment.
+**Step :one:** Activate the base Conda environment and install only the tools that are missing.
 
     conda activate base
-    conda install -n base -c conda-forge mamba
+    if ! command -v mamba >/dev/null; then
+        conda install -n base -c conda-forge mamba
+    fi
+    if ! command -v wget >/dev/null; then
+        mamba install -n base -c conda-forge wget
+    fi
 
-If `wget` is missing, install it in the same environment.
-
-    conda install -n base -c conda-forge wget
+> [!NOTE]
+> While reading package metadata, Conda may warn that it treats `1.7.1.*` as `1.7.1`.
+> This warning can come from the package index. If the command succeeds, continue
+> without changing the CoCoA environment file.
 
 **Step :two:** Download the environment file for your platform.
 
