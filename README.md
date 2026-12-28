@@ -8,33 +8,56 @@
 
 Each CoCoA time is the mean of ten evaluations after two warmups, with
 eight OpenMP threads on eight physical cores and one BLAS thread.
-Speedup is the v5.11 time divided by the v6.0 candidate time.
+Speedup is the ratio of v5.11 to v6.0 runtime, calculated before rounding.
 
-| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov (s) |
+| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov |
 |---|---|---|---|---:|---:|---:|---:|
-| 2PCF | LSST Y1 | 3×2pt | TATT · EMUL2 | 0.082 | 0.060 | **1.37×** |  |
-| 2PCF | Roman Real | 3×2pt | TATT · EMUL2 | 0.106 | 0.071 | **1.50×** |  |
-| 2PCF | Roman Fourier | 3×2pt | TATT · EMUL2 | 0.182 | 0.118 | **1.54×** |  |
-| 2PCF | DES Y3 | 3×2pt | TATT · EMUL2 | 0.083 | 0.053 | **1.57×** |  |
-| 2PCF | DES × Planck | Optical 3×2pt | TATT · EMUL2 | 0.087 | 0.052 | **1.67×** |  |
-| 2PCF | DES × Planck | 6×2pt with CMB | TATT · EMUL2 | 0.091 | 0.054 | **1.68×** |  |
+| 2PCF | LSST Y1 | 3×2pt | TATT · EMUL2 | 0.082 | 0.060 | **1.4×** | 15.4 s |
+| 2PCF | Roman Real | 3×2pt | TATT · EMUL2 | 0.106 | 0.071 | **1.5×** | 27.8 s |
+| 2PCF | Roman Fourier | 3×2pt | TATT · EMUL2 | 0.182 | 0.118 | **1.5×** | 4.3 s |
+| 2PCF | DES Y3 | 3×2pt | TATT · EMUL2 | 0.083 | 0.053 | **1.6×** | 6.4 s |
+| 2PCF | DES × Planck | Optical 3×2pt | TATT · EMUL2 | 0.087 | 0.052 | **1.7×** | 6.0 s |
+| 2PCF | DES × Planck | 6×2pt with CMB | TATT · EMUL2 | 0.091 | 0.054 | **1.7×** |  |
 | 3PCF | DES Y3 | ξ± + aperture mass | NLA | — | 0.438 | — |  |
 | 3PCF | DES Y3 | ξ± + aperture mass | TATT | — | 0.703 | — |  |
-| Covariance | LSST Y1 | 3×2pt | 1,560 × 1,560 | 37.243 | 6.754 | **5.51×** |  |
-| Covariance | Roman Real | 3×2pt | 2,115 × 2,115 | 50.994 | 6.711 | **7.60×** |  |
-| Covariance | Roman Fourier | 3×2pt | 1,485 × 1,485 | 15.832 | 3.321 | **4.77×** |  |
-| Covariance | DES Y3 | 3×2pt | 900 × 900 | 32.571 | 5.174 | **6.30×** |  |
-| Covariance | DES × Planck | Optical 3×2pt | 1,500 × 1,500 | 36.030 | 5.744 | **6.27×** |  |
-| Covariance | DES Cluster | 4×2pt + N | 1,872 × 1,872 | 88.614 | 14.294 | **6.20×** |  |
-| Covariance | DES Cluster | 6×2pt + N | 2,812 × 2,812 | 92.416 | 15.018 | **6.15×** |  |
+| Covariance | LSST Y1 | 3×2pt | 1,560 × 1,560 | 37.2 | 6.8 | **5.5×** |  |
+| Covariance | Roman Real | 3×2pt | 2,115 × 2,115 | 51.0 | 6.7 | **7.6×** |  |
+| Covariance | Roman Fourier | 3×2pt | 1,485 × 1,485 | 15.8 | 3.3 | **4.8×** | ≈48 h |
+| Covariance | DES Y3 | 3×2pt | 900 × 900 | 32.6 | 5.2 | **6.3×** |  |
+| Covariance | DES × Planck | Optical 3×2pt | 1,500 × 1,500 | 36.0 | 5.7 | **6.3×** |  |
+| Covariance | DES Cluster | 4×2pt + N | 1,872 × 1,872 | 88.6 | 14.3 | **6.2×** |  |
+| Covariance | DES Cluster | 6×2pt + N | 2,812 × 2,812 | 92.4 | 15.0 | **6.2×** |  |
 
 Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB
 and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare
 release workflows with different numerical settings.
 
-Covariance times exclude initialization. The DES × Planck covariance
+CoCoA covariance times exclude initialization. The DES × Planck covariance
 covers optical probes only. DES Cluster 4×2pt + N selects rows from
 the full 6×2pt + N covariance.
+
+The [CCL timings](https://github.com/vivianmiranda/CCL-benchmark#five-surveys)
+come from a separate comparison with identical CAMB inputs for both codes.
+Use those paired times for CCL / CoCoA ratios. The accuracy check requires
+Δχ² < 0.2 for all twelve predictions per survey, including both warmups.
+
+Roman Fourier evaluates the FKEM shear correction at the integer
+neighbors of each low band center. Every masked prediction matches
+the dense calculation bit for bit.
+
+Real-space CCL timings include cubic interpolation of signed spectra
+in ln ℓ and full-sky bin averaging. FKEM keeps every low multipole.
+Each row uses the fastest of 64, 128 and 256 high-ℓ nodes passing
+Δχ² < 0.2 against both CoCoA and dense CCL at all 12 points.
+Dense times serve only as controls.
+Selected grids include LSST Y1 (64), Roman Real (64), DES Y3 (64), DES × Planck (64).
+
+The Roman Fourier TJPCov time is an
+[estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)
+for one process with eight OpenMP threads. It scales up 34 timed blocks
+out of 4,950 for each of the Gaussian, SSC and cNG terms, and includes
+TJPCov's setup and first block. The codes differ in projection, band
+weighting and halo models, so the two times are not a speed ratio.
 
 An empty comparison cell means no qualifying result is available.
 
@@ -356,13 +379,13 @@ data vector before the scale cuts.
 
 | Project | Rows before cuts | G + SSC + cNG (s) |
 |---|---:|---:|
-| LSST Y1 | 1,560 | 6.754 |
-| Roman Real | 2,115 | 6.711 |
-| Roman Fourier | 1,485 | 3.321 |
-| DES Y3 | 900 | 5.174 |
-| DES × Planck optical | 1,500 | 5.744 |
-| DES Cluster 4×2pt + N | 1,872 | 14.294 |
-| DES Cluster 6×2pt + N | 2,812 | 15.018 |
+| LSST Y1 | 1,560 | 6.8 |
+| Roman Real | 2,115 | 6.7 |
+| Roman Fourier | 1,485 | 3.3 |
+| DES Y3 | 900 | 5.2 |
+| DES × Planck optical | 1,500 | 5.7 |
+| DES Cluster 4×2pt + N | 1,872 | 14.3 |
+| DES Cluster 6×2pt + N | 2,812 | 15.0 |
 
 - The 4×2pt + N covariance selects its 1,872 rows from the same full
   construction as the 6×2pt + N one.
