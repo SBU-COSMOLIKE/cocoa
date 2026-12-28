@@ -2,65 +2,6 @@
 <img width="780" alt="Screenshot 2024-09-16 at 10 55 14 PM" src="https://github.com/user-attachments/assets/f327e3bf-22c7-46e4-9bb5-14c8e7afc4c1">
 </p>
 
-# CoCoA performance · v5.11 and the v6.0 candidate
-
-**Intel Xeon 6527P** · 1 socket · 24 physical cores · 48 hardware threads · Ubuntu 24.04.5 LTS
-
-Each CoCoA time is the mean of ten evaluations after two warmups, with
-eight OpenMP threads on eight physical cores and one BLAS thread.
-Speedup is the ratio of v5.11 to v6.0 runtime, calculated before rounding.
-
-| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov |
-|---|---|---|---|---:|---:|---:|---:|
-| 2PCF | LSST Y1 | 3×2pt | TATT · EMUL2 | 0.082 | 0.060 | **1.4×** | 15.4 s |
-| 2PCF | Roman Real | 3×2pt | TATT · EMUL2 | 0.106 | 0.071 | **1.5×** | 27.8 s |
-| 2PCF | Roman Fourier | 3×2pt | TATT · EMUL2 | 0.182 | 0.118 | **1.5×** | 4.3 s |
-| 2PCF | DES Y3 | 3×2pt | TATT · EMUL2 | 0.083 | 0.053 | **1.6×** | 6.4 s |
-| 2PCF | DES × Planck | Optical 3×2pt | TATT · EMUL2 | 0.087 | 0.052 | **1.7×** | 6.0 s |
-| 2PCF | DES × Planck | 6×2pt with CMB | TATT · EMUL2 | 0.091 | 0.054 | **1.7×** |  |
-| 3PCF | DES Y3 | ξ± + aperture mass | NLA | — | 0.438 | — |  |
-| 3PCF | DES Y3 | ξ± + aperture mass | TATT | — | 0.703 | — |  |
-| Covariance | LSST Y1 | 3×2pt | 1,560 × 1,560 | 37.2 | 6.8 | **5.5×** |  |
-| Covariance | Roman Real | 3×2pt | 2,115 × 2,115 | 51.0 | 6.7 | **7.6×** |  |
-| Covariance | Roman Fourier | 3×2pt | 1,485 × 1,485 | 15.8 | 3.3 | **4.8×** | ≈48 h |
-| Covariance | DES Y3 | 3×2pt | 900 × 900 | 32.6 | 5.2 | **6.3×** |  |
-| Covariance | DES × Planck | Optical 3×2pt | 1,500 × 1,500 | 36.0 | 5.7 | **6.3×** |  |
-| Covariance | DES Cluster | 4×2pt + N | 1,872 × 1,872 | 88.6 | 14.3 | **6.2×** |  |
-| Covariance | DES Cluster | 6×2pt + N | 2,812 × 2,812 | 92.4 | 15.0 | **6.2×** |  |
-
-Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB
-and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare
-release workflows with different numerical settings.
-
-CoCoA covariance times exclude initialization. The DES × Planck covariance
-covers optical probes only. DES Cluster 4×2pt + N selects rows from
-the full 6×2pt + N covariance.
-
-The [CCL timings](https://github.com/vivianmiranda/CCL-benchmark#five-surveys)
-come from a separate comparison with identical CAMB inputs for both codes.
-Use those paired times for CCL / CoCoA ratios. The accuracy check requires
-Δχ² < 0.2 for all twelve predictions per survey, including both warmups.
-
-Roman Fourier evaluates the FKEM shear correction at the integer
-neighbors of each low band center. Every masked prediction matches
-the dense calculation bit for bit.
-
-Real-space CCL timings include cubic interpolation of signed spectra
-in ln ℓ and full-sky bin averaging. FKEM keeps every low multipole.
-Each row uses the fastest of 64, 128 and 256 high-ℓ nodes passing
-Δχ² < 0.2 against both CoCoA and dense CCL at all 12 points.
-Dense times serve only as controls.
-Selected grids include LSST Y1 (64), Roman Real (64), DES Y3 (64), DES × Planck (64).
-
-The Roman Fourier TJPCov time is an
-[estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)
-for one process with eight OpenMP threads. It scales up 34 timed blocks
-out of 4,950 for each of the Gaussian, SSC and cNG terms, and includes
-TJPCov's setup and first block. The codes differ in projection, band
-weighting and halo models, so the two times are not a speed ratio.
-
-An empty comparison cell means no qualifying result is available.
-
 # Table of contents
 1. [Overview](#overview) 
 2. [Installation of core packages](#required_packages_conda)
@@ -70,24 +11,25 @@ An empty comparison cell means no qualifying result is available.
 6. [Running Hybrid Cosmolike-ML emulators](#cobaya_base_code_examples_emul2)
 7. [Creating Cosmolike projects (external readme)](Cocoa/projects/)
 8. [Integrating external codes as Cobaya theory blocks (external readme)](Cocoa/external_modules/code/)
-9. [Credits](#appendix_proper_credits)
+9. [CoCoA performance · v5.11 and the v6.0 candidate](#performance)
+10. [Credits](#appendix_proper_credits)
 
 ### Common questions raised by developers
 
-10. [Appendices about Conda](#appendix_conda)
+11. [Appendices about Conda](#appendix_conda)
     1. [FAQ: How can users install Conda?](#overview_miniforge)
     2. [FAQ: How can users install the Cocoa Conda environment via conda-lock (better reproducibility)?](#install_conda_env_condalock)
     3. [FAQ: How can users deal with Conda conflicts (macOS): a possible solution](#macos_solve_conda_conficts)
-11. [Appendices about Git](#appendix_git)
+12. [Appendices about Git](#appendix_git)
     1. [FAQ: How can developers develop from a Git tag?](#dev_from_tag)
     2. [FAQ: How can developers push changes to the Cocoa main branch?](#push_main)
-12. [Appendices about Cocoa run](#appendix_cocoa_run)
+13. [Appendices about Cocoa run](#appendix_cocoa_run)
     1. [FAQ: How can users debug Cocoa Installation? Suggested steps](#running_wrong)
     2. [FAQ: How can users compile a single external module (not involving Cosmolike)?](#appendix_compile_separately)
     3. [FAQ: How can users install Cosmolike projects?](#appendix_compile_cosmolike_separately)
     4. [FAQ: How can users run Cocoa with Docker?](#appendix_jupyter_whovian)
     5. [FAQ: How can users set the appropriate environment for ML?](#ml_emulators)
-13. [Advanced Appendices](#appendix_additional)
+14. [Advanced Appendices](#appendix_additional)
     1. [FAQ: How can users download additional likelihood data? (external readme)](Cocoa/external_modules/data)
     2. [FAQ: Where do users find common FAQs about external modules? (external readme)](Cocoa/external_modules/code)
     3. [FAQ: Where do users find common FAQs about Cosmolike? (external readme)](Cocoa/projects/)
@@ -109,42 +51,48 @@ This README file presents basic and advanced instructions for installing all [Co
 
 Core packages include compilers and numerical libraries that users typically do not modify.
 
-**Step :zero:** All the commands in this README assume a Bash shell. If your terminal is using zsh, switch to Bash now by typing
+**Mamba is the recommended way to create the `cocoa` Conda environment** on Linux and macOS (Apple silicon).
+If you need Conda, [install Miniforge](#overview_miniforge) first.
+
+**Step :zero:** Use Bash for the commands in this README. If your shell is zsh, switch to Bash.
 
     bash
 
-**Step :one:**: Download the corresponding `yml` file
+**Step :one:** Install Mamba in the base Conda environment.
+
+    conda activate base
+    conda install -n base -c conda-forge mamba
+
+If `wget` is missing, install it in the same environment.
+
+    conda install -n base -c conda-forge wget
+
+**Step :two:** Download the environment file for your platform.
 
   - Linux
 
         wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/heads/main/cocoapy311.yml
 
-  - macOS (arm)
-    
-    Users on macOS may not have `wget` installed. If that is the case,  activate your base Conda environment  and install it.
-  
-        conda activate
-        conda install -y wget
-
-    Then, download the `yml` file matching the chosen version.
+  - macOS (Apple silicon)
 
         wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/heads/main/cocoapy311-osxarm-base.yml
 
-**Step :two:**: Create the Cocoa environment,
+**Step :three:** Create the environment with Mamba and activate it with Conda.
 
   - Linux
-  
-        conda env create --name cocoa --file=cocoapy311.yml
 
-  - macOS (arm)
+        mamba env create --name cocoa --file=cocoapy311.yml
+        conda activate cocoa
 
-        conda env create --name cocoa --file=cocoapy311-osxarm-base.yml
-    
-and activate it
+  - macOS (Apple silicon)
 
-    conda activate cocoa
+        mamba env create --name cocoa --file=cocoapy311-osxarm-base.yml
+        conda activate cocoa
 
-**Step :three:**: When and only when loading the conda cocoa environment for the first time, create the following symbolic links
+> [!TIP]
+> If installation stalls at `Installing pip dependencies` on Linux, see the [pip troubleshooting FAQ](#pip_ngc_nvidia).
+
+**Step :four:** The first time you activate `cocoa`, create the symbolic links for your platform.
 
   - Linux
 
@@ -153,30 +101,15 @@ and activate it
         ln -s "${CONDA_PREFIX}"/bin/x86_64-conda-linux-gnu-gfortran "${CONDA_PREFIX}"/bin/gfortran
         ln -s "${CONDA_PREFIX}"/bin/x86_64-conda-linux-gnu-gcc-ar "${CONDA_PREFIX}"/bin/gcc-ar
         ln -s "${CONDA_PREFIX}"/bin/x86_64-conda-linux-gnu-gcc-ranlib "${CONDA_PREFIX}"/bin/gcc-ranlib
-        ln -s "${CONDA_PREFIX}"/bin/x86_64-conda-linux-gnu-ld "${CONDA_PREFIX}"/bin/ld
 
-  - macOS (arm)
+  - macOS (Apple silicon)
 
         ln -s "${CONDA_PREFIX}"/bin/clang "${CONDA_PREFIX}"/bin/gcc
         ln -s "${CONDA_PREFIX}"/bin/clang++ "${CONDA_PREFIX}"/bin/g++
-  
-**Step :four:**: When and only when loading the conda cocoa environment for the first time, install `git-lfs`
+
+**Step :five:** Set up Git LFS once while `cocoa` is active.
 
     git-lfs install
-
-Users can now proceed to the **next section**.
-
-> [!TIP]
-> If conda create hangs or fails, there are two possible solutions.
->
-> 1. Install mamba and redo the creation of the cocoa env, explicitly selecting mamba as the dependency solver (e.g., Linux version)
->
->        conda activate base
->        conda install -n base -c conda-forge mamba
->        mamba env create --name cocoa --file=cocoapy311.yml
->        conda activate cocoa
->
-> 2. If the hang happens at the `Installing pip dependencies` step, see the appendix [FAQ: How can users deal with pip getting stuck during installation (Linux): a possible cause](#pip_ngc_nvidia).
 
 # Installation and Compilation of external modules <a name="cobaya_base_code"></a>
 
@@ -900,8 +833,66 @@ Details on the matter power spectrum emulator designs will be presented in the e
 >  </span>
 > </p>
 
+# CoCoA performance · v5.11 and the v6.0 candidate <a name="performance"></a>
 
-## Credits <a name="appendix_proper_credits"></a>
+**Intel Xeon 6527P** · 1 socket · 24 physical cores · 48 hardware threads · Ubuntu 24.04.5 LTS
+
+Each CoCoA time is the mean of ten evaluations after two warmups, with
+eight OpenMP threads on eight physical cores and one BLAS thread.
+Speedup is the ratio of v5.11 to v6.0 runtime, calculated before rounding.
+
+| Workload | Survey | Observable | IA or matrix size | v5.11 (s) | v6.0 (s) | Speedup | CCL / TJPCov |
+|---|---|---|---|---:|---:|---:|---:|
+| 2PCF | LSST Y1 | 3×2pt | TATT · EMUL2 | 0.082 | 0.060 | **1.4×** | 15.4 s |
+| 2PCF | Roman Real | 3×2pt | TATT · EMUL2 | 0.106 | 0.071 | **1.5×** | 27.8 s |
+| 2PCF | Roman Fourier | 3×2pt | TATT · EMUL2 | 0.182 | 0.118 | **1.5×** | 4.3 s |
+| 2PCF | DES Y3 | 3×2pt | TATT · EMUL2 | 0.083 | 0.053 | **1.6×** | 6.4 s |
+| 2PCF | DES × Planck | Optical 3×2pt | TATT · EMUL2 | 0.087 | 0.052 | **1.7×** | 6.0 s |
+| 2PCF | DES × Planck | 6×2pt with CMB | TATT · EMUL2 | 0.091 | 0.054 | **1.7×** |  |
+| 3PCF | DES Y3 | ξ± + aperture mass | NLA | — | 0.438 | — |  |
+| 3PCF | DES Y3 | ξ± + aperture mass | TATT | — | 0.703 | — |  |
+| Covariance | LSST Y1 | 3×2pt | 1,560 × 1,560 | 37.2 | 6.8 | **5.5×** |  |
+| Covariance | Roman Real | 3×2pt | 2,115 × 2,115 | 51.0 | 6.7 | **7.6×** |  |
+| Covariance | Roman Fourier | 3×2pt | 1,485 × 1,485 | 15.8 | 3.3 | **4.8×** | ≈48 h |
+| Covariance | DES Y3 | 3×2pt | 900 × 900 | 32.6 | 5.2 | **6.3×** |  |
+| Covariance | DES × Planck | Optical 3×2pt | 1,500 × 1,500 | 36.0 | 5.7 | **6.3×** |  |
+| Covariance | DES Cluster | 4×2pt + N | 1,872 × 1,872 | 88.6 | 14.3 | **6.2×** |  |
+| Covariance | DES Cluster | 6×2pt + N | 2,812 × 2,812 | 92.4 | 15.0 | **6.2×** |  |
+
+Both CoCoA 2PCF columns use TATT with EMUL2 inputs. Times exclude CAMB
+and EMUL2 calculations. DES 3PCF includes BiHalofit. The speedups compare
+release workflows with different numerical settings.
+
+CoCoA covariance times exclude initialization. The DES × Planck covariance
+covers optical probes only. DES Cluster 4×2pt + N selects rows from
+the full 6×2pt + N covariance.
+
+The [CCL timings](https://github.com/vivianmiranda/CCL-benchmark#five-surveys)
+come from a separate comparison with identical CAMB inputs for both codes.
+Use those paired times for CCL / CoCoA ratios. The accuracy check requires
+Δχ² < 0.2 for all twelve predictions per survey, including both warmups.
+
+Roman Fourier evaluates the FKEM shear correction at the integer
+neighbors of each low band center. Every masked prediction matches
+the dense calculation bit for bit.
+
+Real-space CCL timings include cubic interpolation of signed spectra
+in ln ℓ and full-sky bin averaging. FKEM keeps every low multipole.
+Each row uses the fastest of 64, 128 and 256 high-ℓ nodes passing
+Δχ² < 0.2 against both CoCoA and dense CCL at all 12 points.
+Dense times serve only as controls.
+Selected grids include LSST Y1 (64), Roman Real (64), DES Y3 (64), DES × Planck (64).
+
+The Roman Fourier TJPCov time is an
+[estimate](https://github.com/vivianmiranda/tjcovbenchmark#roman-fourier)
+for one process with eight OpenMP threads. It scales up 34 timed blocks
+out of 4,950 for each of the Gaussian, SSC and cNG terms, and includes
+TJPCov's setup and first block. The codes differ in projection, band
+weighting and halo models, so the two times are not a speed ratio.
+
+An empty comparison cell means no qualifying result is available.
+
+# Credits <a name="appendix_proper_credits"></a>
 
 - **Acknowledgments**:
 
@@ -1458,9 +1449,9 @@ On some machines, the step `Installing pip dependencies` hangs (mamba shows repe
 
     rm -f <old cocoa>/Cocoa/.local/pip.conf
 
-**Step :four:**: In case the interrupted installation already finished the conda stage, rerun only the pip stage
+**Step :four:** If the interrupted installation already created the `cocoa` environment, update it with Mamba to retry the pip dependencies.
 
-    conda env update --name cocoa --file=cocoapy311.yml
+    mamba env update --name cocoa --file=cocoapy311.yml
 
 ### Retrying Git downloads <a name="retrying_git_downloads"></a>
 
