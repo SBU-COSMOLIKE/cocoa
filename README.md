@@ -51,54 +51,57 @@ This README file presents basic and advanced instructions for installing all [Co
 
 Core packages include compilers and numerical libraries that users typically do not modify.
 
-**Mamba is the recommended way to create the `cocoa` Conda environment** on Linux and macOS (Apple silicon).
-If you need Conda, [install Miniforge](#overview_miniforge) first.
+Use **Mamba** to create a new `cocoa` environment. If your Conda installation
+provides the `libmamba` solver without the `mamba` command, the instructions
+below use that solver directly. Neither route installs packages into `base`.
 
-**Step :zero:** Use Bash for the commands in this README. If your shell is zsh, switch to Bash.
+**Step :zero:** Use Bash for the commands in this README. If you use zsh,
+type `bash` first. If you need Conda, [install Miniforge](#overview_miniforge).
 
-    bash
-
-**Step :one:** Activate the base Conda environment and install only the tools that are missing.
+**Step :one:** Activate Conda and check the existing environments.
 
     conda activate base
-    if ! command -v mamba >/dev/null; then
-        if conda install --help | grep -F libmamba >/dev/null; then
-            conda install -n base -c conda-forge --solver=libmamba mamba
-        else
-            conda install -n base -c conda-forge mamba
-        fi
+    conda env list
+
+These steps create a new environment. If `cocoa` already exists, stop here
+and check its location before deciding whether to reuse it. Otherwise,
+keep the same terminal open for the following steps.
+
+**Step :two:** Select the file for your platform.
+
+  - Linux (x86-64)
+
+        cocoa_file=cocoapy311.yml
+
+  - macOS (Apple silicon)
+
+        cocoa_file=cocoapy311-osxarm-base.yml
+
+If you already cloned CoCoA, run the remaining commands from the directory
+containing this README and use the file in that checkout. Otherwise, download
+the file from the main branch into an empty working directory.
+
+    if [ ! -f "$cocoa_file" ]; then
+        curl -fLO "https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/heads/main/$cocoa_file"
     fi
-    if ! command -v wget >/dev/null; then
-        mamba install -n base -c conda-forge wget
-    fi
+
+**Step :three:** Create the environment. Activate it only after creation succeeds.
+
+    if command -v mamba >/dev/null; then
+        mamba env create --name cocoa --file="$cocoa_file"
+    else
+        CONDA_SOLVER=libmamba conda env create --name cocoa --file="$cocoa_file"
+    fi && conda activate cocoa && python --version && python -m pip check
+
+Expect `Python 3.11.12` and `No broken requirements found.` Stop here if
+creation or either check fails.
 
 > [!NOTE]
-> Conda can use the `libmamba` solver to install the `mamba` command itself.
-> The classic solver may warn that it treats `1.7.1.*` as `1.7.1` while reading
-> the package index. If the install succeeds, continue without changing the
-> CoCoA environment file.
-
-**Step :two:** Download the environment file for your platform.
-
-  - Linux
-
-        wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/heads/main/cocoapy311.yml
-
-  - macOS (Apple silicon)
-
-        wget https://raw.githubusercontent.com/SBU-COSMOLIKE/cocoa/refs/heads/main/cocoapy311-osxarm-base.yml
-
-**Step :three:** Create the environment with Mamba and activate it with Conda.
-
-  - Linux
-
-        mamba env create --name cocoa --file=cocoapy311.yml
-        conda activate cocoa
-
-  - macOS (Apple silicon)
-
-        mamba env create --name cocoa --file=cocoapy311-osxarm-base.yml
-        conda activate cocoa
+> A Python 3.8 pin in `base` can prevent Conda from installing Mamba there.
+> You can skip that installation and use Step 3 directly. If the new
+> environment also reports a Python 3.8 pin, run `conda config --show pinned_packages`
+> to check for pins that apply to every environment. If Conda cannot find
+> the `libmamba` solver, use a [separate Miniforge installation](#overview_miniforge).
 
 > [!TIP]
 > If installation stalls at `Installing pip dependencies` on Linux, see the [pip troubleshooting FAQ](#pip_ngc_nvidia).
@@ -126,13 +129,13 @@ If you need Conda, [install Miniforge](#overview_miniforge) first.
 
 In this section, we assume users have previously activated the Cocoa conda environment.
 
-**Step :one:**: Download Cocoa's latest release and go to its main folder (`cocoa/Cocoa`),
-  
-    git clone https://github.com/SBU-COSMOLIKE/cocoa.git cocoa
+**Step :one:** If you already cloned CoCoA, enter the `Cocoa` directory from the repository root.
 
-and
+    cd Cocoa
 
-    cd ./cocoa/Cocoa
+For a new checkout, run these commands instead.
+
+    git clone https://github.com/SBU-COSMOLIKE/cocoa.git cocoa && cd cocoa/Cocoa
 
 **Step :two:**: Run the script `setup_cocoa.sh` via
 
@@ -1446,23 +1449,27 @@ This ensures backward consistency in our code, as `TT.py` and `EE.py` used to po
 
 ## :interrobang: FAQ: How can users deal with pip getting stuck during installation (Linux): a possible cause <a name="pip_ngc_nvidia"></a>
 
-On some machines, the step `Installing pip dependencies` hangs (mamba shows repeated `Failed to establish a new connection` warnings). A possible cause: pip is configured with the retired NVIDIA index `pypi.ngc.nvidia.com`, planted by the `nvidia-pyindex` package (which Cocoa's machine-learning setup installed before `v4.11.4`). If that is the case, follow the steps below.
+If pip repeatedly fails to connect to `pypi.ngc.nvidia.com`, an older
+installation of `nvidia-pyindex` may have left this retired NVIDIA index
+in the pip configuration.
 
-**Step :one:**: Locate the pip configuration files
+**Step :one:** Check which settings pip reads in the partially created environment.
 
-    python3 -m pip config list -v
+    conda run -n cocoa python -m pip config list -v
 
-**Step :two:**: Remove the `extra-index-url` and `trusted-host` entries that point to `pypi.ngc.nvidia.com`
+**Step :two:** In the configuration files listed above, remove only the
+`pypi.ngc.nvidia.com` entries from `extra-index-url` and `trusted-host`.
+Keep other package indexes and trusted hosts. If the retired host does not
+appear, check the host named in the connection error before editing any files.
 
-    sed -i '/extra-index-url/,+1d; /trusted-host/,+1d' ~/.pip/pip.conf ~/.config/pip/pip.conf
+**Step :three:** Once the connection issue is resolved, retry from the
+directory containing `cocoapy311.yml`.
 
-**Step :three:**: Remove the `pip.conf` files located on older Cocoa installations (they take priority whenever that `(.local)` environment is active)
-
-    rm -f <old cocoa>/Cocoa/.local/pip.conf
-
-**Step :four:** If the interrupted installation already created the `cocoa` environment, update it with Mamba to retry the pip dependencies.
-
-    mamba env update --name cocoa --file=cocoapy311.yml
+    if command -v mamba >/dev/null; then
+        mamba env update --name cocoa --file=cocoapy311.yml
+    else
+        CONDA_SOLVER=libmamba conda env update --name cocoa --file=cocoapy311.yml
+    fi && conda activate cocoa && python --version && python -m pip check
 
 ### Retrying Git downloads <a name="retrying_git_downloads"></a>
 
