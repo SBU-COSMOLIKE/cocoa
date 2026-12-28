@@ -34,8 +34,7 @@
     2. [FAQ: Where do users find common FAQs about external modules? (external readme)](Cocoa/external_modules/code)
     3. [FAQ: Where do users find common FAQs about Cosmolike? (external readme)](Cocoa/projects/)
     4. [FAQ: Note on Planck-2018 low-ell SimAll EE and Gibbs TT likelihoods?](#planck2018lowell)
-    5. [FAQ: How can users deal with pip getting stuck during installation (Linux): a possible cause](#pip_ngc_nvidia)
-    6. [Retrying Git downloads](#retrying_git_downloads)
+    5. [Retrying Git downloads](#retrying_git_downloads)
 
 # Overview <a name="overview"></a>
 
@@ -96,15 +95,8 @@ the file from the main branch into an empty working directory.
 Expect `Python 3.11.12` and `No broken requirements found.` Stop here if
 creation or either check fails.
 
-> [!NOTE]
-> A Python 3.8 pin in `base` can prevent Conda from installing Mamba there.
-> You can skip that installation and use Step 3 directly. If the new
-> environment also reports a Python 3.8 pin, run `conda config --show pinned_packages`
-> to check for pins that apply to every environment. If Conda cannot find
-> the `libmamba` solver, use a [separate Miniforge installation](#overview_miniforge).
-
 > [!TIP]
-> If installation stalls at `Installing pip dependencies` on Linux, see the [pip troubleshooting FAQ](#pip_ngc_nvidia).
+> If Conda cannot find the `libmamba` solver, use a [separate Miniforge installation](#overview_miniforge).
 
 **Step :four:** The first time you activate `cocoa`, create the symbolic links for your platform.
 
@@ -1446,30 +1438,6 @@ and
         """
 
 This ensures backward consistency in our code, as `TT.py` and `EE.py` used to point to Planck-2018 Clik before Cobaya's authors moved them to `EE_clik.py` and `TT_clik.py`. 
-
-## :interrobang: FAQ: How can users deal with pip getting stuck during installation (Linux): a possible cause <a name="pip_ngc_nvidia"></a>
-
-If pip repeatedly fails to connect to `pypi.ngc.nvidia.com`, an older
-installation of `nvidia-pyindex` may have left this retired NVIDIA index
-in the pip configuration.
-
-**Step :one:** Check which settings pip reads in the partially created environment.
-
-    conda run -n cocoa python -m pip config list -v
-
-**Step :two:** In the configuration files listed above, remove only the
-`pypi.ngc.nvidia.com` entries from `extra-index-url` and `trusted-host`.
-Keep other package indexes and trusted hosts. If the retired host does not
-appear, check the host named in the connection error before editing any files.
-
-**Step :three:** Once the connection issue is resolved, retry from the
-directory containing `cocoapy311.yml`.
-
-    if command -v mamba >/dev/null; then
-        mamba env update --name cocoa --file=cocoapy311.yml
-    else
-        CONDA_SOLVER=libmamba conda env update --name cocoa --file=cocoapy311.yml
-    fi && conda activate cocoa && python --version && python -m pip check
 
 ### Retrying Git downloads <a name="retrying_git_downloads"></a>
 
