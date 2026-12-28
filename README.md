@@ -62,16 +62,21 @@ If you need Conda, [install Miniforge](#overview_miniforge) first.
 
     conda activate base
     if ! command -v mamba >/dev/null; then
-        conda install -n base -c conda-forge mamba
+        if conda install --help | grep -F libmamba >/dev/null; then
+            conda install -n base -c conda-forge --solver=libmamba mamba
+        else
+            conda install -n base -c conda-forge mamba
+        fi
     fi
     if ! command -v wget >/dev/null; then
         mamba install -n base -c conda-forge wget
     fi
 
 > [!NOTE]
-> While reading package metadata, Conda may warn that it treats `1.7.1.*` as `1.7.1`.
-> This warning can come from the package index. If the command succeeds, continue
-> without changing the CoCoA environment file.
+> Conda can use the `libmamba` solver to install the `mamba` command itself.
+> The classic solver may warn that it treats `1.7.1.*` as `1.7.1` while reading
+> the package index. If the install succeeds, continue without changing the
+> CoCoA environment file.
 
 **Step :two:** Download the environment file for your platform.
 
