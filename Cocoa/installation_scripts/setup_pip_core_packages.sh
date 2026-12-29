@@ -240,8 +240,6 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
       'scikit-learn==1.7.2'
       'jupyter==1.0.0'
       'typing-extensions==4.13.2'
-      'mkdocs_material==9.6.13'
-      'mkdocstrings==0.29.1'
       'pytest==8.3.5'
       'tf-keras==2.21.0'
       "cuda-toolkit[all]==13.0.0"
@@ -262,8 +260,6 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
       'scikit-learn==1.6.1'
       'jupyter==1.0.0'
       'typing-extensions==4.13.2'
-      'mkdocs_material==9.6.13'
-      'mkdocstrings==0.29.1'
       'pytest==8.3.5'
       "cuda-toolkit[all]==11.8.0"
       'jax==0.4.30'
@@ -283,8 +279,6 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
         'scikit-learn==1.6.1'
         'jupyter==1.0.0'
         'typing-extensions==4.13.2'
-        'mkdocs_material==9.6.13'
-        'mkdocstrings==0.29.1'
         'pytest==8.3.5'
         'tf-keras==2.17.0'
         'jax==0.4.30'

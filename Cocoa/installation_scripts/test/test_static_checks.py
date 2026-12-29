@@ -26,6 +26,7 @@ Run from the Cocoa folder (no installation and no network are needed):
 """
 from pathlib import Path
 import re
+import shlex
 import subprocess
 
 import pytest
@@ -544,6 +545,20 @@ def test_pip_pins_are_exact():
         "Pin these packages to one exact version (name==x.y.z):\n  "
         + "\n  ".join(problems)
     )
+
+
+def test_ml_lists_omit_documentation_tools():
+    """Check that the three ML pip lists omit mkdocs-material and mkdocstrings."""
+    script = (SCRIPTS / "setup_pip_core_packages.sh").read_text()
+    lists = re.findall(r"^\s*PIPCPML=\((.*?)^\s*\)", script, re.MULTILINE | re.DOTALL)
+    assert 3 == len(lists), f"Expected three PIPCPML lists, found {len(lists)}"
+    for number, entries in enumerate(lists, start=1):
+        names = {
+            re.sub(r"[-_.]+", "-", re.split(r"[=\[]", entry, maxsplit=1)[0].lower())
+            for entry in shlex.split(entries, comments=True)
+        }
+        tools = names.intersection({"mkdocs-material", "mkdocstrings"})
+        assert not tools, f"Remove {sorted(tools)} from PIPCPML list {number}"
 
 
 def test_pip_pins_match_the_conda_environment():
