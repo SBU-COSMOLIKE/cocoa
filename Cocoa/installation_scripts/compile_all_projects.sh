@@ -69,22 +69,27 @@ unset_env_vars || return 1
 
 # ------------------------------------------------------------------------------
 
-# On NFS or GPFS (COCOA_NFS_INSTALL=1), project_build.py builds every
+# On NFS or GPFS (COCOA_NFS_INSTALL=1), project_build.sh builds every
 # enabled project in one temporary folder in RAM (/dev/shm), then installs
-# the finished libraries. Its exit status selects what happens here.
+# the finished libraries. It runs in a new bash without profile or rc files,
+# so its traps and variables stay out of this shell. Its exit status selects
+# what happens here.
 #   0      the libraries are installed, so the loop below is skipped
-#   99     the RAM build cannot run here or failed before any compiler ran,
-#          and the helper prints why. The loop below then builds each
-#          project in its own folder.
+#   99     the RAM build cannot run here or failed before any compiler ran.
+#          The helper prints why, a warning follows, and the loop below
+#          builds each project in its own folder.
 #   other  a build or a check failed, so this script stops with an error
 # In the elif, "$?" is the exit status of the helper, the command of the if.
 if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
-  if "${PYTHON3:?}" -IB "${ROOTDIR:?}/installation_scripts/project_build.py"; then
+  if bash --noprofile --norc -c 'source "$1" && project_build' \
+    bash "${ROOTDIR:?}/installation_scripts/project_build.sh"; then
     unset_all || return 1
     return 0
   elif [ "$?" -ne 99 ]; then
-    error "build project libraries in RAM"
+    error "${EC32:?} (project_build.sh)"
     return 1
+  else
+    warning "RAM staging unavailable. Building in each project folder."
   fi
 fi
 

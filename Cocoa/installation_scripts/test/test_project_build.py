@@ -1,29 +1,32 @@
 """Check the RAM build of the project libraries with two small projects.
 
-project_build.py builds every enabled Cosmolike project in one temporary
+project_build.sh builds every enabled Cosmolike project in one temporary
 build tree and then installs the finished libraries. These tests write a
 small Cocoa checkout in a temporary folder, with two projects named lsst_y1
 and desi. Each project compiles a C file with one static counter and a C++
 file with its Python entry point, PyInit_<module>. The build test needs a C
 and a C++ compiler (cc and c++) and is skipped without them.
 
-The three tests cover these cases.
+The four tests cover these cases.
 
 - A build of both projects in one tree, also with a renamed Cosmolike Core
   folder. The tree is removed at the end, both libraries replace the old
   ones, each library holds the path of the installed .local/lib, the object
   files in the project folders stay, and each library keeps its own
-  counter. A compile error or a missing entry point in the
-  second project stops the build and keeps both old libraries. A header
-  link without a target selects the ordinary build before any compiler
-  runs.
+  counter. A compile error or a missing entry point in the second project,
+  lsst_y1, which builds after desi, stops the build and keeps both old
+  libraries. A header link without a target selects the ordinary build
+  before any compiler runs.
 - The choice of projects, where IGNORE_COSMOLIKE_DESI_CODE leaves out desi.
+- The cgroup v2 memory estimate on sample files, with clean, dirty and
+  malformed memory.stat contents and a limit on the parent group.
 - A SIGTERM to the helper alone while a Make recipe runs. The recipe gets
   the signal through the process group of the build and ends with one last
   write, and only then is the tree removed.
 
-Each test runs the helper in a separate Python process through runpy, with
-explicit arguments, so no function of the helper is replaced.
+Each test runs project_build.sh in a separate bash process, which sources
+the file and calls one of its functions with explicit arguments, so no
+function of the helper is replaced.
 """
 
 from pathlib import Path
@@ -37,11 +40,17 @@ import time
 import pytest
 
 
-# SCRIPTS = installation_scripts, DRIVER = the helper under test, and
-# SURVEYS = the two projects of the small checkout (both in PROJECTS)
+# SCRIPTS = installation_scripts, DRIVER = the helper under test, SURVEYS =
+# the two projects of the small checkout, and BUILD = the bash command that
+# sources DRIVER ($1) and runs build_projects in the checkout, with the
+# scratch folder ($2) and empty stand-ins for the NumPy and pybind11 headers
 SCRIPTS = Path(__file__).resolve().parents[1]
-DRIVER = SCRIPTS / "project_build.py"
+DRIVER = SCRIPTS / "project_build.sh"
 SURVEYS = ("lsst_y1", "desi")
+BUILD = """
+source "$1" && export ROOTDIR="$PWD" &&
+    build_projects "$2" "$ROOTDIR/numpy" "$ROOTDIR/pybind"
+"""
 
 
 def prepare_checkout(
@@ -52,6 +61,9 @@ def prepare_checkout(
 
     The checkout holds what a project build reads.
 
+    - prefix/include beside the checkout, the include folder of the test's
+      CONDA_PREFIX, and the empty folders numpy and pybind, which stand in
+      for the NumPy and pybind11 headers.
     - installation_scripts/flags_check.sh and flags_derived.sh, copied from
       this repository, and .local/bin/python, a link to the Python that runs
       the tests.
@@ -65,8 +77,9 @@ def prepare_checkout(
       static counter starts at INITIAL, and advance() adds OFFSET at each
       call. The build therefore fails when a header is missing from the tree.
     - For each project, an old library with the bytes "previous", an object
-      file keep.o that must stay, a header local/value.hpp of its own that
-      interface.cpp includes, a MakefileCosmolike, and a compile script with
+      file keep.o that must stay, a header local.d/value.hpp of its own that
+      interface.cpp includes (a folder named like a dependency file, which
+      the copy must keep), a MakefileCosmolike, and a compile script with
       the cd and make steps of a real one.
 
     The Makefile checks that number.h is found through ROOTDIR and that
@@ -78,14 +91,17 @@ def prepare_checkout(
 
     Arguments:
       root   = folder of the small checkout, created here
-      broken = "compile" for a C++ error in desi, "load" for a desi library
-               whose entry point has another name, "renamed" for a
+      broken = "compile" for a C++ error in lsst_y1, "load" for an lsst_y1
+               library whose entry point has another name, "renamed" for a
                Cosmolike Core folder named renamed_core, or another value
                (None, "stage") for two good projects
 
     Side effects:
       writes the checkout below root.
     """
+    (root.parent / "prefix/include").mkdir(parents=True)
+    (root / "numpy").mkdir(parents=True)
+    (root / "pybind").mkdir()
     scripts = root / "installation_scripts"
     scripts.mkdir(parents=True)
     for name in ("flags_check.sh", "flags_derived.sh"):
@@ -120,8 +136,8 @@ def prepare_checkout(
         module = "cosmolike_" + name + "_interface"
         (target / (module + ".so")).write_bytes(b"previous")
         (target / "keep.o").write_text("preserve")
-        (target / "local").mkdir()
-        (target / "local/value.hpp").write_text("#define VALUE 1\n")
+        (target / "local.d").mkdir()
+        (target / "local.d/value.hpp").write_text("#define VALUE 1\n")
         (project / "scripts").mkdir()
         (project / "scripts" / ("compile_" + name + ".sh")).write_text(
             'cd "$ROOTDIR/projects/' + name + '/interface" || return 1\n'
@@ -129,12 +145,12 @@ def prepare_checkout(
             'make -f MakefileCosmolike all || return 1\n'
         )
         entry = module
-        if "desi" == name and "load" == broken:
+        if "lsst_y1" == name and "load" == broken:
             entry = "unexpected"
         source = 'extern "C" void *PyInit_' + entry + '(void) { return 0; }\n'
-        if "desi" == name and "compile" == broken:
+        if "lsst_y1" == name and "compile" == broken:
             source = '#error "intentional build failure"\n'
-        (target / "interface.cpp").write_text('#include "local/value.hpp"\n' + source)
+        (target / "interface.cpp").write_text('#include "local.d/value.hpp"\n' + source)
         shared = "-dynamiclib" if "darwin" == sys.platform else "-shared"
         (target / "MakefileCosmolike").write_text(
             "CFLAGS = -I$(ROOTDIR)/.local/include "
@@ -160,13 +176,14 @@ def test_project_build(
 ):
     """Build two projects in one tree, and check what a failure leaves behind.
 
-    A separate Python process loads project_build.py with runpy, calls
-    compile_projects() with jobs=1, the scratch folder and a small include
-    dict, and exits with its status.
+    A separate bash process runs BUILD with MNT=2, so two tar processes copy
+    the files, and exits with the status of build_projects. The projects
+    build in the order of their folder names, desi first.
 
     With "stage", a link without a target in .local/include stops the copy
-    of the headers. The status must be 99, no Makefile has run, and scratch
-    is empty. In every other case these checks hold.
+    of the headers. The status must be 99, the output names dangling.h, no
+    Makefile has run, and scratch is empty. In every other case these checks
+    hold.
 
     - Both builds wrote the same ROOTDIR, a folder directly in scratch, so
       the two projects used one build tree.
@@ -175,10 +192,12 @@ def test_project_build(
       (.<library name>-<random>) is left.
 
     With "compile" or "load", the status is 1, the output holds the
-    compiler's or the loader's message, and both old libraries keep the
-    bytes "previous". After a compile error in desi, the library of lsst_y1
-    is not installed either. After a missing desi entry point, both
-    libraries were built and copied, and neither is renamed into place.
+    compiler's or the loader's message and says that the previous libraries
+    do not contain your changes, and both old libraries keep the
+    bytes "previous". After a compile error in lsst_y1, the library of desi,
+    built first, is not installed either. After a missing lsst_y1 entry
+    point, both libraries were built and copied, and neither is renamed into
+    place.
 
     With None or "renamed", both libraries are installed, and each holds the
     path of the installed .local/lib, its run-time library path, not a path
@@ -205,38 +224,21 @@ def test_project_build(
     scratch = tmp_path / "scratch"
     scratch.mkdir()
     log = tmp_path / "observed"
-    script = """
-import runpy
-import sys
-from pathlib import Path
-
-driver = runpy.run_path(sys.argv[1])
-root = Path.cwd()
-status = driver["compile_projects"](
-    root=root,
-    projects=["lsst_y1", "desi"],
-    jobs=1,
-    scratch=Path(sys.argv[2]),
-    includes={root / ".local/include": ".local/include"},
-)
-sys.exit(status)
-"""
     # Without the make settings of the caller and the Conda compiler names,
     # the build uses cc and c++ from PATH and copies no system headers
-    env = os.environ.copy()
-    for key in ("MAKEFLAGS", "MAKEFILES", "C_COMPILER", "CXX_COMPILER", "BASH_ENV"):
-        env.pop(key, None)
+    env = {"PATH": os.environ["PATH"]}
     env.update(
         HOME=str(tmp_path),
         CONDA_PREFIX=str(tmp_path / "prefix"),
         COSMOLIKE_NAME="renamed_core" if "renamed" == broken else "cosmolike_core",
         OBSERVED=str(log),
+        MNT="2",
         CC="cc",
         CXX="c++",
         TMPDIR=str(tmp_path),
     )
     result = subprocess.run(
-        args=[sys.executable, "-IB", "-c", script, str(DRIVER), str(scratch)],
+        args=["bash", "-c", BUILD, "bash", str(DRIVER), str(scratch)],
         env=env,
         cwd=root,
         text=True,
@@ -245,16 +247,18 @@ sys.exit(status)
     )
     if "stage" == broken:
         assert 99 == result.returncode, result.stderr
+        assert "dangling.h" in result.stderr
         assert not log.exists()
         assert not list(scratch.iterdir())
         return
     success = broken in (None, "renamed")
     if not success:
         assert 1 == result.returncode
+        assert "do not contain your changes" in result.stderr
         if "compile" == broken:
             assert "intentional build failure" in result.stderr
         else:
-            assert "PyInit_cosmolike_desi_interface" in result.stderr
+            assert "PyInit_cosmolike_lsst_y1_interface" in result.stderr
     else:
         assert 0 == result.returncode, result.stderr
     paths = log.read_text().splitlines()
@@ -292,12 +296,79 @@ assert 43 == right.advance()
         )
 
 
+@pytest.mark.parametrize(
+    "stats, available",
+    [
+        ("inactive_file 500\nactive_file 80\nfile_dirty 30\nfile_writeback 40\n"
+         "shmem 100\n", 710),
+        ("inactive_file 900\n", 1000),
+        ("active_file 30\nfile_dirty 50\n", 200),
+        ("inactive_file 800\nfile_writeback invalid\n", 200),
+        ("active_file 800\nfile_dirty -1\n", 200),
+        ("inactive_file 800\nincomplete\n", 200),
+        (None, 200),
+    ],
+)
+def test_cgroup_memory(
+    tmp_path,  # temporary cgroup hierarchy
+    stats,  # memory.stat contents, or None for a missing file
+    available,  # free bytes before the limit on the parent group
+):
+    """Check the cgroup v2 memory estimate of project_build.sh on sample files.
+
+    The sample hierarchy has a root group and one job group, which the
+    membership file names on its cgroup v2 line (0::/job), next to a cgroup
+    v1 line that must be ignored. The job group has
+    memory.max 1000 and memory.current 800, and the root memory.current 60.
+    Each set of memory.stat counters runs twice, once with no root limit
+    ("max") and once with a root limit of 780, which leaves 720 bytes.
+
+    cgroup_memory must accept the expected number of bytes and refuse one
+    byte more. Clean file cache (inactive_file + active_file - file_dirty -
+    file_writeback) counts as free up to memory.current, and shmem does not
+    count. A negative result, a value that is not a whole number, a row
+    without a value or a missing memory.stat gives no credit. A check that
+    ignored the root limit, or credited more file cache than the job uses,
+    fails one of the cases.
+
+    Arguments:
+      tmp_path  = private folder supplied by pytest
+      stats     = memory.stat text of the job group, or None for no file
+      available = bytes that the job group leaves without a root limit
+
+    Raises:
+      subprocess.CalledProcessError when a check in bash fails.
+    """
+    groups = tmp_path / "groups"
+    job = groups / "job"
+    job.mkdir(parents=True)
+    (tmp_path / "membership").write_text("1:cpu:/other\n0::/job\n")
+    (groups / "memory.current").write_text("60")
+    (job / "memory.max").write_text("1000")
+    (job / "memory.current").write_text("800")
+    if stats is not None:
+        (job / "memory.stat").write_text(stats)
+    check = """
+source "$1" && cgroup_memory "$PWD/groups" "$PWD/membership" "$2" &&
+    ! cgroup_memory "$PWD/groups" "$PWD/membership" "$(($2 + 1))"
+"""
+    for limit, expected in (("max", available), ("780", min(available, 720))):
+        (groups / "memory.max").write_text(limit)
+        subprocess.run(
+            args=["bash", "-c", check, "bash", str(DRIVER), str(expected)],
+            cwd=tmp_path,
+            env={"PATH": os.environ["PATH"]},
+            check=True,
+            timeout=15,
+        )
+
+
 def test_project_selection(tmp_path):
     """Check that an IGNORE key leaves its project out of the RAM build.
 
     Two projects have compile scripts, and IGNORE_COSMOLIKE_DESI_CODE=1 is
-    set. survey_names() must return only lsst_y1. A helper that ignored the
-    key would build a project that the user switched off.
+    set. select_projects must leave only lsst_y1 in PROJECTS. A helper that
+    ignored the key would build a project that the user switched off.
 
     Arguments:
       tmp_path = private folder supplied by pytest, used as the Cocoa folder
@@ -315,15 +386,11 @@ def test_project_selection(tmp_path):
         "IGNORE_COSMOLIKE_DESI_CODE": "1",
     }
     check = """
-import runpy
-import sys
-from pathlib import Path
-
-driver = runpy.run_path(sys.argv[1])
-assert ["lsst_y1"] == driver["survey_names"](root=Path.cwd())
+source "$1" && ROOTDIR="$PWD" && select_projects &&
+    [[ "${#PROJECTS[@]}" == 1 && "${PROJECTS[0]}" == lsst_y1 ]]
 """
     subprocess.run(
-        args=[sys.executable, "-IB", "-c", check, str(DRIVER)],
+        args=["bash", "-c", check, "bash", str(DRIVER)],
         cwd=tmp_path,
         env=env,
         check=True,
@@ -334,13 +401,14 @@ assert ["lsst_y1"] == driver["survey_names"](root=Path.cwd())
 def test_interrupt_cleanup(tmp_path):
     """Check that SIGTERM to the helper alone stops the build and removes the tree.
 
-    The lsst_y1 Makefile of the small checkout runs worker.py in place of the
-    compilers. The worker reports that it runs and then waits. On SIGTERM it
-    waits a moment, writes last.o into the build folder, as a compiler that
-    is stopping may still do, and exits. The test sends SIGTERM to the helper
-    process alone, as kill does. The helper must pass the signal to the
-    process group of the build, wait for the worker, and only then remove the
-    tree.
+    desi is switched off (IGNORE_COSMOLIKE_DESI_CODE=1), so only lsst_y1
+    builds. Its Makefile runs worker.py in place of the compilers. The worker
+    reports that it runs and then waits. On SIGTERM it waits a moment, writes
+    last.o into the build folder, as a compiler that is stopping may still
+    do, and exits. The test sends SIGTERM to the bash
+    process of the build alone, as kill does. Its trap must pass the signal
+    to the process group of the compile script, wait for the worker, and only
+    then remove the tree.
 
     The helper must then exit with 128 + SIGTERM, the worker must have
     finished its write, scratch must be empty, and the old library must keep
@@ -388,32 +456,14 @@ signal.signal(signal.SIGTERM, finish)
 (home / "ready").touch()
 time.sleep(15)
 """)
-    # The helper process installs interrupt() for SIGTERM, as main() does,
-    # and builds lsst_y1 alone
-    code = """
-from pathlib import Path
-import runpy
-import signal
-import sys
-
-helper = runpy.run_path(sys.argv[1])
-signal.signal(signal.SIGTERM, helper["interrupt"])
-root = Path.cwd()
-helper["compile_projects"](
-    root=root,
-    projects=["lsst_y1"],
-    jobs=1,
-    scratch=Path(sys.argv[2]),
-    includes={root / ".local/include": ".local/include"},
-)
-"""
     env = {
         "PATH": os.environ["PATH"],
         "HOME": str(tmp_path),
         "CONDA_PREFIX": str(tmp_path / "prefix"),
+        "IGNORE_COSMOLIKE_DESI_CODE": "1",
     }
     with subprocess.Popen(
-        args=[sys.executable, "-IB", "-c", code, str(DRIVER), str(scratch)],
+        args=["bash", "-c", BUILD, "bash", str(DRIVER), str(scratch)],
         cwd=root,
         env=env,
     ) as process:

@@ -929,7 +929,7 @@ The build runs these steps.
 2. Copy the shared headers and sources into it once.
 3. Copy the interface folder of each enabled project into a clean folder
    of its own.
-4. Build each project in its folder.
+4. Build the projects one after another, each in its folder.
 5. Copy each finished library to a temporary file beside the installed one,
    and check the copy.
 6. Remove the build folder, then load each copy in a separate Python
@@ -946,6 +946,11 @@ environment stay where they are installed. On Linux, the file names that
 the compiler stores in a library, such as those in Cosmolike's log
 messages, name the installed files.
 
+Steps 2 and 3 copy the files with `tar`. The file names are split into as
+many lists as make jobs (`MAKE_NUM_THREADS`), at most eight, and each list
+has its own `tar`. A link in a copied folder must point to a file inside
+that folder. Any other link, or a link without a target, stops the copy.
+
 Each rename replaces one library in one step. A failure before step 7
 leaves every installed library unchanged. The renames are not one step for
 the whole set, so a failure during step 7 can leave some libraries new and
@@ -956,20 +961,22 @@ no other terminal depends on this installation.
 other file systems, when the build in memory cannot run. The causes are a
 `/dev/shm` that is not a file system in memory, less than 1 GiB of memory
 left for temporary files, a project that the build does not know or whose
-folder has another name than its default, and any problem in steps 1 to 3,
-such as a header that cannot be copied. The script prints the reason
-first.
+folder has another name than its default, an unset `CONDA_PREFIX`, NumPy or
+pybind11 missing from the `.local` Python, and any problem in steps 1 to 3,
+such as a header that cannot be copied. `project_build.sh` prints the
+reason, and the script then prints a warning.
 
 A project whose `interface` folder or installed library is a link stops the
 script with an error before step 1, so the link and its target stay as they
 are. From step 4 on, a compile error or a failed check stops the script
-with an error message that starts with "RAM build failed". Before step 7, the
-message also says that the previous libraries were kept and do not contain
-your changes.
+with an error. Before step 7, the message says that the previous libraries
+were kept and do not contain your changes. During step 7, it asks you to
+check the project folders.
 
 The build folder is separate from the bytecode folders of Slurm jobs. The
 build removes it when it ends. On the termination signal SIGTERM, from
-Slurm or from `kill` on the helper alone, the build first stops the
-compilers of the running project and then tries to remove the folder. A
+Slurm or from `kill` on the bash process of `project_build.sh` alone, the
+build first stops the compilers of the running project and then tries to
+remove the folder. SIGHUP and Ctrl-C (SIGINT) do the same. A
 forced kill (SIGKILL) can leave the build folder in `/dev/shm` and a hidden
 temporary copy beside a library.
