@@ -145,27 +145,47 @@ def check_ram():
     raise RuntimeError("No RAM-backed /dev/shm mount")
 
 
-def available_ram():
+def available_ram(
+    ram=RAM,  # tmpfs folder whose free space counts
+    root=Path("/sys/fs/cgroup"),  # top of the cgroup v2 hierarchy
+    membership=Path("/proc/self/cgroup"),  # list of this process's groups
+):
     """Return the bytes that new files in /dev/shm may still use, minus a reserve.
 
-    Files in /dev/shm use memory, so two limits apply:
+    Files in /dev/shm use memory, so two kinds of limit apply.
 
-    - the free space of the /dev/shm file system (tmpfs);
-    - on cgroup v2, the memory limit of this process's control group and of
-      each parent group up to /sys/fs/cgroup. Count clean file cache as
-      reclaimable. Keep dirty files, writeback and tmpfs charged to the job.
+    - The free space of the /dev/shm file system (tmpfs).
+    - On cgroup v2, the limit of this process's control group and of each
+      parent group up to the root. Slurm can enforce a job's memory through
+      such a group. Each group leaves memory.max minus the memory charged to
+      it.
 
-    A group without a numeric limit ("max"), a file that cannot be read and
-    cgroup v1 are skipped, so the value is an estimate. A group path with ".."
-    (seen inside a cgroup namespace) is replaced by the root. 64 MiB stay in
-    reserve for the processes of the job.
+    The charged memory is memory.current minus the clean file cache, which
+    the kernel can drop when a program needs memory. In memory.stat, the
+    clean file cache is active_file plus inactive_file, minus file_dirty and
+    file_writeback.
+
+    A missing or unreadable memory.stat, a malformed row, a value that is
+    not an integer or a negative counter gives no credit for reclaimable
+    memory. The group is then charged with all of memory.current. The credit
+    is never larger than memory.current.
+
+    A group without a numeric limit ("max"), an unreadable memory.max or
+    memory.current, and cgroup v1 are skipped, so the value is an estimate.
+    A group path with ".." (seen inside a cgroup namespace) is replaced by
+    the root. 64 MiB stay in reserve for the processes of the job.
+
+    Arguments:
+      ram        = folder on the tmpfs whose free space counts, /dev/shm
+      root       = top of the cgroup v2 hierarchy, /sys/fs/cgroup
+      membership = file that lists the groups of this process,
+                   /proc/self/cgroup
 
     Returns:
       the smallest limit found minus 64 MiB, never below 0.
     """
-    free = shutil.disk_usage(RAM).free
-    root = Path("/sys/fs/cgroup")
-    for line in Path("/proc/self/cgroup").read_text().splitlines():
+    free = shutil.disk_usage(ram).free
+    for line in membership.read_text().splitlines():
         _, controllers, path = line.split(":", 2)
         if controllers:
             continue
@@ -177,20 +197,34 @@ def available_ram():
                 maximum = (group / "memory.max").read_text().strip()
                 if maximum.isdigit():
                     used = int((group / "memory.current").read_text())
+                    # clean = file cache that the kernel can drop. memory.stat
+                    # counts pages by reclaim list, and tmpfs pages (also the
+                    # files in /dev/shm) sit on the anonymous lists, so
+                    # active_file and inactive_file leave them out. Dirty and
+                    # writeback pages must reach the disk first and stay
+                    # charged.
                     clean = 0
                     try:
                         entries = (group / "memory.stat").read_text().splitlines()
                         stats = dict(entry.split() for entry in entries)
-                        clean = int(stats.get("inactive_file", 0))
-                        clean += int(stats.get("active_file", 0))
-                        clean -= int(stats.get("file_dirty", 0))
-                        clean -= int(stats.get("file_writeback", 0))
-                    except OSError:
-                        pass
+                        inactive = int(stats.get("inactive_file", 0))
+                        active = int(stats.get("active_file", 0))
+                        dirty = int(stats.get("file_dirty", 0))
+                        writing = int(stats.get("file_writeback", 0))
+                        if 0 <= min(inactive, active, dirty, writing):
+                            clean = inactive + active - dirty - writing
+                    except (OSError, ValueError):
+                        # No memory.stat, a malformed row or a value that is
+                        # not an integer gives no credit
+                        clean = 0
+                    # The credit lies between 0 and used, because memory.stat
+                    # and memory.current are read at different moments
                     charged = used - min(used, max(0, clean))
                     free = min(free, int(maximum) - charged)
             except OSError:
                 pass
+            if group == root:
+                break
             group = group.parent
     return max(0, free - 64 * 1024 * 1024)
 

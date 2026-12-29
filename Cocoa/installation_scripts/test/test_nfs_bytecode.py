@@ -2,13 +2,16 @@
 
 On NFS and GPFS the pip launcher skips compilation. A file already in the
 wheel, .pyc files included, is part of the distribution and must arrive
-unchanged. The three tests cover:
+unchanged. The four tests cover these cases.
 
-- the .local bootstrap, run twice, and the install of a small test wheel;
-- the exact file system names that select this installation;
-- on Linux, the bytecode archive: build, stage, finish, a damaged archive,
-  the choice of files, a prefix reached through a link, and a build stopped
-  by SIGTERM.
+- The .local bootstrap, run twice, and the install of a small test wheel.
+- The exact file system names that select this installation.
+- The memory estimate of the cache helper on sample cgroup v2 files, with
+  clean file cache, dirty and writeback pages, and malformed or missing
+  memory.stat contents. This test reads only sample files.
+- On Linux, the bytecode archive with build, stage, finish, a damaged
+  archive, the choice of files, a prefix reached through a link, and a
+  build stopped by SIGTERM.
 """
 
 import base64
@@ -17,6 +20,8 @@ import hashlib
 import io
 import os
 from pathlib import Path
+import runpy
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -197,6 +202,74 @@ fi
     )
 
 
+# Each case gives the memory.stat text of the job group (None for no file)
+# and the bytes that must remain above the 64 MiB reserve
+@pytest.mark.parametrize(
+    "statistics, expected",
+    [
+        ("inactive_file 500\nactive_file 80\nfile_dirty 30\nfile_writeback 40\n"
+         "shmem 100\n", 710),
+        ("inactive_file 900\n", 1000),
+        ("inactive_file 40\nfile_dirty 60\n", 200),
+        ("inactive_file 500\nactive_file invalid\n", 200),
+        ("inactive_file 500\nfile_writeback invalid\n", 200),
+        ("inactive_file 500\nfile_dirty -80\n", 200),
+        ("inactive_file 500\nincomplete\n", 200),
+        (None, 200),
+    ],
+)
+def test_available_ram(
+    tmp_path,  # private folder supplied by pytest
+    statistics,  # memory.stat text of the job group, or None for no file
+    expected,  # bytes that must remain above the 64 MiB reserve
+):
+    """Check the cgroup v2 memory estimate on a small sample hierarchy.
+
+    The sample has a root group and one job group. Each limit is 64 MiB plus
+    a few hundred bytes, so after the 64 MiB reserve the result is a small
+    number that is easy to check by hand. The root has no memory.stat and
+    either has no limit or leaves 720 bytes. Without credit, the job leaves
+    200 bytes. The free space of tmp_path must be larger than both, so the
+    cgroup limits decide.
+
+    runpy runs dependency_cache.py from its file, and the test passes the
+    sample paths as arguments, so nothing in the helper is replaced.
+
+    Arguments:
+      tmp_path   = private folder supplied by pytest
+      statistics = memory.stat text of the job group, or None for no file
+      expected   = bytes that must remain above the 64 MiB reserve
+
+    Raises:
+      AssertionError when the estimate differs from expected.
+    """
+    reserve = 64 * 1024 * 1024
+    if shutil.disk_usage(tmp_path).free < reserve + 1100:
+        pytest.skip("needs at least 64 MiB of free space for the memory check")
+    root = tmp_path / "cgroup"
+    job = root / "job"
+    job.mkdir(parents=True)
+    membership = tmp_path / "membership"
+    # The job leaves 1000 - 800 = 200 bytes, plus the credit for clean file cache.
+    membership.write_text("0::/job\n")
+    (root / "memory.current").write_text("60")
+    (job / "memory.max").write_text(str(reserve + 1000))
+    (job / "memory.current").write_text("800")
+    if statistics is not None:
+        (job / "memory.stat").write_text(statistics)
+    helper = runpy.run_path(str(SCRIPTS / "dependency_cache.py"))
+    # A limit on the root alone would hide credit above the job's 800 bytes.
+    limited = (str(reserve + 780), min(expected, 720))
+    for maximum, remaining in (("max", expected), limited):
+        (root / "memory.max").write_text(maximum)
+        free = helper["available_ram"](
+            ram=tmp_path,
+            root=root,
+            membership=membership,
+        )
+        assert remaining == free
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux tmpfs and procfs required")
 def test_archive_and_job_lifetime(tmp_path):
     """Publish twice and try two shells, a damaged file and a terminated writer.
@@ -222,7 +295,6 @@ def test_archive_and_job_lifetime(tmp_path):
       AssertionError if a writer loses the old copy or a shell deletes another
       shell's cache, or if an interrupted build leaves a lock behind.
     """
-    import shutil
     import signal
     import time
 

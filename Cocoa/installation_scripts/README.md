@@ -775,11 +775,10 @@ file system therefore do not change.
   it.
 - Every pip install of setup and compile runs with `--no-compile`.
   PolyChord, Velocileptors and the Planck likelihood are installed without
-  new `.pyc` files.
-- Wheels are installed unchanged. Some official wheels already contain
-  `.pyc` files. One example is the official NumPy wheel that was installed
-  during tests on the NCShare cluster. These files are part of the package,
-  and Cocoa keeps them. Files that Conda installed also stay as they are.
+  new `.pyc` files, and CLASS is built without them.
+- Wheels are installed unchanged. An official wheel may already contain
+  `.pyc` files. These files are part of the package, and Cocoa keeps them.
+  Files that Conda installed also stay as they are.
 - At the end of `setup_pip_core_packages.sh`, after all its pip installs
   succeed, Cocoa compiles the installed core packages once, in memory, from
   their package records. It saves the result as one archive in `.local`.
@@ -809,10 +808,12 @@ Nautilus are all switched off too, with `IGNORE_COSMOPOWER_CODE`,
 such an installation, first make sure that no running, queued or requeued
 job and no other terminal depends on it. Then comment out
 `IGNORE_EMULATOR_GPU_PIP_PACKAGES` in `set_installation_options.sh` and run
-the two steps below from the `Cocoa` folder. The core pip script installs
-the packages and rebuilds the archive with them.
+the two steps below. The core pip script installs the packages and rebuilds
+the archive with them.
 
-**Step :one:**: Load Cocoa's settings.
+**Step :one:**: Activate the Conda environment that this Cocoa installation
+uses, the one that was active when `setup_cocoa.sh` ran. Then go to the
+`Cocoa` folder and load Cocoa's settings.
 
 ```bash
 source start_cocoa.sh
@@ -886,7 +887,11 @@ script allows one core installation at a time. It creates the lock folder
 second run that finds this folder stops with the message.
 
 A run that stops before its cleanup, for example after a forced kill, can
-leave one of two lock folders in `.local`.
+leave one of two lock folders in `.local`. Table 1 lists them and what each
+one does to the next run.
+
+**Table 1.** The two lock folders, the script that leaves each one, and its
+effect on the next run.
 
 | Lock folder | Left by | Effect on the next run |
 | --- | --- | --- |
