@@ -34,6 +34,29 @@ if [ -n "${OLD_LD_LIBRARY_PATH}" ]; then
   unset OLD_LD_LIBRARY_PATH
 fi
 
+# Restore the two Python cache variables from OLD_<name> (see
+# flags_save_old.sh): x = unset, e<value> = exported, s<value> = set in this
+# shell only.
+if [ -n "${OLD_PYTHONPYCACHEPREFIX:-}" ]; then
+  case "${OLD_PYTHONPYCACHEPREFIX}" in
+    x) unset PYTHONPYCACHEPREFIX ;;
+    e*) export PYTHONPYCACHEPREFIX="${OLD_PYTHONPYCACHEPREFIX#e}" ;;
+    s*) PYTHONPYCACHEPREFIX="${OLD_PYTHONPYCACHEPREFIX#s}"
+        export -n PYTHONPYCACHEPREFIX ;;
+  esac
+  unset OLD_PYTHONPYCACHEPREFIX
+fi
+
+if [ -n "${OLD_PYTHONDONTWRITEBYTECODE:-}" ]; then
+  case "${OLD_PYTHONDONTWRITEBYTECODE}" in
+    x) unset PYTHONDONTWRITEBYTECODE ;;
+    e*) export PYTHONDONTWRITEBYTECODE="${OLD_PYTHONDONTWRITEBYTECODE#e}" ;;
+    s*) PYTHONDONTWRITEBYTECODE="${OLD_PYTHONDONTWRITEBYTECODE#s}"
+        export -n PYTHONDONTWRITEBYTECODE ;;
+  esac
+  unset OLD_PYTHONDONTWRITEBYTECODE
+fi
+
 if [ -n "${OLD_PYTHONPATH}" ]; then
   if [ "${OLD_PYTHONPATH}" != "x" ]; then
     export PYTHONPATH=$OLD_PYTHONPATH 

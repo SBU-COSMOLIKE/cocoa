@@ -345,11 +345,23 @@ case "$mode" in
     ;;
 esac
 
+# On NFS or GPFS, a plain rerun keeps the installed pip groups; --aggressive,
+# --extreme and --purge reinstall them.
+if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+  case "$mode" in
+    aggressive|extreme|purge) export OVERWRITE_EXISTING_PIP_PACKAGES=1 ;;
+  esac
+fi
 unset mode
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
+
+if [[ -L "${ROOTDIR:?}/.local" && ! -d "${ROOTDIR:?}/.local" ]]; then
+  error_cip 'use a broken .local link'
+  return 1
+fi
 
 ptop2 'SETUP COCOA & EXTERNAL MODULES' || { unset_all; return 1; }
 
@@ -357,10 +369,38 @@ ptop2 'SETUP COCOA & EXTERNAL MODULES' || { unset_all; return 1; }
 # ---------------------- Activate Virtual Environment --------------------------
 # ------------------------------------------------------------------------------
 if [ -n "${OVERWRITE_EXISTING_COCOA_PRIVATE_PYTHON_ENV}" ]; then
-  rm -rf ${ROOTDIR:?}/.local/
+  [[ ! -L "${ROOTDIR:?}/.local" ]] || { error_cip 'overwrite a linked .local'; return 1; }
+  rm -rf "${ROOTDIR:?}/.local/" || { error_cip 'remove .local'; return 1; }
+  cocoa_detect_nfs_install
 fi
 
-if [ ! -d "${ROOTDIR:?}/.local/" ]; then
+if [ "${COCOA_NFS_INSTALL:-}" = 1 ] && {
+  [ ! -d "${ROOTDIR:?}/.local/" ] || [ -f "${ROOTDIR:?}/.local/.bootstrap_pending" ]
+}; then
+  ptop 'SETUP COCOA PRIVATE PYTHON ENV'
+
+  # Create the venv without pip, then install the pip and setuptools wheels
+  # bundled with this Python. A plain python -m venv compiles both into
+  # .pyc files inside .local. The two wheels are already on disk.
+  # .bootstrap_pending marks a .local that is not finished yet: a rerun
+  # completes it, and the marker is removed only after success.
+  (
+    PREFIX="${ROOTDIR:?}/.local"
+    [[ ! -L "${PREFIX}" ]] || exit 1
+    if [[ ! -d "${PREFIX}" ]]; then
+      mkdir "${PREFIX}" && touch "${PREFIX}/.bootstrap_pending" || exit 1
+    fi
+    VENV_ARGS=(--without-pip)
+    if [ -z "${DONT_USE_SYSTEM_PIP_PACKAGES:-}" ]; then
+      VENV_ARGS+=(--system-site-packages)
+    fi
+    "${GLOBALPYTHON3:?}" -IB -m venv "${VENV_ARGS[@]}" "${PREFIX}" || exit 1
+    "${PREFIX}/bin/python" -IB "${ROOTDIR}/installation_scripts/setup_pip.py" --bootstrap-cocoa || exit 1
+    rm -f "${PREFIX:?}/.bootstrap_pending" || exit 1
+  ) || { error_cip 'create the private Python environment'; return 1; }
+
+  pbottom 'SETUP COCOA PRIVATE PYTHON ENV'
+elif [ ! -d "${ROOTDIR:?}/.local/" ]; then
   ptop 'SETUP COCOA PRIVATE PYTHON ENV'
 
   cd ${ROOTDIR:?}/../
@@ -400,7 +440,13 @@ do
   (
     # In this subshell, ${PIP3} runs pip through setup_pip.py, which drops
     # the retired NVIDIA index pypi.ngc.nvidia.com from pip's extra indexes.
-    export PIP3="${PYTHON3:?} ${ROOTDIR:?}/installation_scripts/setup_pip.py"
+    if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+      export PIP3="${PYTHON3:?} -B ${ROOTDIR:?}/installation_scripts/setup_pip.py"
+      export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+      unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+    else
+      export PIP3="${PYTHON3:?} ${ROOTDIR:?}/installation_scripts/setup_pip.py"
+    fi
     if [ -n "${COCOA_OUTPUT_DEBUG}" ]; then
       # bash strict mode explanation
       # http://redsymbol.net/articles/unofficial-bash-strict-mode/

@@ -74,6 +74,16 @@ if [ $? -ne 0 ]; then
   error_start_cocoa "cocoa private python environment activation"; return 1;
 fi
 
+# A compile script that sources this file on NFS or GPFS writes no bytecode.
+# Every other start calls cocoa_prepare_bytecode (flags_derived.sh), which
+# does nothing outside NFS or GPFS.
+if [[ "${COCOA_NFS_INSTALL:-}" == 1 && "${BASH_SOURCE[1]:-}" == *compile_*.sh ]]; then
+  export PYTHONDONTWRITEBYTECODE=1
+  unset PYTHONPYCACHEPREFIX
+else
+  cocoa_prepare_bytecode || { error_start_cocoa "Python cache"; return 1; }
+fi
+
 source "${ROOTDIR:?}/installation_scripts/flags_set_new.sh"
 if [ $? -ne 0 ]; then
   error_start_cocoa 'script flags_set_new.sh'; return 1;

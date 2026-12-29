@@ -142,6 +142,7 @@ case "$(uname -s)" in
       export LD_LIBRARY_PATH=${ROOTDIR:?}/.local/lib:$LD_LIBRARY_PATH && \
       FC="${FORTRAN_COMPILER:?}" CC="${C_COMPILER:?}" CXX="${CXX_COMPILER:?}" \
       "${PYTHON3:?}" waf configure \
+        ${COCOA_NFS_INSTALL:+--nopyc --nopyo} \
         --gcc \
         --gfortran \
         --cfitsio_islocal \

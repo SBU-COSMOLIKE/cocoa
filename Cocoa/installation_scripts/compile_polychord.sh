@@ -110,7 +110,7 @@ make -j "${MNT:-1}" pypolychord \
 
 (
   CC="${MPI_CC_COMPILER:?}" CXX="${MPI_CXX_COMPILER:?}" \
-  "${PYTHON3:?}" setup.py install --prefix "${ROOTDIR:?}/.local" \
+  "${PYTHON3:?}" setup.py install ${COCOA_NFS_INSTALL:+--no-compile} --prefix "${ROOTDIR:?}/.local" \
 ) >>${OUT1:?} 2>> ${OUT2:?} || { error "${EC9:?}"; return 1; }
 
 pbottom 'COMPILING POLYCHORD' || { unset_all; return 1; }

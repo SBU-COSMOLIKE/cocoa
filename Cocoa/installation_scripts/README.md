@@ -13,6 +13,9 @@
    3. [FAQ: Why did my second run skip a package?](#faq-cache-skip)
    4. [FAQ: Why must these scripts never call exit?](#faq-no-exit)
    5. [FAQ: What does `unset_all: command not found` mean?](#faq-unset-all-twice)
+   6. [FAQ: What changes when Cocoa is installed on NFS or GPFS?](#faq-nfs-gpfs)
+   7. [FAQ: How do Slurm jobs use the bytecode cache on NFS or GPFS?](#faq-nfs-gpfs-jobs)
+   8. [FAQ: What does "another core installation is active or its lock remains" mean?](#faq-pip-core-lock)
 
 This folder holds the scripts that download, build, and register every
 external package Cocoa uses. Two runners one folder up, `setup_cocoa.sh` and
@@ -731,3 +734,172 @@ nothing to call.
 The fix is the contract from the anatomy section: helpers
 that route through `error()` get plain `|| return 1`; only direct commands
 and `ptop`/`pbottom` name the cleanup themselves.
+
+<a name="faq-nfs-gpfs"></a>
+### FAQ: What changes when Cocoa is installed on NFS or GPFS?
+
+Many clusters keep home, project and scratch folders on a shared file
+system, NFS or GPFS. Python translates each module it imports into
+bytecode, a simpler form that its interpreter runs. It normally saves that
+bytecode in a small `.pyc` file for the next import. On a shared file
+system, each of these files is read and written over the network.
+
+On such a file system, Cocoa never asks pip or Python to write new `.pyc`
+files into its installation. During Slurm jobs, Python writes them only
+into memory, as the
+[FAQ on Slurm jobs](#faq-nfs-gpfs-jobs) explains. The commands stay the
+same, and `setup_cocoa.sh`, `compile_cocoa.sh` and `start_cocoa.sh` need
+no option.
+
+This concerns Python bytecode only. Compiled libraries, such as the `.so`
+files of CAMB, CLASS, Cosmolike or NumPy, are built and installed as on any
+other file system.
+
+> [!Warning]
+> Installing or compiling replaces files in `.local` that running programs
+> read. Run `setup_cocoa.sh`, `compile_cocoa.sh` or a single setup or
+> compile script only when no running, queued or requeued job and no other
+> terminal depends on this installation.
+
+**Detection.** On Linux, Cocoa reads the file system type of `.local`, or of
+the `Cocoa` folder before `.local` exists. Only the types `nfs`, `nfs4` and
+`gpfs` select this installation. Any other type, a failed check and macOS
+keep the ordinary installation. Installations on a local disk or on another
+file system therefore do not change.
+
+**Installation.**
+
+- `setup_cocoa.sh` creates `.local` from the pip and setuptools wheels that
+  ship with Python, without compiling them. If the creation stops halfway,
+  a `.bootstrap_pending` file stays in `.local`, and the next run completes
+  it.
+- Every pip install of setup and compile runs with `--no-compile`.
+  PolyChord, Velocileptors and the Planck likelihood are installed without
+  new `.pyc` files.
+- Wheels are installed unchanged. Some official wheels already contain
+  `.pyc` files. One example is the official NumPy wheel that was installed
+  during tests on the NCShare cluster. These files are part of the package,
+  and Cocoa keeps them. Files that Conda installed also stay as they are.
+- At the end of `setup_pip_core_packages.sh`, after all its pip installs
+  succeed, Cocoa compiles the installed core packages once, in memory, from
+  their package records. It saves the result as one archive in `.local`.
+  The machine-learning packages are included when they are installed.
+- A new archive replaces the old one only after it is complete and checked.
+  An interrupted or failed build therefore leaves the previous archive in
+  use. If the build fails, the installed packages stay, and setup prints a
+  warning.
+
+If the core pip script stops with "another core installation is active or
+its lock remains", see the [FAQ on that message](#faq-pip-core-lock).
+
+**Reruns.** On NFS or GPFS, a plain rerun of `setup_cocoa.sh` keeps the pip
+packages that are already installed. To reinstall them, for example to
+repair a damaged package, rerun `setup_cocoa.sh` with `--aggressive`,
+`--extreme` or `--purge`. These modes also redo other parts of the
+installation, as the notes on rerunning `setup_cocoa.sh` in the main README
+describe. They are modes of `setup_cocoa.sh` only. The core pip script
+takes no options. When it runs on its own, it keeps the installed package
+groups and installs only the groups that are missing.
+
+**Machine-learning packages.** Cocoa installs them by default.
+`set_installation_options.sh` leaves them out only when
+`IGNORE_EMULATOR_GPU_PIP_PACKAGES` is set and CosmoPower, EMULTRF and
+Nautilus are all switched off too, with `IGNORE_COSMOPOWER_CODE`,
+`IGNORE_EMULTRF_CODE` and `IGNORE_NAUTILUS_SAMPLER_CODE`. To add them to
+such an installation, first make sure that no running, queued or requeued
+job and no other terminal depends on it. Then comment out
+`IGNORE_EMULATOR_GPU_PIP_PACKAGES` in `set_installation_options.sh` and run
+the two steps below from the `Cocoa` folder. The core pip script installs
+the packages and rebuilds the archive with them.
+
+**Step :one:**: Load Cocoa's settings.
+
+```bash
+source start_cocoa.sh
+```
+
+**Step :two:**: Install the packages and rebuild the archive.
+
+```bash
+source installation_scripts/setup_pip_core_packages.sh
+```
+
+<a name="faq-nfs-gpfs-jobs"></a>
+### FAQ: How do Slurm jobs use the bytecode cache on NFS or GPFS?
+
+In a login shell, Python reads the `.pyc` files that Conda installed but
+writes none. It compiles the packages in `.local` in memory at every start.
+For notebooks and long work, use a Slurm job, where the compiled files stay
+in memory for the whole job.
+
+**In a Slurm job.**
+
+- Starting Cocoa prepares a private folder in the memory of each compute
+  node of the job, `/dev/shm/cocoa-pyc-<uid>-<job id>-<path key>`, filled
+  from the archive. The path key is a short checksum of the `.local` path,
+  so two Cocoa installations used in one job get separate folders.
+- Python then reads compiled files there and writes new ones only there.
+  When the archive is missing or damaged, the folder starts empty, and
+  Python fills it on first import.
+- In a job on several nodes, start Cocoa in the batch script before
+  `mpirun` or `srun` launches the ranks, so the folder is prepared on every
+  node. If Cocoa cannot prepare and check the folder on every node, Python
+  runs without writing `.pyc` files.
+- A batch script that inherits an active Cocoa from the terminal that
+  submitted it prepares the same folder through
+  `flags_derived.sh --functions-only`.
+- While such a checkout is active, Cocoa sets aside a `PYTHONPYCACHEPREFIX`
+  of the user, with a message, and stop restores it.
+
+**MPI ranks.** Cocoa passes its choice to Python in one environment
+variable. `PYTHONPYCACHEPREFIX` names the folder when it is ready, and
+`PYTHONDONTWRITEBYTECODE=1` stops all writes when it is not. Every rank
+needs the same variable. If the launcher or the site filters the
+environment of the ranks, forward whichever of the two the shell exports,
+for example with OpenMPI's `-x PYTHONPYCACHEPREFIX`.
+
+**Removing the folder.**
+
+- If the shell that created the folder has no `EXIT` trap yet, Cocoa sets
+  one. That trap removes the folder on each node when the shell exits.
+- A second start in the same job reuses the folder and leaves its removal
+  to the first. Stop changes only the shell's settings.
+- If the shell already has an `EXIT` trap, Cocoa keeps that trap, prints a
+  message and sets no trap of its own. The folder then stays in the memory
+  of each node. This also happens when an earlier start of another Cocoa
+  installation in the same shell set the trap.
+- A trap that the script sets after starting Cocoa replaces Cocoa's trap,
+  and the folder stays as well.
+- A forced kill, a time limit or a cancellation can stop the job before the
+  trap runs. The folder can then stay in the memory of that node.
+
+The cache holds bytecode only. Python still checks each source file on the
+shared file system before it uses a cached file, and the results are the
+same with or without the cache.
+
+<a name="faq-pip-core-lock"></a>
+### FAQ: What does "another core installation is active or its lock remains" mean?
+
+This message comes from `setup_pip_core_packages.sh` on NFS or GPFS. The
+script allows one core installation at a time. It creates the lock folder
+`.local/.pip-core-install` when it starts and removes it when it ends. A
+second run that finds this folder stops with the message.
+
+A run that stops before its cleanup, for example after a forced kill, can
+leave one of two lock folders in `.local`.
+
+| Lock folder | Left by | Effect on the next run |
+| --- | --- | --- |
+| `.pip-core-install` | `setup_pip_core_packages.sh` | stops with this message and installs nothing |
+| `.cocoa-cache-publisher` | the archive build | installs the packages, but cannot refresh the archive |
+
+The archive build handles the termination signal SIGTERM. It removes its
+temporary files and its lock before it exits. A forced kill (SIGKILL)
+cannot be handled, so it can leave the lock behind.
+
+Each lock folder holds a file `owner` with the host, the process number,
+the job and the start time. Remove a lock only after confirming that this
+process has ended. Remove the `owner` file first, then the empty folder.
+
+The `.bootstrap_pending` file is not a lock. The next `setup_cocoa.sh`
+completes `.local` and removes it.

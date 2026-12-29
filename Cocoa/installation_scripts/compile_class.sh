@@ -121,12 +121,20 @@ rm -rf "${PACKDIR:?}/include"
 cpfolder "${PACKDIR:?}/include2" "${PACKDIR:?}/include" || return 1;
 
 (
+  if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+    export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+    unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+  fi
   CC="${C_COMPILER:?}" PYTHON="${PYTHON3:?}" make all
 )>>${OUT1:?} 2>>${OUT2:?} || { error "${EC7:?}"; return 1; }
  
 cdfolder "${PACKDIR}/python" || return 1;
 
 (
+  if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+    export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+    unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+  fi
   CC="${C_COMPILER:?}" "${PYTHON3:?}" setup.py build
 )>>${OUT1:?} 2>>${OUT2:?} || { error "${EC4:?}"; return 1; }
 

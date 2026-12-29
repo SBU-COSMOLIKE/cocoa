@@ -36,10 +36,15 @@ They check three kinds of things:
   helpers retries and cleans up, pinned checkouts are reused on a rerun,
   BCemu's setup refuses to finish with a missing model file, and start and
   stop keep shared links in place while other sessions run, removing them
-  only on a plain stop typed by the user.
+  only on a plain stop typed by the user. The NFS and GPFS tests install a
+  small package that the test builds itself, check that the `.pyc` file it
+  ships arrives unchanged, and run the bytecode archive from build to
+  cleanup.
 
-No test installs a package or uses the network. Run as below, no test
-writes outside a temporary folder.
+No test uses the network, and a test installs a package only into a
+temporary folder. Run as below, no test writes outside a temporary folder.
+The one exception is the bytecode archive test on Linux, which also uses
+private folders in `/dev/shm` and removes them at the end.
 
 ## Running the tests <a name="running"></a>
 
@@ -81,6 +86,7 @@ Table 1 names each test file and what it checks.
 | [test_setup_git_retries.py](test_setup_git_retries.py) | Every setup script's own copy of the clone and fetch helpers, against a git that fails on purpose, and every copy of the block that turns a commit, branch or tag key into a checkout. |
 | [test_setup_pinned_checkout.py](test_setup_pinned_checkout.py) | `setup_pyspk.sh` and `setup_fbre.sh` against a local repository: a rerun does not fetch, a missing commit is fetched, a folder that is not a checkout fails. |
 | [test_setup_bcemu.py](test_setup_bcemu.py) | `setup_bcemu.sh` with a fake package whose downloader can miss a file: the setup fails on a missing model, repairs a transient miss, and `--models-only` restores one file. |
+| [test_nfs_bytecode.py](test_nfs_bytecode.py) | The NFS and GPFS installation paths with real processes. It checks a `.local` bootstrap that can run twice, a wheel whose shipped `.pyc` file arrives unchanged with no new one added, and the exact file system names. On Linux, it also checks the bytecode archive with two builds in a row, two shells in one job, a damaged archive, `tests` folders skipped only inside a package, a `.local` reached through a link, and a build stopped by SIGTERM that leaves no lock. |
 | [test_preserve_links.py](test_preserve_links.py) | Explicit cleanup and `--preserve-links` in temporary checkouts: concurrent starts that leave a reader undisturbed, a failed start that keeps the links, and a new project or package that appears at the right path. |
 
 ## Appendices about the installation tests <a name="appendix"></a>

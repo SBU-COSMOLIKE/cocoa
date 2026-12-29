@@ -147,6 +147,11 @@ Code compilation is CPU-intensive; therefore, running  `compile_cocoa.sh` on a c
 Users can now proceed to **the next section**.
 
 > [!NOTE]
+> On Linux clusters where the `Cocoa` folder sits on NFS or GPFS, the shared file systems of many clusters, Cocoa detects it by itself. It then writes no new Python bytecode (`.pyc` files) into that file system, and a Slurm job keeps these files in the memory of each of its compute nodes instead. Wheels are installed unchanged. The commands do not change, and installations on a local disk or any other file system are not affected. See the [installation guide's FAQ on NFS and GPFS](Cocoa/installation_scripts/README.md#faq-nfs-gpfs).
+>
+> On every file system, run `setup_cocoa.sh`, `compile_cocoa.sh` or a single setup or compile script only when no running, queued or requeued job and no other terminal depends on this installation. Installing replaces files that running programs read.
+
+> [!NOTE]
 > When rerunning `setup_cocoa.sh`, Cocoa will not redownload previously installed packages.
 > To force this behavior, use `--soft`, `--hard`, `--aggressive`, `--extreme`, or `--purge` flags.
 >
@@ -463,6 +468,11 @@ Now, users must follow all the steps below.
 >    Explicit `-x` options also forward these variables with SSH launchers.
 >    Activate Cocoa before launching; build/download flags do not replace
 >    runtime paths. All nodes must see the same files at the same paths.
+>    On an NFS or GPFS installation, if the launcher or the site filters the
+>    environment of the ranks, also forward whichever of
+>    `PYTHONPYCACHEPREFIX` and `PYTHONDONTWRITEBYTECODE` the shell exports,
+>    for example `-x PYTHONPYCACHEPREFIX` (see the
+>    [FAQ on Slurm jobs with NFS or GPFS](Cocoa/installation_scripts/README.md#faq-nfs-gpfs-jobs)).
 > 3. **Slurm geometry.** Keep `ntasks-per-node × cpus-per-task` within the
 >    allocated physical cores per node. Set `OMP_NUM_THREADS` to
 >    `SLURM_CPUS_PER_TASK` and use `--map-by numa:pe=${OMP_NUM_THREADS}`.

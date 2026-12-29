@@ -37,6 +37,25 @@ else
   export OLD_LD_LIBRARY_PATH="x"
 fi
 
+# OLD_<name> records the state of the two Python cache variables, so stop
+# can restore it: x = unset, e<value> = exported, s<value> = set in this
+# shell only.
+if [ -z "${PYTHONPYCACHEPREFIX+x}" ]; then
+  export OLD_PYTHONPYCACHEPREFIX="x"
+elif [[ $(declare -p PYTHONPYCACHEPREFIX) =~ ^declare[[:space:]]+-[a-zA-Z]*x[a-zA-Z]*[[:space:]] ]]; then
+  export OLD_PYTHONPYCACHEPREFIX="e${PYTHONPYCACHEPREFIX}"
+else
+  export OLD_PYTHONPYCACHEPREFIX="s${PYTHONPYCACHEPREFIX}"
+fi
+
+if [ -z "${PYTHONDONTWRITEBYTECODE+x}" ]; then
+  export OLD_PYTHONDONTWRITEBYTECODE="x"
+elif [[ $(declare -p PYTHONDONTWRITEBYTECODE) =~ ^declare[[:space:]]+-[a-zA-Z]*x[a-zA-Z]*[[:space:]] ]]; then
+  export OLD_PYTHONDONTWRITEBYTECODE="e${PYTHONDONTWRITEBYTECODE}"
+else
+  export OLD_PYTHONDONTWRITEBYTECODE="s${PYTHONDONTWRITEBYTECODE}"
+fi
+
 if [ -n "${PYTHONPATH}" ]; then
   export OLD_PYTHONPATH=$PYTHONPATH
 else

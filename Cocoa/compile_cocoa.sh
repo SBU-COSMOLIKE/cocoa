@@ -253,7 +253,12 @@ do
 
   [[ "${CACHE[i]}" -eq 1 ]] && continue
 
-  ( export LD_LIBRARY_PATH=${CONDA_PREFIX:?}/lib:$LD_LIBRARY_PATH && \
+  (
+    if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+      export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+      unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+    fi
+    export LD_LIBRARY_PATH=${CONDA_PREFIX:?}/lib:$LD_LIBRARY_PATH && \
     export LD_LIBRARY_PATH=${ROOTDIR:?}/.local/lib:$LD_LIBRARY_PATH && \
     if [ -n "${COCOA_OUTPUT_DEBUG}" ]; then  
       set -exo pipefail; 
@@ -287,6 +292,10 @@ done
 # independently of the external package cache.
 if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
   if ! (
+    if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+      export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+      unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+    fi
     if [[ -n "${COCOA_OUTPUT_DEBUG:-}" ]]; then
       set -exo pipefail
     fi
@@ -302,7 +311,13 @@ if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; the
   fi
 fi
 
-( source "${ROOTDIR:?}/installation_scripts/compile_all_projects.sh" )
+(
+  if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+    export PYTHONDONTWRITEBYTECODE=1 PIP_COMPILE=0
+    unset PYTHONPYCACHEPREFIX PIP_NO_COMPILE
+  fi
+  source "${ROOTDIR:?}/installation_scripts/compile_all_projects.sh"
+)
 if [ $? -ne 0 ]; then
   if [ -n "${COCOA_OUTPUT_VERBOSE}" ]; then
     error_cem "script compile_all_projects.sh"

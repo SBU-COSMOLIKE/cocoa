@@ -88,6 +88,34 @@ unset_env_vars || return 1;
 # ----------------------------------------------------------------------------
 # --------------------------- PIP CORE PACKAGES ------------------------------
 # ----------------------------------------------------------------------------  
+(
+# On NFS or GPFS, one core installation at a time: mkdir creates the lock
+# folder .local/.pip-core-install for one process only, and its owner file
+# names the host, process, job and start time. The EXIT trap of this
+# subshell removes the lock; a forced kill can leave it behind.
+# PIP_COMPILE=0 and PYTHONDONTWRITEBYTECODE=1 keep pip and the Python it
+# starts from writing new .pyc files. Files inside a wheel, .pyc files
+# included, are still installed as they are.
+if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+  if ! mkdir -m 700 "${ROOTDIR:?}/.local/.pip-core-install"; then
+    if [[ ! -d "${ROOTDIR}/.local/.pip-core-install" ]]; then
+      error "could not create the pip lock. Check permissions and free space in .local"
+      return 1
+    fi
+    echo "Check ${ROOTDIR}/.local/.pip-core-install/owner first." >&2
+    echo "Only after confirming that the installer has stopped, remove that owner file and its empty lock directory." >&2
+    error "another core installation is active or its lock remains"
+    return 1
+  fi
+  PIPCP_LOCK="${ROOTDIR:?}/.local/.pip-core-install"
+  trap 'rm -f "${PIPCP_LOCK:?}/owner"; rmdir "${PIPCP_LOCK:?}"' EXIT
+  export PIP_COMPILE=0 PYTHONDONTWRITEBYTECODE=1
+  unset PIP_NO_COMPILE PYTHONPYCACHEPREFIX
+  printf '%s %s %s %s\n' "${HOSTNAME:-unknown}" "${BASHPID:-$$}" \
+    "${SLURM_JOB_ID:-interactive}" "$(date -u +%s)" >"${PIPCP_LOCK}/owner" ||
+    { error "write core installation lock"; return 1; }
+fi
+
 if [ -n "${OVERWRITE_EXISTING_PIP_PACKAGES:-}" ]; then
 
   # here are the ones protected by sentinel
@@ -326,6 +354,26 @@ if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
 fi
 
 # ----------------------------------------------------------------------------
+
+if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+  (
+    # Compile the installed core and ML distributions into RAM and publish
+    # the archive only after all pip commands and the integrity checks pass.
+    # A failed build keeps the installed packages and the previous archive,
+    # and prints a warning.
+    CACHE_PINS=("${PIPCPFR[@]}" "${PIPCP[@]}")
+    if [ -z "${IGNORE_EMULATOR_GPU_PIP_PACKAGES:-}" ]; then
+      CACHE_PINS+=("${PIPCPML[@]}")
+    fi
+    "${PYTHON3:?}" -IB "${ROOTDIR:?}/installation_scripts/dependency_cache.py" build "${CACHE_PINS[@]}"
+  ) || echo "Python packages installed. The bytecode archive could not be refreshed." >&2
+fi
+
+)
+if [ $? -ne 0 ]; then
+  unset_all
+  return 1
+fi
 
 unset_all || return 1;
 

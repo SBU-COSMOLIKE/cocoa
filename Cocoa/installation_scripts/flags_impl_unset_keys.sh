@@ -130,6 +130,7 @@ unset -v COCOA_HDF5_DIR
 unset -v COCOA_HDF5_DIR1
 unset -v COCOA_HDF5_DIR2
 unset -v COCOA_LAPACK_DIR
+unset -v COCOA_NFS_INSTALL
 unset -v COCOA_NUMPY_VERSION
 unset -v COCOA_OPENBLAS_DIR
 unset -v COCOA_OUTPUT_VERBOSE
@@ -694,6 +695,9 @@ unset -v WGET_VERSION
 # Functions
 unset -f cdfolder
 unset -f cdroot
+unset -f cocoa_detect_nfs_install
+unset -f cocoa_prepare_bytecode
+unset -f cocoa_shared_filesystem
 unset -f cpfile
 unset -f cpfolder
 unset -f devurl
