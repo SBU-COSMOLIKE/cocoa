@@ -191,9 +191,9 @@ Users will see a terminal like this: `$(cocoa)(.local)`. *This is a feature, not
 >
 >     source stop_cocoa.sh --preserve-links
 >
-> Use plain `source stop_cocoa.sh` for cleanup only when the checkout is idle. Run it at an interactive prompt in this checkout's `Cocoa` folder outside a Slurm job. It removes managed links even if no checkout is active, for example after a failed start. A different active checkout, a script or an argument prevents link removal. Neither form deletes `.local` or `chains/`.
+> Use plain `source stop_cocoa.sh` for cleanup only when the checkout is idle. Run it at an interactive prompt in this checkout's `Cocoa` folder outside a Slurm job. It removes managed links even if no checkout is active, for example after a failed start. A different active checkout, a script, a shell function, a subshell or an argument prevents link removal. A mistyped option prints the usage, still restores the terminal, keeps the links and returns an error. Neither form deletes `.local` or `chains/`.
 >
-> To recreate missing links, run `source start_cocoa.sh` again. If a changed `*_NAME` key causes an "Occupied link path" error, wait until the checkout is idle, run plain `source stop_cocoa.sh`, then start again. Check any remaining links and files before changing them.
+> To recreate missing links, run `source start_cocoa.sh` again. If a changed `*_NAME` key causes an "Occupied link path" error, wait until the checkout is idle, run plain `source stop_cocoa.sh`, then start again. `AXION_HMCODE_NAME` is the exception, because it also names the link. Run plain stop with the old value still active, before changing the key. Check any remaining links and files before changing them.
 
  **Step :two:**: Select the number of OpenMP cores (below, we set it to 8).
 

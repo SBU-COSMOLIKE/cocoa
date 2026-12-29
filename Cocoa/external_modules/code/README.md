@@ -44,7 +44,7 @@ The integration touches a fixed list of Cocoa scripts, summarized in the table b
 | `installation_scripts/setup_XXX.sh` (new files) | one download script per repository |
 | `setup_cocoa.sh` and `compile_cocoa.sh` | the new scripts appended to the runner lists |
 | `installation_scripts/setup_pip_core_packages.sh` | a pinned version of every Python package the new codes import |
-| `installation_scripts/managed_links.py` | one entry for the symlink that lets Cobaya find the block |
+| `installation_scripts/managed_links.py` | one tuple in `DIRECT_THEORY_PACKAGES` for the symlink that lets Cobaya find the block |
 | `.gitignore` | one ignore rule per clone destination |
 
 We assume users are in the Conda cocoa environment from a previous `conda activate cocoa` command, that the shell is bash, and that the current folder is the cocoa main folder `cocoa/Cocoa`. Steps :one: to :seven: edit installation scripts; the section [Running the verification](#appendix_theory_block_verification) then exercises the result end to end.
@@ -165,17 +165,16 @@ Before pinning a version, dry-run it (`pip install --dry-run <package>==<version
 
 Cobaya discovers a theory block by folder name. A block named `bfmt` must appear at `cobaya/cobaya/theories/bfmt/`, and that folder must contain a file `bfmt.py` defining `class bfmt(Theory)` at its top level. Cocoa never copies files into the `cobaya` tree. Instead, `installation_scripts/managed_links.py` links that path to the clone in `external_modules/code`. `start_cocoa.sh` creates the link, also before the package is installed. A plain `source stop_cocoa.sh`, typed by the user when nothing else uses the checkout, removes it. The `--preserve-links` option and internal calls from scripts keep it.
 
-Add one entry to the list of external links in `managed_links.py`. The bfmt entry shares a loop with FAST-PT.
+Add one tuple to `DIRECT_THEORY_PACKAGES` in `managed_links.py`. This constant lists the theory packages that are cloned directly into `external_modules/code`. The bfmt package shares it with FAST-PT.
 
     [Adapted from Cocoa/installation_scripts/managed_links.py]
 
-    for key, name, target, ignore in (
+    DIRECT_THEORY_PACKAGES = (
         ("FASTPT_WRAPPER_NAME", "fastpt", "PyFAST-PT", "IGNORE_FASTPT_CODE"),
         ("BFMT_NAME", "bfmt", "baryon_suppression", "IGNORE_BFMT_CODE"),
-    ):
-        yield THEORY / name, CODE / component(key, target), not os.environ.get(ignore)
+    )
 
-Each tuple names, in order, the NAME key, the folder name Cobaya sees (`bfmt`), the default clone folder (`baryon_suppression`) and the IGNORE key. The bfmt entry therefore links `cobaya/cobaya/theories/bfmt` to `external_modules/code/${BFMT_NAME}`, or to `external_modules/code/baryon_suppression` when `BFMT_NAME` is unset, and only while `IGNORE_BFMT_CODE` is unset.
+Each tuple names, in order, the NAME key, the folder name Cobaya sees (`bfmt`), the default clone folder (`baryon_suppression`) and the IGNORE key. Start and stop read the same constant, so a plain stop also recognizes the link after `BFMT_NAME` changes. The bfmt entry therefore links `cobaya/cobaya/theories/bfmt` to `external_modules/code/${BFMT_NAME}`, or to `external_modules/code/baryon_suppression` when `BFMT_NAME` is unset, and only while `IGNORE_BFMT_CODE` is unset.
 
 > [!Warning]
 > When copying a neighboring entry, change both keys. An entry left with the neighbor's `IGNORE` key creates the link under the wrong condition.

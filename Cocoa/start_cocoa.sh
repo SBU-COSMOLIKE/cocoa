@@ -35,7 +35,12 @@ error_start_cocoa () {
   local MSG2="\033[0m"
   echo -e "${MSG}${1:?}${MSG2}"
   unset -f error_start_cocoa
-  source ./stop_cocoa.sh --preserve-links
+  if [ -n "${ROOTDIR:-}" ]; then
+    source "${ROOTDIR}/stop_cocoa.sh" --preserve-links
+  elif [ -n "${OLD_PATH+x}" ]; then
+    source ./installation_scripts/flags_recover_old.sh
+    unset -v SET_INSTALLATION_OPTIONS
+  fi
   return 1
 }
 
@@ -118,11 +123,12 @@ if [[ -z "${IGNORE_BACCO_BISPECTRUM_CODE:-}" ]]; then
   COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
   TMP="${ROOTDIR}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bacco_bispectrum"
   if [[ ! -L "$COBTH/bacco_bispectrum" ]]; then
-    ln -s "$TMP" "$COBTH/" >>"${OUT1:?}" 2>>"${OUT2:?}" || :
+    ln -s "$TMP" "$COBTH/" >>"${OUT1:?}" 2>/dev/null || :
   fi
   if [[ ! -L "$COBTH/bacco_bispectrum" || "$(readlink "$COBTH/bacco_bispectrum")" != "$TMP" ]]; then
+    echo "BACCO link conflict at $COBTH/bacco_bispectrum. Expected a link to $TMP." >&2
     unset COBTH TMP
-    error_start_cocoa "BACCO link conflict"
+    error_start_cocoa "BACCO registration"
     return 1
   fi
   unset COBTH TMP

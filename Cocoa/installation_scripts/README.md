@@ -45,9 +45,13 @@ The file names follow five families:
   entries that point at another path) exposing each project inside cobaya.
   Both call `managed_links.py`, which creates only a missing link and
   removes a link only when its name and target match a layout Cocoa
-  manages, including a package folder named by an earlier `*_NAME` key. If
-  a real file or a different link occupies the path, start reports the
-  conflict and leaves the entry in place. `start_all_projects.sh` runs each
+  manages, including a package folder named by an earlier `*_NAME` key. The
+  exception is `AXION_HMCODE_NAME`, which names the link as well as its
+  target. Before changing it, run plain stop at an idle checkout with the
+  old value still active. Otherwise stop keeps the old link and lists it for
+  a check once nothing else uses the checkout. If a real file or a
+  different link occupies the path, start reports the conflict and leaves
+  the entry in place. `start_all_projects.sh` runs each
   project's own start script. Stop handles the links directly. `compile_all_projects.sh` compiles them, while
   `setup_cosmolike_projects.sh` and `setup_private_projects.sh` fetch them.
 
@@ -586,11 +590,14 @@ helper files. The checklist, with pointers:
    package in the `PIPCP` list, with an exact `==` version; a
    `pip install --dry-run` of the whole list must not upgrade a package
    that is already pinned.
-7. Add an entry to the list of external links in `managed_links.py` for the
-   package's Cobaya likelihood or theory folder, with the package's NAME
-   and IGNORE keys, when the package provides one. `start_cocoa.sh` then
-   creates the link, also before the package is installed, and a plain
-   stop typed by the user removes it.
+7. Register the package's Cobaya likelihood or theory folder in
+   `managed_links.py`, when the package provides one. A theory package
+   cloned directly into `external_modules/code` needs one tuple in
+   `DIRECT_THEORY_PACKAGES`: its NAME key, the folder name Cobaya sees, the
+   default clone folder and its IGNORE key. Any other layout needs an entry
+   in the list of external links. `start_cocoa.sh` then creates the link,
+   also before the package is installed, and a plain stop typed by the user
+   removes it.
 8. The [tests](test/README.md) pick up the new scripts by themselves; run
    them before committing.
 
@@ -627,7 +634,7 @@ source installation_scripts/setup_pyspk.sh
 source installation_scripts/compile_pyspk.sh
 ```
 
-**Step :four:** Leave Cocoa. Both commands below also clear the
+**Step :four:**: Leave Cocoa. Both commands below also clear the
 overwrite key.
 
 - If another terminal, a running chain or a queued or requeued job may

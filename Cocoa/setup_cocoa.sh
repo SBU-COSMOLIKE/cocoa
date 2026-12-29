@@ -47,6 +47,9 @@ error_cip () {
   unset_all_cip
   if [ -n "${ROOTDIR:-}" ]; then
     source "${ROOTDIR}/stop_cocoa.sh" --preserve-links
+  elif [ -n "${OLD_PATH+x}" ]; then
+    source ./installation_scripts/flags_recover_old.sh
+    unset -v SET_INSTALLATION_OPTIONS
   fi
   return 1
 }

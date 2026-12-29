@@ -41,13 +41,13 @@ PER_SCRIPT = ("unset_env_vars", "unset_env_funcs")
 KNOWN_FORMS = {
     "error": (
         3,
-        "delete_link_all_projects.sh and stop_all_projects.sh report through "
+        "stop_all_projects.sh reports through "
         "fail_script_msg2; flags_check.sh runs before the cleanup functions "
         "exist and unsets only itself",
     ),
     "unset_all": (
         2,
-        "delete_link_all_projects.sh and stop_all_projects.sh return to "
+        "stop_all_projects.sh returns to "
         "ROOTDIR with their own message instead of cdroot",
     ),
     "cdfolder": (
