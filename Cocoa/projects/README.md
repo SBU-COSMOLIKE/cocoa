@@ -262,7 +262,7 @@ This will ensure the bash script `stop_cocoa.sh` unsets these keys before unload
 > designed to download and compile all Cosmolike projects defined in the `Cocoa/projects` folder.
 
 > [!Warning]
-> Never delete a folder from `projects` without first running `stop_cocoa.sh`; otherwise, Cocoa will have ill-defined links to these projects.
+> Before deleting a folder from `projects`, make sure that no other terminal, running chain or queued job uses this checkout. Then run plain `source stop_cocoa.sh` from the `Cocoa` folder, which removes the project's links. The `--preserve-links` option keeps them. If the folder is already deleted, plain stop still removes its links.
 
 ## :interrobang: FAQ: How do we set Weak Lensing YAML files in Cobaya? <a name="appendix_projects_setyaml"></a>
 

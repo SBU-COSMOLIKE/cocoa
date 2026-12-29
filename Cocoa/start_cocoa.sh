@@ -7,7 +7,7 @@
 # the system variables it is about to modify (flags_save_old.sh), exports
 # ROOTDIR and the library/python paths the compiled codes need, and
 # creates the symlinks that expose the installed projects and theory
-# blocks inside cobaya. stop_cocoa.sh undoes all of it. The guard just
+# blocks inside cobaya. Internal stops preserve these links. The guard just
 # below refuses execution: an executed script could not change this
 # shell's environment, so running it that way would silently do nothing.
 # ----------------------------------------------------------------------------
@@ -21,7 +21,12 @@ if [[ ! "${BASH_SOURCE[0]}" != "$0" ]]; then
 fi
 
 if [ -n "${ROOTDIR}" ]; then
-  source stop_cocoa.sh 
+  COCOA_NEXT_OPTIONS=${SET_INSTALLATION_OPTIONS:-}
+  source ./stop_cocoa.sh --preserve-links || { unset COCOA_NEXT_OPTIONS; return 1; }
+  if [ -n "$COCOA_NEXT_OPTIONS" ]; then
+    export SET_INSTALLATION_OPTIONS="$COCOA_NEXT_OPTIONS"
+  fi
+  unset COCOA_NEXT_OPTIONS
 fi
 
 error_start_cocoa () {
@@ -30,8 +35,7 @@ error_start_cocoa () {
   local MSG2="\033[0m"
   echo -e "${MSG}${1:?}${MSG2}"
   unset -f error_start_cocoa
-  cd $(pwd -P) 
-  source stop_cocoa.sh
+  source ./stop_cocoa.sh --preserve-links
   return 1
 }
 
@@ -103,245 +107,29 @@ if [ -z "${IGNORE_PLANCK_COMPILATION}" ]; then
 fi
 
 # ----------------------------------------------------------------------------
-# ------------------------------- ACT LIKELIHOOD -----------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_ACTDR6_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
+# A concurrent start must never remove a link that another process reads.
+"${PYTHON3:?}" -IBS "${ROOTDIR:?}/installation_scripts/managed_links.py" start external || {
+  error_start_cocoa "external links"
+  return 1
+}
 
-  TMP="${ACTDR6_CMBONLY_NAME:-"act_dr6_cmbonly"}"
-  TMP2="act_dr6_cmbonly"
-  if [[ ! -L "${COBLIKE:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBLIKE:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  TMP="${ACTDR6_MFLIKE_NAME:-"act_dr6_mflike"}"
-  TMP2="act_dr6_mflike"
-  if [[ ! -L "${COBLIKE:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBLIKE:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBLIKE TMP TMP2
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------------- COSMOLIKE CORE -----------------------------
-# ----------------------------------------------------------------------------
-
-if [[ -z "${IGNORE_COSMOLIKE_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  FOLDER="${COSMOLIKE_NAME:-"cosmolike_core"}"
-
-  TMP1="cfastpt"
-  TMP3="cosmolike"
-  TMP4="log.c"
-
-  if [[ ! -L "${ECODEF:?}/${TMP1:?}" ]]; then
-    ln -s "${ECODEF:?}/${FOLDER:?}/${TMP1:?}" "${ECODEF:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-  if [[ ! -L "${ECODEF:?}/${TMP3:?}" ]]; then
-    ln -s "${ECODEF:?}/${FOLDER:?}/${TMP3:?}" "${ECODEF:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-  if [[ ! -L "${ECODEF:?}/${TMP4:?}" ]]; then
-    ln -s "${ECODEF:?}/${FOLDER:?}/${TMP4:?}" "${ECODEF:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF FOLDER TMP1 TMP3 TMP4
-fi
-
-
-
-# ----------------------------------------------------------------------------
-# ------------------------------- SO LIKELIHOOD ------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_SIMONS_OBSERVATORY_LIKELIHOOD_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-
-  TMP="${SO_MFLIKE_NAME:-"mflike"}"
-  TMP2="mflike"
-  
-  if [[ ! -L "${COBLIKE:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBLIKE:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-  if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBTH:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBLIKE TMP TMP2 COBTH
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- LIPOP LIKELIHOOD -----------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_LIPOP_LIKELIHOOD_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
-
-  TMP="${PL2020_HILLIPOP_NAME:-"planck_2020_hillipop"}"
-  TMP2="planck_2020_hillipop"
-  if [[ ! -L "${COBLIKE:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBLIKE:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  TMP="${PL2020_LOLLIPOP_NAME:-"planck_2020_lollipop"}"
-  TMP2="planck_2020_lollipop"
-  if [[ ! -L "${COBLIKE:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/${TMP2}" "${COBLIKE:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBLIKE TMP TMP2
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- COSMOPOWER THEORY ----------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_COSMOPOWER_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-
-  TMP="${COSMOPOWER_SOLIKET_NAME:-"soliket"}"
-  TMP2="soliket/cosmopower"
-  TMP3="cosmopower"
-
-  if [[ ! -L "${COBTH:?}/${TMP3:?}" ]]; then
-    ln -s "${ECODEF:?}/emulators/${TMP}/${TMP2}" "${COBTH:?}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBTH TMP TMP2 TMP3
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- EMUL TRF THEORY ------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_EMULTRF_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${EMULTRF_NAME:-"emultrf"}"
-
-  for TMP2 in \
-    "emulcmb" \
-    "emulbaosn" \
-    "emultheta" \
-    "emulrdrag" \
-    "emul_cosmic_shear" \
-    "emul_ggl" \
-    "emul_wtheta" \
-    "emulmps"
-  do
-    if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-      ln -s "${ECODEF:?}/emulators/${TMP}/${TMP2}" "${COBTH:?}" \
-        >>"${OUT1:?}" 2>>"${OUT2:?}" || { error_start_cocoa "${EC34:?}"; return 1; }
-    fi
-  done
-
-  unset -v ECODEF COBTH TMP TMP2
-fi 
-
-# ----------------------------------------------------------------------------
-# ---------------------------- PYFAST-PT THEORY ------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_FASTPT_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${FASTPT_WRAPPER_NAME:-"PyFAST-PT"}"
-
-  TMP2="fastpt"
-  if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}" "${COBTH:?}/${TMP2}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBTH TMP TMP2
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------------- AXIE CAMB ----------------------------------
-# ----------------------------------------------------------------------------
-if [[ -n "${INSTALL_AXIE_CAMB_V2}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${AXION_HMCODE_NAME:-"axionHMcode"}"
-
-  if [[ ! -L "${COBTH:?}/${TMP}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}" "${COBTH:?}/${TMP}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- BFM Theory -----------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${BFMT_NAME:-"baryon_suppression"}"
-
-  TMP2="bfmt"
-  if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}" "${COBTH:?}/${TMP2}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-  fi
-
-  unset -v ECODEF COBTH TMP TMP2
-fi
-
-# ----------------------------------------------------------------------------
-# --------------------------- BiHalofit Theory -------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BIHALOFIT_CODE:-}" && -z "${IGNORE_COSMOLIKE_CODE:-}" ]]; then
-  BIHALOFIT_MODULE="${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit"
-  if [[ ! -f "${BIHALOFIT_MODULE}/start_bihalofit.sh" ]]; then
-    unset -v BIHALOFIT_MODULE
-    error_start_cocoa "missing BiHalofit start script"; return 1
-  fi
-  source "${BIHALOFIT_MODULE}/start_bihalofit.sh" || {
-    unset -v BIHALOFIT_MODULE
-    error_start_cocoa "BiHalofit start"; return 1;
-  }
-  unset -v BIHALOFIT_MODULE
-fi
-
-# ----------------------------------------------------------------------------
 # --------------------------- BACCO Bispectrum -------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BACCO_BISPECTRUM_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
+if [[ -z "${IGNORE_BACCO_BISPECTRUM_CODE:-}" ]]; then
   COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${COSMOLIKE_NAME:-"cosmolike_core"}"
-  TMP2="bacco_bispectrum"
-  if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-    ln -s "${ECODEF:?}/${TMP}/theory/bacco_bispectrum" "${COBTH:?}/${TMP2}" \
-      >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
+  TMP="${ROOTDIR}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bacco_bispectrum"
+  if [[ ! -L "$COBTH/bacco_bispectrum" ]]; then
+    ln -s "$TMP" "$COBTH/" >>"${OUT1:?}" 2>>"${OUT2:?}" || :
   fi
-  unset -v ECODEF COBTH TMP TMP2
+  if [[ ! -L "$COBTH/bacco_bispectrum" || "$(readlink "$COBTH/bacco_bispectrum")" != "$TMP" ]]; then
+    unset COBTH TMP
+    error_start_cocoa "BACCO link conflict"
+    return 1
+  fi
+  unset COBTH TMP
 fi
 
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-
-unset -f error_start_cocoa 
-
-# ----------------------------------------------------------------------------
-# ------------------------ START EXTERNAL PROJECTS ---------------------------
-# ----------------------------------------------------------------------------
-
-source "${ROOTDIR:?}/installation_scripts/start_all_projects.sh"
-
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
+source "${ROOTDIR:?}/installation_scripts/start_all_projects.sh" || {
+  error_start_cocoa "start_all_projects.sh"
+  return 1
+}
+unset -f error_start_cocoa

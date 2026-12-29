@@ -42,9 +42,13 @@ The file names follow five families:
     the compiler and library flags of a conda or a manual installation.
 - project helpers — `create_link_all_projects.sh` /
   `delete_link_all_projects.sh` create and remove the symlinks (filesystem
-  entries that point at another path) exposing each project inside cobaya;
-  `start_all_projects.sh` / `stop_all_projects.sh` run every project's own
-  start and stop script. `compile_all_projects.sh` compiles them, while
+  entries that point at another path) exposing each project inside cobaya.
+  Both call `managed_links.py`, which creates only a missing link and
+  removes a link only when its name and target match a layout Cocoa
+  manages, including a package folder named by an earlier `*_NAME` key. If
+  a real file or a different link occupies the path, start reports the
+  conflict and leaves the entry in place. `start_all_projects.sh` runs each
+  project's own start script. Stop handles the links directly. `compile_all_projects.sh` compiles them, while
   `setup_cosmolike_projects.sh` and `setup_private_projects.sh` fetch them.
 
 The `test/` folder holds offline tests that read or run every script here
@@ -582,9 +586,11 @@ helper files. The checklist, with pointers:
    package in the `PIPCP` list, with an exact `==` version; a
    `pip install --dry-run` of the whole list must not upgrade a package
    that is already pinned.
-7. `start_cocoa.sh` / `stop_cocoa.sh`: a block that links the package's
-   Cobaya likelihood or theory folder into `cobaya/` and one that removes
-   the link, when the package provides one.
+7. Add an entry to the list of external links in `managed_links.py` for the
+   package's Cobaya likelihood or theory folder, with the package's NAME
+   and IGNORE keys, when the package provides one. `start_cocoa.sh` then
+   creates the link, also before the package is installed, and a plain
+   stop typed by the user removes it.
 8. The [tests](test/README.md) pick up the new scripts by themselves; run
    them before committing.
 
@@ -621,11 +627,22 @@ source installation_scripts/setup_pyspk.sh
 source installation_scripts/compile_pyspk.sh
 ```
 
-**Step :four:**: Leave Cocoa; this also clears the overwrite key.
+**Step :four:** Leave Cocoa. Both commands below also clear the
+overwrite key.
 
-```bash
-source stop_cocoa.sh
-```
+- If another terminal, a running chain or a queued or requeued job may
+  still use this checkout, keep its links.
+
+  ```bash
+  source stop_cocoa.sh --preserve-links
+  ```
+
+- If nothing else uses the checkout, the plain command also removes the
+  links that Cocoa manages.
+
+  ```bash
+  source stop_cocoa.sh
+  ```
 
 <a name="faq-compile-offline"></a>
 ### FAQ: Why do compile scripts never use the internet?

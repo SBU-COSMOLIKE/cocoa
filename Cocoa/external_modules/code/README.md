@@ -44,7 +44,7 @@ The integration touches a fixed list of Cocoa scripts, summarized in the table b
 | `installation_scripts/setup_XXX.sh` (new files) | one download script per repository |
 | `setup_cocoa.sh` and `compile_cocoa.sh` | the new scripts appended to the runner lists |
 | `installation_scripts/setup_pip_core_packages.sh` | a pinned version of every Python package the new codes import |
-| `start_cocoa.sh` and `stop_cocoa.sh` | the symlink that lets Cobaya find the block, created and removed |
+| `installation_scripts/managed_links.py` | one entry for the symlink that lets Cobaya find the block |
 | `.gitignore` | one ignore rule per clone destination |
 
 We assume users are in the Conda cocoa environment from a previous `conda activate cocoa` command, that the shell is bash, and that the current folder is the cocoa main folder `cocoa/Cocoa`. Steps :one: to :seven: edit installation scripts; the section [Running the verification](#appendix_theory_block_verification) then exercises the result end to end.
@@ -161,41 +161,24 @@ Before pinning a version, dry-run it (`pip install --dry-run <package>==<version
     'swiftemulator==1.3.1'
     'progressbar2==4.5.0'
 
-**Step :six::** Create the symlink pair that makes Cobaya see the block.
+**Step :six::** Register the symlink that makes Cobaya see the block.
 
-Cobaya discovers a theory block by folder name: a block named `bfmt` must appear at `cobaya/cobaya/theories/bfmt/`, and that folder must contain a file `bfmt.py` defining `class bfmt(Theory)` at its top level. Cocoa never copies files into the `cobaya` tree. Instead, `start_cocoa.sh` creates a symlink from the clone in `external_modules/code` to that path, and `stop_cocoa.sh` removes it, so a stopped shell leaves `cobaya` exactly as it was cloned.
+Cobaya discovers a theory block by folder name. A block named `bfmt` must appear at `cobaya/cobaya/theories/bfmt/`, and that folder must contain a file `bfmt.py` defining `class bfmt(Theory)` at its top level. Cocoa never copies files into the `cobaya` tree. Instead, `installation_scripts/managed_links.py` links that path to the clone in `external_modules/code`. `start_cocoa.sh` creates the link, also before the package is installed. A plain `source stop_cocoa.sh`, typed by the user when nothing else uses the checkout, removes it. The `--preserve-links` option and internal calls from scripts keep it.
 
-Add one guarded block to each of the two scripts; the guard must be the block's own `IGNORE` key.
+Add one entry to the list of external links in `managed_links.py`. The bfmt entry shares a loop with FAST-PT.
 
-    [Adapted from Cocoa/start_cocoa.sh shell script]
+    [Adapted from Cocoa/installation_scripts/managed_links.py]
 
-    if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-      ECODEF="${ROOTDIR:?}/external_modules/code"
-      COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-      TMP="${BFMT_NAME:-"baryon_suppression"}"
-      TMP2="bfmt"   # the folder name Cobaya sees: theory block `bfmt`
-      if [[ ! -L "${COBTH:?}/${TMP2}" ]]; then
-        ln -s "${ECODEF:?}/${TMP}" "${COBTH:?}/${TMP2}" \
-          >>${OUT1:?} 2>>${OUT2:?} || { error_start_cocoa "${EC34:?}"; return 1; }
-      fi
-      unset -v ECODEF COBTH TMP TMP2
-    fi
+    for key, name, target, ignore in (
+        ("FASTPT_WRAPPER_NAME", "fastpt", "PyFAST-PT", "IGNORE_FASTPT_CODE"),
+        ("BFMT_NAME", "bfmt", "baryon_suppression", "IGNORE_BFMT_CODE"),
+    ):
+        yield THEORY / name, CODE / component(key, target), not os.environ.get(ignore)
 
-and
-
-    [Adapted from Cocoa/stop_cocoa.sh shell script]
-
-    if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-      COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-      TMP="bfmt"
-      if [[ -L "${COBTH:?}/${TMP}" ]]; then
-        rm -f "${COBTH:?}/${TMP:?}"
-      fi
-      unset -v COBTH TMP
-    fi
+Each tuple names, in order, the NAME key, the folder name Cobaya sees (`bfmt`), the default clone folder (`baryon_suppression`) and the IGNORE key. The bfmt entry therefore links `cobaya/cobaya/theories/bfmt` to `external_modules/code/${BFMT_NAME}`, or to `external_modules/code/baryon_suppression` when `BFMT_NAME` is unset, and only while `IGNORE_BFMT_CODE` is unset.
 
 > [!Warning]
-> When copying the guard from a neighboring block, change the `IGNORE` key. A guard left pointing at the neighbor's key makes the new block appear and disappear with the wrong switch — this exact bug has happened.
+> When copying a neighboring entry, change both keys. An entry left with the neighbor's `IGNORE` key creates the link under the wrong condition.
 
 **Step :seven::** Housekeeping.
 

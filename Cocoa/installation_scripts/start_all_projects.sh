@@ -68,15 +68,7 @@ unset_env_vars || return 1
 
 # ---------------------------------------------------------------------------
 
-rm -f "${ROOTDIR:?}/projects/.gitignore"
-rm -f "${ROOTDIR:?}/external_modules/data/.gitignore"
-rm -f "${ROOTDIR:?}/external_modules/code/.gitignore"
-rm -f "${ROOTDIR:?}/cobaya/cobaya/likelihoods/.gitignore"
-
-# create tmp .gitignore and include all projects in it
-touch "${ROOTDIR:?}/projects/.gitignore"
-
-for TMP in $(find "${ROOTDIR:?}/projects" -mindepth 1 -maxdepth 1 -type d ! -name 'example'); do
+for TMP in $(find "${ROOTDIR:?}/projects" -mindepth 1 -maxdepth 1 -type d ! -name 'example' ! -name '.*'); do
   TMP2=$(echo "${TMP:?}" | sed -E "s@${ROOTDIR:?}/projects/@@")
 
   FOLDER="${ROOTDIR:?}/projects/${TMP2:?}/scripts"
@@ -92,32 +84,11 @@ for TMP in $(find "${ROOTDIR:?}/projects" -mindepth 1 -maxdepth 1 -type d ! -nam
     fi
   fi
 
-  echo "${TMP2:?}" >> "${ROOTDIR:?}/projects/.gitignore" || 
-    { error "${EC35:?}"; return 1; }
 done
 
-unset_env_vars || return 1
-
-( source "${ROOTDIR:?}/installation_scripts/create_link_all_projects.sh" )
-
-FILE="${ROOTDIR:?}"/projects/.gitignore
-
-# the generated file must also ignore itself: the cobaya repository
-# has no other rule covering it
-echo ".gitignore" >> "${FILE:?}"
-
-cpfile "${FILE:?}" "${ROOTDIR:?}"/external_modules/data/ || return 1;
-
-cpfile "${FILE:?}" "${ROOTDIR:?}"/external_modules/code/ || return 1;
-
-cpfile "${FILE:?}" "${ROOTDIR:?}"/cobaya/cobaya/likelihoods/ || return 1;
-
-# ------------------------------------------------------------------------------
-
-cdfolder ${ROOTDIR:?} || return 1;
+( source "${ROOTDIR:?}/installation_scripts/create_link_all_projects.sh" ) || {
+  error "create_link_all_projects.sh"
+  return 1
+}
 
 unset_all
-
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------

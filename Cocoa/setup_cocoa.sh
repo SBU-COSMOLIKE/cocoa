@@ -20,7 +20,12 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
 fi
 
 if [ -n "${ROOTDIR}" ]; then
-  source stop_cocoa.sh
+  COCOA_NEXT_OPTIONS=${SET_INSTALLATION_OPTIONS:-}
+  source ./stop_cocoa.sh --preserve-links || { unset COCOA_NEXT_OPTIONS; return 1; }
+  if [ -n "$COCOA_NEXT_OPTIONS" ]; then
+    export SET_INSTALLATION_OPTIONS="$COCOA_NEXT_OPTIONS"
+  fi
+  unset COCOA_NEXT_OPTIONS
 fi
 
 unset_all_cip () {
@@ -40,8 +45,9 @@ error_cip_msg () {
 error_cip () {
   error_cip_msg "${1:?}"
   unset_all_cip
-  cd "$(pwd -P)" 2>"/dev/null"
-  source stop_cocoa 2>"/dev/null"
+  if [ -n "${ROOTDIR:-}" ]; then
+    source "${ROOTDIR}/stop_cocoa.sh" --preserve-links
+  fi
   return 1
 }
 
@@ -426,7 +432,7 @@ fi
 
 unset_all_cip
 pbottom2 'SETUP EXTERNAL & EXTERNAL MODULES' || return 1;
-source stop_cocoa.sh || return 1;
+source "${ROOTDIR:?}/stop_cocoa.sh" --preserve-links || return 1;
 
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------

@@ -186,6 +186,15 @@ Users will see a terminal like this: `$(cocoa)(.local)`. *This is a feature, not
 >      Cocoa/.local/share
 >
 
+> [!Warning]
+> **Never run plain `source stop_cocoa.sh` while a chain is running.** Cocoa cannot tell whether another terminal or a running, queued or requeued job uses the checkout. If anything else may still need it, deactivate only this terminal and keep the project and theory links with
+>
+>     source stop_cocoa.sh --preserve-links
+>
+> Use plain `source stop_cocoa.sh` for cleanup only when the checkout is idle. Run it at an interactive prompt in this checkout's `Cocoa` folder outside a Slurm job. It removes managed links even if no checkout is active, for example after a failed start. A different active checkout, a script or an argument prevents link removal. Neither form deletes `.local` or `chains/`.
+>
+> To recreate missing links, run `source start_cocoa.sh` again. If a changed `*_NAME` key causes an "Occupied link path" error, wait until the checkout is idle, run plain `source stop_cocoa.sh`, then start again. Check any remaining links and files before changing them.
+
  **Step :two:**: Select the number of OpenMP cores (below, we set it to 8).
 
   - Linux

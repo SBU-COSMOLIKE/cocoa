@@ -2,12 +2,19 @@
 # ----------------------------------------------------------------------------
 # stop_cocoa.sh: deactivate the Cocoa session started by start_cocoa.sh.
 #
-# Run as `source stop_cocoa.sh`. It removes the project and theory-block
-# symlinks, unsets every key and function Cocoa defined
-# (flags_impl_unset_keys.sh), and restores the saved system variables
-# (flags_recover_old.sh): afterwards the shell is exactly as it was
-# before start_cocoa.sh. The guard just below refuses execution for the
-# same reason start_cocoa.sh does.
+# Run as `source stop_cocoa.sh --preserve-links` while another terminal, a
+# running chain or a queued or requeued job may still use this checkout. It
+# restores only this shell. Plain `source stop_cocoa.sh`, typed at an
+# interactive prompt in this checkout's Cocoa folder and outside a Slurm job,
+# also removes the symbolic links that Cocoa manages in this checkout. It
+# does so with this checkout active or with no Cocoa active, for example
+# after a start that failed. Called from start_cocoa.sh, setup_cocoa.sh,
+# compile_cocoa.sh or any other script, or with any other argument, stop
+# keeps the links. Either way it unsets every key and function Cocoa defined
+# (flags_impl_unset_keys.sh) and restores the saved system variables
+# (flags_recover_old.sh). The script cannot see who else uses the checkout.
+# The guard just below refuses execution for the same reason start_cocoa.sh
+# does.
 # ----------------------------------------------------------------------------
 if [[ ! "${BASH_SOURCE[0]}" != "$0" ]]; then
   FILE="$(basename ${BASH_SOURCE[0]})"
@@ -18,13 +25,56 @@ if [[ ! "${BASH_SOURCE[0]}" != "$0" ]]; then
   exit 1
 fi
 
-if [ -z "${ROOTDIR}" ]; then
-  ROOTDIR=$(pwd -P) || { echo -e \
-  "\033[0;31m       ERROR ENV VARIABLE ROOTDIR NOT DEFINED \033[0m"; return 1; }
+# Only a stop typed by the user removes links. It needs no argument, an interactive
+# shell, typed at the prompt (not sourced by a script or run in a subshell),
+# outside a Slurm job, and this checkout's stop_cocoa.sh run from its own
+# Cocoa folder, with this checkout active or no Cocoa active. Every other
+# call only restores the shell. Without --preserve-links it also prints that
+# it kept the links.
+unset COCOA_STOP_FAILED
+if [[ $# -eq 0 && $- == *i* && ${#BASH_SOURCE[@]} -eq 1 &&
+      ${BASH_SUBSHELL:-0} -eq 0 && -z "${SLURM_JOB_ID:-}" && -z "${SLURM_JOBID:-}" ]]; then
+  if [[ "${BASH_SOURCE[0]}" -ef ./stop_cocoa.sh && ( -z "${ROOTDIR:-}" || "$PWD" -ef "$ROOTDIR" ) ]]; then
+    (
+      export ROOTDIR="$(pwd -P)"
+      "${ROOTDIR:?}/.local/bin/python3" -IBS "${ROOTDIR}/installation_scripts/managed_links.py" stop all || return 1
+
+# The DES 3PCF integration test sources this block and its counterpart in start.
+# --------------------------- BACCO Bispectrum -------------------------------
+if [[ -L "${ROOTDIR:?}/cobaya/cobaya/theories/bacco_bispectrum" ]]; then
+  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
+  TMP=$(readlink "$COBTH/bacco_bispectrum")
+  FOLDER=${TMP#"${ROOTDIR}/external_modules/code/"}
+  FOLDER=${FOLDER%/theory/bacco_bispectrum}
+  if [[ -n "$FOLDER" && "$FOLDER" != */* && "$FOLDER" != . && "$FOLDER" != .. &&
+        "$TMP" == "${ROOTDIR}/external_modules/code/${FOLDER}/theory/bacco_bispectrum" ]]; then
+    rm -f "${COBTH:?}/bacco_bispectrum" || return 1
+  fi
+  unset COBTH TMP FOLDER
 fi
-  
-if command -v deactivate &> "/dev/null"; then
-  deactivate 2>"/dev/null"
+    ) || COCOA_STOP_FAILED=1
+  else
+    echo "Preserving links. Active checkout: ${ROOTDIR:-none}. Current directory: ${PWD}." >&2
+  fi
+elif [[ $# -eq 0 ]]; then
+  echo "Preserving CoCoA links for this script or job." >&2
+elif [[ $# -ne 1 || $1 != --preserve-links ]]; then
+  echo "Preserving links. Usage: source stop_cocoa.sh [--preserve-links]" >&2
+  if [[ $- == *i* && ${#BASH_SOURCE[@]} -eq 1 ]]; then
+    COCOA_STOP_FAILED=1
+  fi
+fi
+if [ -z "${ROOTDIR:-}" ]; then
+  if [ -n "${COCOA_STOP_FAILED:-}" ]; then
+    unset COCOA_STOP_FAILED
+    return 1
+  fi
+  return 0
+fi
+
+if [[ -n "${VIRTUAL_ENV:-}" && "${VIRTUAL_ENV}" -ef "${ROOTDIR}/.local" ]] &&
+   command -v deactivate >/dev/null 2>&1; then
+  deactivate || return 1
 fi
 
 error_stop_cocoa () {
@@ -40,7 +90,7 @@ error_stop_cocoa () {
   return 1
 }
 
-source "$(pwd -P)/installation_scripts/flags_recover_old.sh"
+source "${ROOTDIR:?}/installation_scripts/flags_recover_old.sh"
 if [ $? -ne 0 ]; then
   error_stop_cocoa 'script installation_scripts/flags_recover_old.sh'; 
   return 1;
@@ -80,190 +130,6 @@ if [ -z "${IGNORE_PLANCK_COMPILATION}" ]; then
 fi
 
 # ----------------------------------------------------------------------------
-# ------------------------------- ACT LIKELIHOOD -----------------------------
-# ----------------------------------------------------------------------------
-if [ -z "${IGNORE_ACTDR6_CODE}" ]; then
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
-
-  for TMP in \
-    "act_dr6_cmbonly" \
-    "act_dr6_mflike"
-  do
-    if [[ -L "${COBLIKE:?}/${TMP:?}" ]]; then
-      rm -f "${COBLIKE:?}/${TMP:?}"
-    fi
-  done
-
-  unset -v COBLIKE TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------------- COSMOLIKE CORE -----------------------------
-# ----------------------------------------------------------------------------
-
-if [[ -z "${IGNORE_COSMOLIKE_CODE}" ]]; then
-  ECODEF="${ROOTDIR:?}/external_modules/code"
-
-  for TMP1 in "cfastpt" "cosmolike" "log.c"; do
-    if [[ -L "${ECODEF:?}/${TMP1}" ]]; then
-      rm -f "${ECODEF:?}/${TMP1}"
-    fi
-  done
-
-  unset -v ECODEF TMP1
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------------- SO LIKELIHOOD ------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_SIMONS_OBSERVATORY_LIKELIHOOD_CODE}" ]]; then
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="mflike"
-  
-  if [[ -L "${COBLIKE:?}/${TMP:?}" ]]; then
-    rm -f "${COBLIKE:?}/${TMP:?}"
-  fi
-  if [[ -L "${COBTH:?}/${TMP:?}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-
-  unset -v COBLIKE COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- LIPOP LIKELIHOOD -----------------------------
-# ----------------------------------------------------------------------------
-if [ -z "${IGNORE_ACTDR6_CODE}" ]; then
-  COBLIKE="${ROOTDIR:?}/cobaya/cobaya/likelihoods"
-
-  for TMP in "planck_2020_hillipop" "planck_2020_lollipop"; do
-    if [[ -L "${COBLIKE:?}/${TMP}" ]]; then
-      rm -f "${COBLIKE:?}/${TMP}"
-    fi
-  done
-
-  unset -v COBLIKE TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- COSMOPOWER THEORY ----------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_COSMOPOWER_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="cosmopower"
-  if [[ -L "${COBTH:?}/${TMP:?}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------- CMB TRF THERY --------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_EMULTRF_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  for TMP in \
-    "emulcmb" \
-    "emulbaosn" \
-    "emultheta" \
-    "emulrdrag" \
-    "emul_cosmic_shear" \
-    "emul_ggl" \
-    "emul_wtheta" \
-    "emulmps"
-  do
-    if [[ -L "${COBTH:?}/${TMP:?}" ]]; then
-      rm -f "${COBTH:?}/${TMP:?}"
-    fi
-  done
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ---------------------------- PYFAST-PT THEORY ------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_FASTPT_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="fastpt"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------------- AXIE CAMB ----------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${INSTALL_AXIE_CAMB_V2}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="${AXION_HMCODE_NAME:-"axionHMcode"}"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ---------------------------- BFM Theory ------------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BFMT_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="bfmt"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# --------------------------- BiHalofit Theory -------------------------------
-# ----------------------------------------------------------------------------
-BIHALOFIT_MODULE="${ROOTDIR:?}/external_modules/code/${COSMOLIKE_NAME:-cosmolike_core}/theory/bihalofit"
-if [[ -f "${BIHALOFIT_MODULE}/stop_bihalofit.sh" ]]; then
-  source "${BIHALOFIT_MODULE}/stop_bihalofit.sh" || {
-    unset -v BIHALOFIT_MODULE
-    error_stop_cocoa 'BiHalofit stop'; return 1;
-  }
-elif [[ -L "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit" ]]; then
-  # Older cores have no module stop script. Remove only the link they owned;
-  # a user's unrelated theory link must not abort the remaining cleanup.
-  if [[ "$(readlink "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit")" == "${BIHALOFIT_MODULE}" ]]; then
-    rm -f "${ROOTDIR:?}/cobaya/cobaya/theories/bihalofit" || {
-      unset -v BIHALOFIT_MODULE
-      error_stop_cocoa 'BiHalofit link removal'; return 1;
-    }
-  fi
-fi
-unset -v BIHALOFIT_MODULE
-
-# ----------------------------------------------------------------------------
-# --------------------------- BACCO Bispectrum -------------------------------
-# ----------------------------------------------------------------------------
-if [[ -z "${IGNORE_BACCO_BISPECTRUM_CODE}" ]]; then
-  COBTH="${ROOTDIR:?}/cobaya/cobaya/theories"
-  TMP="bacco_bispectrum"
-  if [[ -L "${COBTH:?}/${TMP}" ]]; then
-    rm -f "${COBTH:?}/${TMP:?}"
-  fi
-  unset -v COBTH TMP
-fi
-
-# ----------------------------------------------------------------------------
-# ------------------------ STOP EXTERNAL PROJECTS ---------------------------
-# ----------------------------------------------------------------------------
-
-if [ -n "${ROOTDIR}" ]; then
-  source "${ROOTDIR:?}/installation_scripts/stop_all_projects.sh"
-  if [ $? -ne 0 ]; then
-    error_stop_cocoa 'script stop_all_projects.sh'; return 1
-  fi
-fi
-
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-# ----------------------------------------------------------------------------
-
 source "${ROOTDIR:?}/installation_scripts/flags_impl_unset_keys.sh" 2>"/dev/null"
 unset -v ROOTDIR SETUP_COBAYA START_COCOA_DONE fail
 unset -v SETUP_PREREQUISITE_DONE SET_INSTALLATION_OPTIONS
@@ -271,3 +137,9 @@ unset -v SETUP_PREREQUISITE_DONE SET_INSTALLATION_OPTIONS
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
 # ----------------------------------------------------------------------------
+
+if [ -n "${COCOA_STOP_FAILED:-}" ]; then
+  unset COCOA_STOP_FAILED
+  return 1
+fi
+return 0
