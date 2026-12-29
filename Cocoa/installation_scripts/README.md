@@ -16,6 +16,7 @@
    6. [FAQ: What changes when Cocoa is installed on NFS or GPFS?](#faq-nfs-gpfs)
    7. [FAQ: How do Slurm jobs use the bytecode cache on NFS or GPFS?](#faq-nfs-gpfs-jobs)
    8. [FAQ: What does "another core installation is active or its lock remains" mean?](#faq-pip-core-lock)
+   9. [FAQ: How are the project libraries built on NFS or GPFS?](#faq-nfs-gpfs-projects)
 
 This folder holds the scripts that download, build, and register every
 external package Cocoa uses. Two runners one folder up, `setup_cocoa.sh` and
@@ -752,8 +753,10 @@ same, and `setup_cocoa.sh`, `compile_cocoa.sh` and `start_cocoa.sh` need
 no option.
 
 This concerns Python bytecode only. Compiled libraries, such as the `.so`
-files of CAMB, CLASS, Cosmolike or NumPy, are built and installed as on any
-other file system.
+files of CAMB, CLASS or NumPy, are built and installed as on any other file
+system. The Cosmolike project libraries are built in memory and then
+installed, as the [FAQ on project libraries](#faq-nfs-gpfs-projects)
+explains.
 
 > [!Warning]
 > Installing or compiling replaces files in `.local` that running programs
@@ -908,3 +911,65 @@ process has ended. Remove the `owner` file first, then the empty folder.
 
 The `.bootstrap_pending` file is not a lock. The next `setup_cocoa.sh`
 completes `.local` and removes it.
+
+<a name="faq-nfs-gpfs-projects"></a>
+### FAQ: How are the project libraries built on NFS or GPFS?
+
+Each Cosmolike project compiles one library, such as
+`projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so`. On NFS or
+GPFS, `compile_all_projects.sh` builds these libraries in a temporary
+folder in memory, in `/dev/shm`, and then installs them. `compile_cocoa.sh`
+runs `compile_all_projects.sh` for its project phase. A project's own
+compile script, such as `projects/lsst_y1/scripts/compile_lsst_y1.sh`,
+still builds in the project folder.
+
+The build runs these steps.
+
+1. Make one temporary build folder for the run.
+2. Copy the shared headers and sources into it once.
+3. Copy the interface folder of each enabled project into a clean folder
+   of its own.
+4. Build each project in its folder.
+5. Copy each finished library to a temporary file beside the installed one,
+   and check the copy.
+6. Remove the build folder, then load each copy in a separate Python
+   process.
+7. Rename each copy over the installed library.
+
+The shared inputs of step 2 are the headers in `.local/include`, Armadillo
+among them, the Conda, NumPy and pybind11 headers, and the Cosmolike Core
+sources. Step 3 copies the project's own headers too, but no `.o` or `.so`
+file. Each project builds with its own `MakefileCosmolike` and compile
+script. No object file is shared between projects, so each library keeps
+its own state. Programs and libraries in `.local` and in the Conda
+environment stay where they are installed. On Linux, the file names that
+the compiler stores in a library, such as those in Cosmolike's log
+messages, name the installed files.
+
+Each rename replaces one library in one step. A failure before step 7
+leaves every installed library unchanged. The renames are not one step for
+the whole set, so a failure during step 7 can leave some libraries new and
+others old. Run the build only when no running, queued or requeued job and
+no other terminal depends on this installation.
+
+`compile_all_projects.sh` builds each project in its own folder, as on
+other file systems, when the build in memory cannot run. The causes are a
+`/dev/shm` that is not a file system in memory, less than 1 GiB of memory
+left for temporary files, a project that the build does not know or whose
+folder has another name than its default, and any problem in steps 1 to 3,
+such as a header that cannot be copied. The script prints the reason
+first.
+
+A project whose `interface` folder or installed library is a link stops the
+script with an error before step 1, so the link and its target stay as they
+are. From step 4 on, a compile error or a failed check stops the script
+with an error message that starts with "RAM build failed". Before step 7, the
+message also says that the previous libraries were kept and do not contain
+your changes.
+
+The build folder is separate from the bytecode folders of Slurm jobs. The
+build removes it when it ends. On the termination signal SIGTERM, from
+Slurm or from `kill` on the helper alone, the build first stops the
+compilers of the running project and then tries to remove the folder. A
+forced kill (SIGKILL) can leave the build folder in `/dev/shm` and a hidden
+temporary copy beside a library.

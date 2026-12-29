@@ -144,7 +144,7 @@ Cocoa does not install all the available external modules by default. If the use
 This script compiles external modules selected for installation on `set_installation_options.sh` (e.g., CAMB) and does not require internet access. 
 Code compilation is CPU-intensive; therefore, running  `compile_cocoa.sh` on a cluster login node may violate HPC policy. 
 
-On Linux clusters where the `Cocoa` folder sits on NFS or GPFS, the shared file systems of many clusters, Cocoa detects it by itself. It then writes no new Python bytecode (`.pyc` files) into that file system, and a Slurm job keeps these files in the memory of each of its compute nodes instead. Wheels are installed unchanged. The commands do not change, and installations on a local disk or any other file system are not affected. See the [installation guide's FAQ on NFS and GPFS](Cocoa/installation_scripts/README.md#faq-nfs-gpfs).
+On Linux clusters where the `Cocoa` folder sits on NFS or GPFS, the shared file systems of many clusters, Cocoa detects it by itself. It then writes no new Python bytecode (`.pyc` files) into that file system, and a Slurm job keeps these files in the memory of each of its compute nodes instead. `compile_cocoa.sh` builds the Cosmolike project libraries in a temporary folder in memory and then installs them. Wheels are installed unchanged. The commands do not change, and installations on a local disk or any other file system are not affected. See the [installation guide's FAQ on NFS and GPFS](Cocoa/installation_scripts/README.md#faq-nfs-gpfs).
 
 Users can now proceed to **the next section**.
 

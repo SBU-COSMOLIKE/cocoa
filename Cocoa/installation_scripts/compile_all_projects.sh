@@ -69,6 +69,25 @@ unset_env_vars || return 1
 
 # ------------------------------------------------------------------------------
 
+# On NFS or GPFS (COCOA_NFS_INSTALL=1), project_build.py builds every
+# enabled project in one temporary folder in RAM (/dev/shm), then installs
+# the finished libraries. Its exit status selects what happens here.
+#   0      the libraries are installed, so the loop below is skipped
+#   99     the RAM build cannot run here or failed before any compiler ran,
+#          and the helper prints why. The loop below then builds each
+#          project in its own folder.
+#   other  a build or a check failed, so this script stops with an error
+# In the elif, "$?" is the exit status of the helper, the command of the if.
+if [ "${COCOA_NFS_INSTALL:-}" = 1 ]; then
+  if "${PYTHON3:?}" -IB "${ROOTDIR:?}/installation_scripts/project_build.py"; then
+    unset_all || return 1
+    return 0
+  elif [ "$?" -ne 99 ]; then
+    error "build project libraries in RAM"
+    return 1
+  fi
+fi
+
 for TMP in $(find "${ROOTDIR:?}/projects" -mindepth 1 -maxdepth 1 -type d ! -name 'example'); do
 
   TMP2=$(echo "${TMP:?}" | sed -E "s@${ROOTDIR:?}/projects/@@")

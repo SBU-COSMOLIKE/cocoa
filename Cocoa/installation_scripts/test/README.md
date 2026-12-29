@@ -40,7 +40,8 @@ They check three kinds of things:
   small package that the test builds itself, check that the `.pyc` file it
   ships arrives unchanged, and run the bytecode archive from build to
   cleanup. They also check the memory estimate of the cache helper on
-  sample cgroup files.
+  sample cgroup files. A small checkout with two projects checks the build
+  of the project libraries in one temporary folder.
 
 No test uses the network, and a test installs a package only into a
 temporary folder. Run as below, no test writes outside a temporary folder.
@@ -51,7 +52,10 @@ private folders in `/dev/shm` and removes them at the end.
 
 The tests need bash, git, GNU sed and a Python with pytest. The Cocoa Conda
 environment provides GNU sed, and an installed Cocoa has pytest in its
-`.local` Python. The tests do not need an active Cocoa session.
+`.local` Python. The tests do not need an active Cocoa session. The tests of
+the project build also need `make`, which the Cocoa Conda environment
+provides. The one that compiles libraries also needs a C and a C++ compiler
+on the `PATH` (`cc` and `c++`), and it is skipped without them.
 
 **Step :one:**: From the repository's root folder, activate the Cocoa Conda
 environment and go to the `Cocoa` folder.
@@ -88,6 +92,7 @@ Table 1 names each test file and what it checks.
 | [test_setup_pinned_checkout.py](test_setup_pinned_checkout.py) | `setup_pyspk.sh` and `setup_fbre.sh` against a local repository: a rerun does not fetch, a missing commit is fetched, a folder that is not a checkout fails. |
 | [test_setup_bcemu.py](test_setup_bcemu.py) | `setup_bcemu.sh` with a fake package whose downloader can miss a file: the setup fails on a missing model, repairs a transient miss, and `--models-only` restores one file. |
 | [test_nfs_bytecode.py](test_nfs_bytecode.py) | The NFS and GPFS installation paths with real processes. It checks a `.local` bootstrap that can run twice, a wheel whose shipped `.pyc` file arrives unchanged with no new one added, and the exact file system names. It checks the memory estimate of the cache helper on sample cgroup v2 files, with clean file cache, dirty and writeback pages, and malformed or missing `memory.stat` contents. On Linux, it also checks the bytecode archive with two builds in a row, two shells in one job, a damaged archive, `tests` folders skipped only inside a package, a `.local` reached through a link, and a build stopped by SIGTERM that leaves no lock. |
+| [test_project_build.py](test_project_build.py) | The build of the project libraries in one temporary folder, with a small checkout of two projects. It checks one build folder for both projects and its removal, a separate state in each library, the installed library path stored in each library, a header of the project's own, the object files kept in the project folders, a renamed Cosmolike Core folder, both old libraries kept after a compile error or a missing entry point, the ordinary build after a header link without a target, an IGNORE key that leaves a project out, and a SIGTERM to the helper alone, after which the build waits for the last write of a Make recipe and removes its folder. |
 | [test_preserve_links.py](test_preserve_links.py) | Explicit cleanup and `--preserve-links` in temporary checkouts: concurrent starts that leave a reader undisturbed, a failed start that keeps the links, and a new project or package that appears at the right path. |
 
 ## Appendices about the installation tests <a name="appendix"></a>
